@@ -19,7 +19,7 @@ func feature(_ name: String) -> Target {
 }
 
 let features: [String] = [
-    
+    "NowPlaying",
 ]
 
 let package = Package(
@@ -27,6 +27,7 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .executable(name: "Nesos", targets: ["NesosApp"]),
+        .library(name: "NesosMediaRemoteBridge", type: .dynamic, targets: ["MediaRemoteBridge"]),
     ],
     targets: [
         .target(name: "NesosKit", swiftSettings: strictSwift),
@@ -34,6 +35,11 @@ let package = Package(
         .target(name: "NesosSystem", swiftSettings: strictSwift),
 
         .target(name: "NesosUI", dependencies: ["NesosKit"], swiftSettings: strictSwift),
+
+        .target(
+            name: "MediaRemoteBridge",
+            linkerSettings: [.linkedFramework("Foundation")]
+        ),
 
         .executableTarget(
             name: "NesosApp",
@@ -47,5 +53,6 @@ let package = Package(
         ),
 
         .testTarget(name: "NesosKitTests", dependencies: ["NesosKit"], swiftSettings: strictSwift),
+        .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "NesosKit"], swiftSettings: strictSwift),
     ] + features.map(feature)
 )

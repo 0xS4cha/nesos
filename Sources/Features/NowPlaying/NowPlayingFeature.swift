@@ -1,0 +1,142 @@
+import NesosKit
+import os
+import SwiftUI
+
+public final class NowPlayingFeature: IslandFeature {
+    public let descriptor = FeatureDescriptor(
+        id: "nowplaying",
+        name: "Now Playing",
+        systemImage: "music.note",
+        summary: "Artwork and controls for the media playing in any app."
+    )
+
+    static let hideDelay = Setting.feature("nowplaying", "hideDelay", default: 5)
+    static let showsLyrics = Setting.feature("nowplaying", "lyrics", default: true)
+    static let usesArtworkColor = Setting.feature("nowplaying", "artworkColor", default: true)
+
+    private let model = NowPlayingModel()
+    private var bridge: MediaRemoteBridge?
+    private var presentedTint: Color?
+    private var hideTask: Task<Void, Never>?
+    private var lyricsTask: Task<Void, Never>?
+    private var lyricsKey: String?
+    private var lyricsCache: [String: [LyricLine]] = [:]
+
+    public init() {}
+
+    public func run(in context: IslandContext) async {
+        guard let bridge = MediaRemoteBridge.locate() else {
+            context.logger.error("libNesosMediaRemoteBridge.dylib not found: run `swift build` or scripts/build-app.sh")
+            return
+        }
+        self.bridge = bridge
+
+        for await snapshot in bridge.snapshots() {
+            context.logger.debug("Now playing: \(snapshot.title ?? "-", privacy: .private), playing: \(snapshot.playing)")
+            model.apply(snapshot)
+            loadLyricsIfNeeded()
+            update(context)
+        }
+        hideTask?.cancel()
+        lyricsTask?.cancel()
+    }
+
+    public func makeHomeWidget() -> AnyView? {
+        guard model.hasTrack else { return nil }
+        return AnyView(PlayerView(model: model, tint: tint, send: send, seek: seek))
+    }
+
+    public func makeSettingsView() -> AnyView? {
+        AnyView(NowPlayingSettings())
+    }
+
+    private func update(_ context: IslandContext) {
+        hideTask?.cancel()
+        guard model.hasTrack else {
+            hide(context)
+            return
+        }
+        if model.isPlaying {
+            show(context)
+        } else {
+            let delay = Self.hideDelay.value
+            hideTask = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(delay))
+                guard !Task.isCancelled else { return }
+                self?.hide(context)
+            }
+        }
+    }
+
+    private func loadLyricsIfNeeded() {
+        let key = Self.showsLyrics.value ? model.trackKey : nil
+        guard key != lyricsKey else { return }
+        lyricsKey = key
+        lyricsTask?.cancel()
+        model.lyrics = []
+        guard let key, let title = model.title, let artist = model.artist else { return }
+        if let cached = lyricsCache[key] {
+            model.lyrics = cached
+            return
+        }
+        let (album, duration) = (model.album, model.duration)
+        lyricsTask = Task { [weak self] in
+            let lines = await LyricsService.lyrics(title: title, artist: artist, album: album, duration: duration) ?? []
+            guard !Task.isCancelled, let self, self.lyricsKey == key else { return }
+            if self.lyricsCache.count > 50 { self.lyricsCache.removeAll() }
+            self.lyricsCache[key] = lines
+            self.model.lyrics = lines
+        }
+    }
+
+    private var tint: Color {
+        Self.usesArtworkColor.value ? model.artworkColor ?? .white : .white
+    }
+
+    private func show(_ context: IslandContext) {
+        let tint = tint
+        guard tint != presentedTint else { return }
+        presentedTint = tint
+        context.present(IslandActivity(key: "player", priority: .low, accent: tint) { [model] in
+            Artwork(model: model, size: 22)
+        } trailing: { [model] in
+            Equalizer(isPlaying: model.isPlaying, tint: tint)
+        } expanded: { [model, send, seek] in
+            PlayerView(model: model, tint: tint, send: send, seek: seek)
+        })
+    }
+
+    private func hide(_ context: IslandContext) {
+        presentedTint = nil
+        context.dismiss("player")
+    }
+
+    private func send(_ command: MediaCommand) {
+        bridge?.send(command)
+    }
+
+    private func seek(_ seconds: Double) {
+        bridge?.seek(to: seconds)
+    }
+}
+
+private struct NowPlayingSettings: View {
+    @AppStorage(NowPlayingFeature.hideDelay.key) private var hideDelay = NowPlayingFeature.hideDelay.defaultValue
+
+    @AppStorage(NowPlayingFeature.usesArtworkColor.key) private var artworkColor = NowPlayingFeature.usesArtworkColor.defaultValue
+    @AppStorage(NowPlayingFeature.showsLyrics.key) private var lyrics = NowPlayingFeature.showsLyrics.defaultValue
+
+    var body: some View {
+        Toggle("Use the artwork's colour", isOn: $artworkColor)
+        Toggle(isOn: $lyrics) {
+            Text("Show synced lyrics")
+            Text("Sends the title and artist of each track to lrclib.net.")
+        }
+        Picker("Keep showing after pause", selection: $hideDelay) {
+            Text("Hide at once").tag(0)
+            Text("5 seconds").tag(5)
+            Text("30 seconds").tag(30)
+            Text("5 minutes").tag(300)
+        }
+    }
+}

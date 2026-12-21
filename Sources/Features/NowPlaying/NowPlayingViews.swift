@@ -1,0 +1,292 @@
+import AVKit
+import AppKit
+import NesosKit
+import SwiftUI
+
+struct Artwork: View {
+    let model: NowPlayingModel
+    let size: CGFloat
+
+    var body: some View {
+        Group {
+            if let artwork = model.artwork {
+                Image(nsImage: artwork).resizable().scaledToFill()
+            } else if let icon = model.appIcon {
+                Image(nsImage: icon).resizable().scaledToFit()
+            } else {
+                Image(systemName: "music.note")
+                    .font(.system(size: size * 0.45, weight: .semibold))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(.white.opacity(0.15))
+            }
+        }
+        .frame(width: size, height: size)
+        .clipShape(.rect(cornerRadius: size * 0.24, style: .continuous))
+        .animation(.smooth, value: model.artwork)
+    }
+}
+
+struct Equalizer: View {
+    let isPlaying: Bool
+    let tint: Color
+    var height: CGFloat = 16
+
+    private static let speeds: [Double] = [7.1, 5.3, 8.7, 6.2, 4.6]
+    private static let phases: [Double] = [0, 1.7, 0.6, 2.4, 1.1]
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: !isPlaying)) { context in
+            let time = context.date.timeIntervalSinceReferenceDate
+            HStack(alignment: .center, spacing: 2.5) {
+                ForEach(0..<5, id: \.self) { index in
+                    Capsule()
+                        .fill(tint)
+                        .frame(width: 3, height: barHeight(index, time))
+                }
+            }
+            .frame(height: height)
+        }
+        .animation(.smooth(duration: 0.3), value: isPlaying)
+    }
+
+    private func barHeight(_ index: Int, _ time: Double) -> CGFloat {
+        guard isPlaying else { return 3 }
+        let wave = sin(time * Self.speeds[index] + Self.phases[index]) * 0.6
+            + sin(time * Self.speeds[(index + 2) % 5] * 0.5) * 0.4
+        return 4 + (wave + 1) / 2 * (height - 4)
+    }
+}
+
+struct Timeline: View {
+    let model: NowPlayingModel
+    let tint: Color
+    let seek: (Double) -> Void
+
+    @State private var scrub: Double?
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.5)) { timeline in
+            let elapsed = scrub ?? model.elapsed(at: timeline.date)
+            let fraction = model.duration > 0 ? elapsed / model.duration : 0
+            HStack(spacing: 10) {
+                Text(format(elapsed)).frame(width: 40, alignment: .leading)
+                GeometryReader { proxy in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(.white.opacity(0.18))
+                        Capsule().fill(tint).frame(width: proxy.size.width * min(max(fraction, 0), 1))
+                    }
+                    .frame(height: scrub == nil ? 6 : 9)
+                    .frame(maxHeight: .infinity)
+                    .contentShape(.rect)
+                    .gesture(
+                        DragGesture(minimumDistance: 0)
+                            .onChanged { value in
+                                scrub = position(value.location.x, width: proxy.size.width)
+                            }
+                            .onEnded { value in
+                                let target = position(value.location.x, width: proxy.size.width)
+                                scrub = nil
+                                model.setElapsed(target)
+                                seek(target)
+                            }
+                    )
+                }
+                .frame(height: 14)
+                Text(format(model.duration)).frame(width: 40, alignment: .trailing)
+            }
+            .font(.system(size: 11, weight: .semibold))
+            .monospacedDigit()
+            .foregroundStyle(.secondary)
+            .animation(.snappy(duration: 0.2), value: scrub == nil)
+        }
+    }
+
+    private func position(_ x: CGFloat, width: CGFloat) -> Double {
+        guard width > 0 else { return 0 }
+        return min(max(Double(x / width), 0), 1) * model.duration
+    }
+
+    private func format(_ seconds: Double) -> String {
+        Duration.seconds(max(seconds, 0)).formatted(.time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond))
+    }
+}
+
+struct TransportControls: View {
+    let model: NowPlayingModel
+    let send: (MediaCommand) -> Void
+    var size: CGFloat = 22
+
+    var body: some View {
+        HStack(spacing: size * 1.1) {
+            button("backward.fill", .previousTrack)
+            button(model.isPlaying ? "pause.fill" : "play.fill", .togglePlayPause)
+                .font(.system(size: size * 1.35))
+                .contentTransition(.symbolEffect(.replace))
+            button("forward.fill", .nextTrack)
+        }
+        .font(.system(size: size))
+    }
+
+    private func button(_ symbol: String, _ command: MediaCommand) -> some View {
+        Button {
+            if command == .togglePlayPause { model.setPlaying(!model.isPlaying) }
+            send(command)
+        } label: {
+            Image(systemName: symbol)
+                .frame(width: size * 1.6, height: size * 1.6)
+                .contentShape(.rect)
+        }
+        .buttonStyle(PressableStyle())
+    }
+}
+
+struct PressableStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.86 : 1)
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
+    }
+}
+
+struct OutputPicker: NSViewRepresentable {
+    func makeNSView(context: Context) -> AVRoutePickerView {
+        let picker = AVRoutePickerView()
+        picker.isRoutePickerButtonBordered = false
+        picker.setRoutePickerButtonColor(.secondaryLabelColor, for: .normal)
+        picker.setRoutePickerButtonColor(.white, for: .normalHighlighted)
+        return picker
+    }
+
+    func updateNSView(_ nsView: AVRoutePickerView, context: Context) {}
+}
+
+struct PlayerView: View {
+    let model: NowPlayingModel
+    let tint: Color
+    let send: (MediaCommand) -> Void
+    let seek: (Double) -> Void
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 14) {
+                Button(action: model.openSourceApp) {
+                    Artwork(model: model, size: 56)
+                }
+                .buttonStyle(PressableStyle())
+                .help("Open the app that is playing")
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(model.title ?? "")
+                        .font(.system(size: 16, weight: .semibold))
+                    LyricOrArtist(model: model, tint: tint)
+                        .font(.system(size: 14))
+                }
+                .lineLimit(1)
+                Spacer(minLength: 8)
+                if model.sourceBundleID == MusicLibrary.bundleID {
+                    LibraryButtons(trackKey: model.trackKey, tint: tint)
+                }
+                Equalizer(isPlaying: model.isPlaying, tint: tint, height: 22)
+            }
+            Timeline(model: model, tint: tint, seek: seek)
+            HStack {
+                OutputPicker().frame(width: 28, height: 28)
+                Spacer()
+                TransportControls(model: model, send: send)
+                Spacer()
+                Button(action: model.openSourceApp) {
+                    Group {
+                        if let icon = model.appIcon {
+                            Image(nsImage: icon).resizable().scaledToFit()
+                        } else {
+                            Image(systemName: "arrow.up.forward.app")
+                        }
+                    }
+                    .frame(width: 24, height: 24)
+                }
+                .buttonStyle(PressableStyle())
+                .frame(width: 28, height: 28)
+            }
+        }
+        .frame(maxHeight: .infinity)
+    }
+}
+
+struct LyricOrArtist: View {
+    let model: NowPlayingModel
+    let tint: Color
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.25)) { timeline in
+            let lyric = model.lyric(at: timeline.date)
+            Group {
+                if let lyric {
+                    Text(lyric).foregroundStyle(tint)
+                } else {
+                    Text(model.artist ?? "").foregroundStyle(.secondary)
+                }
+            }
+            .id(lyric ?? model.artist)
+            .transition(.push(from: .bottom).combined(with: .opacity))
+            .animation(.smooth(duration: 0.35), value: lyric)
+        }
+    }
+}
+
+private struct LibraryButtons: View {
+    let trackKey: String?
+    let tint: Color
+
+    @State private var isFavorite = false
+    @State private var playlists: [String] = []
+    @State private var added: String?
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Button {
+                let favorite = !isFavorite
+                isFavorite = favorite
+                Feedback.play(.tick)
+                Task {
+                    if await !MusicLibrary.setFavorite(favorite) { isFavorite = !favorite }
+                }
+            } label: {
+                Image(systemName: isFavorite ? "star.fill" : "star")
+                    .foregroundStyle(isFavorite ? tint : .secondary)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .buttonStyle(PressableStyle())
+            .help(isFavorite ? "Remove from Favourites" : "Add to Favourites")
+
+            Menu {
+                if playlists.isEmpty {
+                    Text("No playlist")
+                }
+                ForEach(playlists, id: \.self) { name in
+                    Button(name) {
+                        Task {
+                            if await MusicLibrary.add(toPlaylist: name) {
+                                added = name
+                                Feedback.play(.tick)
+                            }
+                        }
+                    }
+                }
+            } label: {
+                Image(systemName: added == nil ? "text.badge.plus" : "checkmark")
+                    .foregroundStyle(added == nil ? Color.secondary : tint)
+            }
+            .menuStyle(.button)
+            .buttonStyle(PressableStyle())
+            .menuIndicator(.hidden)
+            .fixedSize()
+            .help(added.map { String(localized: "Added to \($0)") } ?? String(localized: "Add to a playlist"))
+        }
+        .font(.system(size: 15, weight: .semibold))
+        .task(id: trackKey) {
+            added = nil
+            isFavorite = await MusicLibrary.isFavorite() ?? false
+            playlists = await MusicLibrary.playlists()
+        }
+    }
+}
