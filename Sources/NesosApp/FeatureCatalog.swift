@@ -8,6 +8,7 @@ import FeatureMediaKeys
 import FeatureNetwork
 import FeatureNowPlaying
 import FeatureScreenRecording
+import FeatureScreenshots
 import FeatureShelf
 import FeatureTimer
 import FeatureTransfers
@@ -29,6 +30,7 @@ enum FeatureCatalog {
             CalendarFeature(),
             FocusFeature(),
             ScreenRecordingFeature(),
+            ScreenshotsFeature(),
             DrivesFeature(),
             TimerFeature(),
         ]
