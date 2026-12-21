@@ -19,7 +19,7 @@ func feature(_ name: String) -> Target {
 }
 
 let features: [String] = [
-    "NowPlaying", "Volume", "Brightness",
+    "NowPlaying", "Volume", "Brightness", "MediaKeys",
 ]
 
 let package = Package(
