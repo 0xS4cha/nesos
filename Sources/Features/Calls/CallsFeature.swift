@@ -1,0 +1,184 @@
+import AppKit
+import NesosKit
+import SwiftUI
+
+public final class CallsFeature: IslandFeature {
+    public let descriptor = FeatureDescriptor(
+        id: "calls",
+        name: "Calls",
+        systemImage: "phone.fill",
+        summary: "While a call is on: its duration, microphone and camera, and a mute button."
+    )
+
+    static let onlyCallApps = Setting.feature("calls", "onlyCallApps", default: true)
+
+    private let model = CallModel()
+
+    public init() {}
+
+    public func makeSettingsView() -> AnyView? {
+        AnyView(CallSettings())
+    }
+
+    public func run(in context: IslandContext) async {
+        var activeSince: Date?
+        var stableTicks = 0
+        while !Task.isCancelled {
+            let state = CallMonitor.state()
+            let app = CallMonitor.callApp()
+            let inCall = state.microphoneInUse && (app != nil || !Self.onlyCallApps.value)
+            stableTicks = inCall ? stableTicks + 1 : 0
+
+            if stableTicks >= 2 {
+                if activeSince == nil {
+                    activeSince = .now
+                    Feedback.play(.alert)
+                }
+                if model.update(state: state, app: app, since: activeSince!) {
+                    context.present(.call(model))
+                }
+            } else if !inCall, activeSince != nil {
+                activeSince = nil
+                model.end()
+                context.dismissAll()
+            }
+            try? await Task.sleep(for: .seconds(1))
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class CallModel {
+    private(set) var state = CallMonitor.State(microphoneInUse: false, cameraInUse: false, isMuted: false)
+    private(set) var app: NSRunningApplication?
+    private(set) var since = Date.now
+    private(set) var canMute = true
+
+    func update(state: CallMonitor.State, app: NSRunningApplication?, since: Date) -> Bool {
+        let isNew = self.since != since || self.app?.processIdentifier != app?.processIdentifier
+        if self.state != state { self.state = state }
+        self.app = app
+        self.since = since
+        return isNew
+    }
+
+    func end() {
+        app = nil
+    }
+
+    func toggleMute() {
+        let muted = !state.isMuted
+        canMute = CallMonitor.setMuted(muted)
+        if canMute { state.isMuted = muted }
+        Feedback.play(.tick)
+    }
+
+    func showApp() {
+        app?.activate()
+    }
+
+    var appName: String {
+        app?.localizedName ?? String(localized: "Call")
+    }
+}
+
+private extension IslandActivity {
+    static func call(_ model: CallModel) -> Self {
+        IslandActivity(key: "call", priority: .high, accent: .green, compactWidth: 64) {
+            CallBadge(model: model)
+        } trailing: {
+            Text(model.since, style: .timer)
+                .foregroundStyle(.green)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        } expanded: {
+            CallPage(model: model)
+        }
+    }
+}
+
+private struct CallBadge: View {
+    let model: CallModel
+
+    var body: some View {
+        HStack(spacing: 5) {
+            if let icon = model.app?.icon {
+                Image(nsImage: icon).resizable().frame(width: 18, height: 18)
+            } else {
+                Image(systemName: "phone.fill").foregroundStyle(.green)
+            }
+            Image(systemName: model.state.isMuted ? "mic.slash.fill" : "mic.fill")
+                .font(.system(size: 10))
+                .foregroundStyle(model.state.isMuted ? .red : .green)
+                .symbolEffect(.pulse, options: .repeating, isActive: !model.state.isMuted)
+        }
+    }
+}
+
+private struct CallPage: View {
+    let model: CallModel
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Button(action: model.showApp) {
+                Group {
+                    if let icon = model.app?.icon {
+                        Image(nsImage: icon).resizable()
+                    } else {
+                        Image(systemName: "phone.circle.fill").resizable().foregroundStyle(.green)
+                    }
+                }
+                .frame(width: 54, height: 54)
+            }
+            .buttonStyle(.plain)
+            .help("Show the call")
+            VStack(alignment: .leading, spacing: 4) {
+                Text(model.appName).font(.system(size: 16, weight: .semibold))
+                Text(model.since, style: .timer)
+                    .font(.system(size: 13, weight: .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(.green)
+                HStack(spacing: 10) {
+                    Indicator(systemImage: "mic.fill", isOn: model.state.microphoneInUse && !model.state.isMuted)
+                    Indicator(systemImage: "video.fill", isOn: model.state.cameraInUse)
+                }
+            }
+            Spacer()
+            Button(action: model.toggleMute) {
+                Image(systemName: model.state.isMuted ? "mic.slash.fill" : "mic.fill")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(model.state.isMuted ? .white : .black)
+                    .frame(width: 52, height: 52)
+                    .background(model.state.isMuted ? Color.red : Color.white, in: .circle)
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .buttonStyle(.plain)
+            .disabled(!model.canMute)
+            .help(model.canMute ? (model.state.isMuted ? "Unmute" : "Mute") : "This microphone cannot be muted from here")
+        }
+        .frame(maxHeight: .infinity)
+    }
+}
+
+private struct Indicator: View {
+    let systemImage: String
+    let isOn: Bool
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 11))
+            .foregroundStyle(isOn ? .green : .secondary)
+            .opacity(isOn ? 1 : 0.5)
+    }
+}
+
+private struct CallSettings: View {
+    @AppStorage(CallsFeature.onlyCallApps.key) private var only = CallsFeature.onlyCallApps.defaultValue
+
+    var body: some View {
+        Toggle(isOn: $only) {
+            Text("Only with a call app open")
+            Text("Off: any use of the microphone counts as a call, such as a call in a browser.")
+        }
+    }
+}

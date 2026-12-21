@@ -2,6 +2,7 @@ import FeatureBattery
 import FeatureBluetooth
 import FeatureBrightness
 import FeatureCalendar
+import FeatureCalls
 import FeatureClipboard
 import FeatureDrives
 import FeatureFocus
@@ -21,6 +22,7 @@ enum FeatureCatalog {
     static func makeAll() -> [any IslandFeature] {
         [
             NowPlayingFeature(),
+            CallsFeature(),
             VolumeFeature(),
             BrightnessFeature(),
             MediaKeysFeature(),
