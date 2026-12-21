@@ -4,6 +4,7 @@ import FeatureBrightness
 import FeatureCalendar
 import FeatureDrives
 import FeatureFocus
+import FeatureLockScreen
 import FeatureMediaKeys
 import FeatureNetwork
 import FeatureNowPlaying
@@ -32,6 +33,7 @@ enum FeatureCatalog {
             ScreenRecordingFeature(),
             ScreenshotsFeature(),
             DrivesFeature(),
+            LockScreenFeature(),
             TimerFeature(),
         ]
     }
