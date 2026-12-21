@@ -1,7 +1,7 @@
 import AppKit
 import ApplicationServices
 import CoreAudio
-import CoreMediaIO
+import NesosSystem
 
 nonisolated enum CallMonitor {
     struct State: Equatable {
@@ -12,8 +12,8 @@ nonisolated enum CallMonitor {
 
     static func state() -> State {
         State(
-            microphoneInUse: inputDevices().contains(where: isRunningSomewhere),
-            cameraInUse: cameraInUse(),
+            microphoneInUse: CaptureDevices.microphoneInUse,
+            cameraInUse: CaptureDevices.cameraInUse,
             isMuted: defaultInput().map(isMuted) ?? false
         )
     }
@@ -22,32 +22,12 @@ nonisolated enum CallMonitor {
         AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
     }
 
-    private static func inputDevices() -> [AudioDeviceID] {
-        var address = address(kAudioHardwarePropertyDevices)
-        var size: UInt32 = 0
-        guard AudioObjectGetPropertyDataSize(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size) == noErr else { return [] }
-        var devices = [AudioDeviceID](repeating: 0, count: Int(size) / MemoryLayout<AudioDeviceID>.size)
-        guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &devices) == noErr else { return [] }
-        return devices.filter { device in
-            var streams = Self.address(kAudioDevicePropertyStreams, scope: kAudioDevicePropertyScopeInput)
-            var streamSize: UInt32 = 0
-            return AudioObjectGetPropertyDataSize(device, &streams, 0, nil, &streamSize) == noErr && streamSize > 0
-        }
-    }
-
     static func defaultInput() -> AudioDeviceID? {
         var address = address(kAudioHardwarePropertyDefaultInputDevice)
         var device = AudioDeviceID(0)
         var size = UInt32(MemoryLayout<AudioDeviceID>.size)
         let status = AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device)
         return status == noErr && device != 0 ? device : nil
-    }
-
-    private static func isRunningSomewhere(_ device: AudioDeviceID) -> Bool {
-        var address = address(kAudioDevicePropertyDeviceIsRunningSomewhere)
-        var running: UInt32 = 0
-        var size = UInt32(MemoryLayout<UInt32>.size)
-        return AudioObjectGetPropertyData(device, &address, 0, nil, &size, &running) == noErr && running != 0
     }
 
     private static func isMuted(_ device: AudioDeviceID) -> Bool {
@@ -65,30 +45,6 @@ nonisolated enum CallMonitor {
         guard AudioObjectIsPropertySettable(device, &address, &settable) == noErr, settable.boolValue else { return false }
         var value: UInt32 = muted ? 1 : 0
         return AudioObjectSetPropertyData(device, &address, 0, nil, UInt32(MemoryLayout<UInt32>.size), &value) == noErr
-    }
-
-    private static func cameraInUse() -> Bool {
-        var address = CMIOObjectPropertyAddress(
-            mSelector: CMIOObjectPropertySelector(kCMIOHardwarePropertyDevices),
-            mScope: CMIOObjectPropertyScope(kCMIOObjectPropertyScopeGlobal),
-            mElement: CMIOObjectPropertyElement(kCMIOObjectPropertyElementMain)
-        )
-        var size: UInt32 = 0
-        guard CMIOObjectGetPropertyDataSize(CMIOObjectID(kCMIOObjectSystemObject), &address, 0, nil, &size) == 0 else { return false }
-        var devices = [CMIOObjectID](repeating: 0, count: Int(size) / MemoryLayout<CMIOObjectID>.size)
-        var used: UInt32 = 0
-        guard CMIOObjectGetPropertyData(CMIOObjectID(kCMIOObjectSystemObject), &address, 0, nil, size, &used, &devices) == 0 else { return false }
-        return devices.contains { device in
-            var running = CMIOObjectPropertyAddress(
-                mSelector: CMIOObjectPropertySelector(kCMIODevicePropertyDeviceIsRunningSomewhere),
-                mScope: CMIOObjectPropertyScope(kCMIOObjectPropertyScopeWildcard),
-                mElement: CMIOObjectPropertyElement(kCMIOObjectPropertyElementWildcard)
-            )
-            var value: UInt32 = 0
-            var valueSize: UInt32 = 0
-            return CMIOObjectGetPropertyData(device, &running, 0, nil, UInt32(MemoryLayout<UInt32>.size), &valueSize, &value) == 0
-                && value != 0
-        }
     }
 
     static let callApps = [
