@@ -11,6 +11,8 @@ struct GeneralSettingsView: View {
     private var opensOnHover = IslandSettings.opensOnHover.defaultValue
     @AppStorage(IslandSettings.showsMenuBarIcon.key)
     private var showsMenuBarIcon = IslandSettings.showsMenuBarIcon.defaultValue
+    @AppStorage(IslandSettings.opensOnLockScreen.key)
+    private var opensOnLockScreen = IslandSettings.opensOnLockScreen.defaultValue
     @AppStorage(Feedback.haptics.key) private var haptics = Feedback.haptics.defaultValue
     @AppStorage(Feedback.sounds.key) private var sounds = Feedback.sounds.defaultValue
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -42,6 +44,10 @@ struct GeneralSettingsView: View {
                             .monospacedDigit()
                             .frame(width: 56, alignment: .trailing)
                     }
+                }
+                Toggle(isOn: $opensOnLockScreen) {
+                    Text("Open on the lock screen")
+                    Text("Off, the island only shows activities while the Mac is locked: its pages, like the clipboard, stay out of reach.")
                 }
             } footer: {
                 Text("The hover delay is how long the pointer rests on the island before it opens. Swipe up on the island with two fingers to hide an activity, and down to bring it back.")

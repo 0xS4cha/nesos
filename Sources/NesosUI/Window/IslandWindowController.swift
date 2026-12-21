@@ -8,6 +8,7 @@ public final class IslandWindowController {
     private let host: FeatureHost
     private var panel: IslandPanel?
     private let notchSpace = NotchSpace()
+    private lazy var lockPanel = LockScreenPanel(controller: controller, space: notchSpace)
     private var screen: NSScreen?
     private var geometry: NotchGeometry?
     private var style: IslandStyle = .automatic
@@ -25,6 +26,7 @@ public final class IslandWindowController {
     public func show() {
         applySettings()
         trackPointer()
+        lockPanel.start()
         let center = NotificationCenter.default
         observers = [
             center.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
@@ -41,6 +43,7 @@ public final class IslandWindowController {
         eventMonitors.removeAll()
         observers.forEach(NotificationCenter.default.removeObserver)
         observers.removeAll()
+        lockPanel.stop()
         panel?.orderOut(nil)
     }
 

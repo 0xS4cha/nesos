@@ -10,7 +10,20 @@ public final class IslandController: ActivitySink {
     }
 
     public private(set) var entries: [ActivityID: Entry] = [:]
-    public private(set) var isExpanded = false
+    public private(set) var isExpanded = false {
+        didSet {
+            if isExpanded, blocksExpansion { isExpanded = false }
+        }
+    }
+
+    @ObservationIgnored public var blocksExpansion = false {
+        didSet {
+            if blocksExpansion {
+                hoverTask?.cancel()
+                isExpanded = false
+            }
+        }
+    }
     public private(set) var hidden: Set<ActivityID> = []
     public var featureOrder: [FeatureID] = []
 

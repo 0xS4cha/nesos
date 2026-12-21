@@ -12,6 +12,7 @@ final class NotchSpace {
     private let connection: Int32
     private let space: Int
     private let addWindows: AddWindows
+    private static let aboveLockScreen: Int32 = 400
     private static let logger = Logger(subsystem: "app.nesos", category: "NotchSpace")
 
     init?() {
@@ -31,7 +32,7 @@ final class NotchSpace {
         connection = mainConnection()
         space = create(connection, 1, 0)
         guard space != 0 else { return nil }
-        _ = setLevel(connection, space, Int32.max)
+        _ = setLevel(connection, space, Self.aboveLockScreen)
         _ = show(connection, [space] as CFArray)
         addWindows = add
     }

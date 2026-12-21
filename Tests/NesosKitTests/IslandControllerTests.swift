@@ -205,3 +205,21 @@ struct IslandRankingTests {
         #expect(controller.current?.id.feature == "volume")
     }
 }
+
+@MainActor
+struct IslandLockTests {
+    @Test func blockingKeepsTheIslandClosed() {
+        let controller = IslandController()
+        controller.expand()
+        #expect(controller.isExpanded)
+        controller.blocksExpansion = true
+        #expect(!controller.isExpanded)
+        controller.expand()
+        controller.toggleExpanded()
+        controller.swipeDown()
+        #expect(!controller.isExpanded)
+        controller.blocksExpansion = false
+        controller.expand()
+        #expect(controller.isExpanded)
+    }
+}

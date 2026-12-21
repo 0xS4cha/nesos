@@ -84,5 +84,7 @@ public enum IslandSettings {
     public static let look = Setting(key: "island.look", default: IslandLook.minimal.rawValue)
     public static let widgetStyle = Setting(key: "island.widgetStyle", default: WidgetStyle.followSystem.rawValue)
     public static let showsMenuBarIcon = Setting(key: "app.menuBarIcon", default: true)
+    public static let showsOnLockScreen = Setting(key: "island.lockScreen", default: true)
+    public static let opensOnLockScreen = Setting(key: "island.opensWhenLocked", default: false)
     public static let onboardingRevision = Setting(key: "app.onboardingRevision", default: 0)
 }

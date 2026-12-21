@@ -71,8 +71,13 @@ private struct UnlockingLock: View {
 
 private struct LockSettings: View {
     @AppStorage(LockScreenFeature.playsSound.key) private var sound = LockScreenFeature.playsSound.defaultValue
+    @AppStorage(IslandSettings.showsOnLockScreen.key) private var onLockScreen = IslandSettings.showsOnLockScreen.defaultValue
 
     var body: some View {
         Toggle("Play a sound", isOn: $sound)
+        Toggle(isOn: $onLockScreen) {
+            Text("Show the live activity on the lock screen")
+            Text("The player, a timer or a call stay within reach while the Mac is locked.")
+        }
     }
 }
