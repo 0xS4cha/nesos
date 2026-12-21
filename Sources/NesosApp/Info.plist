@@ -3,6 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key><string>app.nesos</string>
+    <key>NesosRepository</key><string>0xS4cha/nesos</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundleName</key><string>Nesos</string>
     <key>NSAppleEventsUsageDescription</key><string>Nesos adds the playing track to your favourites or a playlist in Music.</string>

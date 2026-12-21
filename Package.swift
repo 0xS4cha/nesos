@@ -21,7 +21,7 @@ func feature(_ name: String) -> Target {
 let features = [
     "NowPlaying", "Volume", "Brightness", "MediaKeys", "Battery", "Bluetooth", "Network",
     "Transfers", "Shelf", "Calendar", "Focus", "ScreenRecording", "Timer", "Drives",
-    "Screenshots", "LockScreen", "Clipboard", "Calls", "Messages",
+    "Screenshots", "LockScreen", "Clipboard", "Calls", "Messages", "Updates",
 ]
 
 let package = Package(
@@ -55,6 +55,6 @@ let package = Package(
         ),
 
         .testTarget(name: "NesosKitTests", dependencies: ["NesosKit"], swiftSettings: strictSwift),
-        .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "FeatureClipboard", "FeatureTimer", "NesosKit", "NesosUI"], swiftSettings: strictSwift),
+        .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "FeatureClipboard", "FeatureTimer", "FeatureUpdates", "NesosKit", "NesosUI"], swiftSettings: strictSwift),
     ] + features.map(feature)
 )

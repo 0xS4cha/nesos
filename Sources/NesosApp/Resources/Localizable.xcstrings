@@ -514,6 +514,46 @@
         }
       }
     },
+    "Check Now": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier maintenant"
+          }
+        }
+      }
+    },
+    "Check every day": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier chaque jour"
+          }
+        }
+      }
+    },
+    "Checking…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification…"
+          }
+        }
+      }
+    },
+    "Checks GitHub once a day for a new version of Nesos.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifie une fois par jour sur GitHub si une nouvelle version de Nesos existe."
+          }
+        }
+      }
+    },
     "Choose features, their order and the look from the menu bar icon.": {
       "extractionState": "stale",
       "localizations": {
@@ -615,6 +655,16 @@
         }
       }
     },
+    "Could not reach GitHub": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub injoignable"
+          }
+        }
+      }
+    },
     "Dark": {
       "localizations": {
         "fr": {
@@ -695,6 +745,16 @@
         }
       }
     },
+    "Don't remind me about this version": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne plus me rappeler cette version"
+          }
+        }
+      }
+    },
     "Done": {
       "localizations": {
         "fr": {
@@ -711,6 +771,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Double-clic pour ouvrir, glisser pour le déposer ailleurs"
+          }
+        }
+      }
+    },
+    "Download": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger"
           }
         }
       }
@@ -1146,6 +1216,16 @@
         }
       }
     },
+    "Later": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus tard"
+          }
+        }
+      }
+    },
     "Location": {
       "localizations": {
         "fr": {
@@ -1286,6 +1366,16 @@
         }
       }
     },
+    "Nesos %@ is available": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos %@ est disponible"
+          }
+        }
+      }
+    },
     "New message": {
       "localizations": {
         "fr": {
@@ -1322,6 +1412,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucune playlist"
+          }
+        }
+      }
+    },
+    "Not checked yet": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore vérifié"
           }
         }
       }
@@ -1706,6 +1806,16 @@
         }
       }
     },
+    "Release Notes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notes de version"
+          }
+        }
+      }
+    },
     "Remove from Favourites": {
       "localizations": {
         "fr": {
@@ -1932,6 +2042,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Affiche le volume quand il change."
+          }
+        }
+      }
+    },
+    "Skip": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignorer"
           }
         }
       }
@@ -2197,6 +2317,26 @@
         }
       }
     },
+    "Up to date": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À jour"
+          }
+        }
+      }
+    },
+    "Updates": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mises à jour"
+          }
+        }
+      }
+    },
     "Use the artwork's colour": {
       "localizations": {
         "fr": {
@@ -2223,6 +2363,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version %@"
+          }
+        }
+      }
+    },
+    "Version %@ is available": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La version %@ est disponible"
           }
         }
       }

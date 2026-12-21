@@ -16,6 +16,7 @@ import FeatureScreenshots
 import FeatureShelf
 import FeatureTimer
 import FeatureTransfers
+import FeatureUpdates
 import FeatureVolume
 import NesosKit
 
@@ -41,6 +42,7 @@ enum FeatureCatalog {
             DrivesFeature(),
             LockScreenFeature(),
             TimerFeature(),
+            UpdatesFeature(),
         ]
     }
 }

@@ -63,3 +63,4 @@ marked concealed or transient by password managers are never recorded.
 | Messages | new messages from Messages, WhatsApp, Telegram, Signal, Slack, Discord, Teams | message text, all apps | Full Disk Access |
 | Calendar | the next event before it starts, with Join for video calls | lead time | Calendars |
 | Timer | a countdown set on a ruler (drag it, or hold − and +), adjustable while it runs | sound | none |
+| Updates | checks the latest GitHub release at launch and once a day; a newer version shows in the island with Download, Release Notes, Later and Skip. The only request is to `api.github.com`, with no personal data | daily check, Check Now | none |
