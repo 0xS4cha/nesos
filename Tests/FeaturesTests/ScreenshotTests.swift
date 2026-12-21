@@ -71,6 +71,7 @@ struct ScreenshotTests {
         let view = NSHostingView(rootView: content)
         view.frame = CGRect(origin: .zero, size: size)
         let window = NSWindow(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
         window.contentView = view
         window.setFrameOrigin(CGPoint(x: -10_000, y: -10_000))
         window.orderFrontRegardless()
