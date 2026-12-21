@@ -18,8 +18,10 @@ func feature(_ name: String) -> Target {
     )
 }
 
-let features: [String] = [
-    "NowPlaying", "Volume", "Brightness", "MediaKeys", "Battery", "Bluetooth", "Network", "Transfers", "Shelf", "Calendar", "Focus", "ScreenRecording", "Timer", "Drives", "Screenshots", "LockScreen", "Clipboard", "Calls", "Messages",
+let features = [
+    "NowPlaying", "Volume", "Brightness", "MediaKeys", "Battery", "Bluetooth", "Network",
+    "Transfers", "Shelf", "Calendar", "Focus", "ScreenRecording", "Timer", "Drives",
+    "Screenshots", "LockScreen", "Clipboard", "Calls", "Messages",
 ]
 
 let package = Package(

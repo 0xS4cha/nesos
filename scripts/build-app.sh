@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+swift build -c release
+bin="$(swift build -c release --show-bin-path)"
+
+app="build/Nesos.app"
+rm -rf "$app"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources"
+cp "$bin/Nesos" "$app/Contents/MacOS/Nesos"
+cp "$bin/libNesosMediaRemoteBridge.dylib" "$app/Contents/Frameworks/"
+
+cp Sources/NesosApp/Info.plist "$app/Contents/Info.plist"
+cp Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
+xcrun xcstringstool compile Sources/NesosApp/Resources/Localizable.xcstrings --output-directory "$app/Contents/Resources"
+
+identity=$(security find-identity -v -p codesigning | awk -F'"' '/Apple Development|Developer ID Application/ {print $2; exit}')
+identity=${NESOS_SIGN_IDENTITY:-${identity:--}}
+echo "Signing with: $identity"
+codesign --force --sign "$identity" "$app/Contents/Frameworks/libNesosMediaRemoteBridge.dylib"
+codesign --force --sign "$identity" "$app"
+echo "Built $app"
+[[ "${1:-}" == "--open" ]] && open "$app"
