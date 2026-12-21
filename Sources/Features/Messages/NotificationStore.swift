@@ -1,4 +1,5 @@
 import Foundation
+import os
 import SQLite3
 
 nonisolated struct NotificationStore {
@@ -13,7 +14,11 @@ nonisolated struct NotificationStore {
     static let path = FileManager.default.homeDirectoryForCurrentUser
         .appending(path: "Library/Group Containers/group.com.apple.usernoted/db2/db").path
 
-    static var isReadable: Bool { FileManager.default.isReadableFile(atPath: path) }
+    static var isReadable: Bool {
+        guard let handle = FileHandle(forReadingAtPath: path) else { return false }
+        try? handle.close()
+        return true
+    }
 
     static func latestID() -> Int64? {
         query("SELECT MAX(rec_id) FROM record") { statement in sqlite3_column_int64(statement, 0) }.first
@@ -45,14 +50,23 @@ nonisolated struct NotificationStore {
         }.compactMap { $0 }
     }
 
+    private static let logger = Logger(subsystem: "app.nesos", category: "messages")
+
     private static func query<T>(_ sql: String, row: (OpaquePointer) -> T) -> [T] {
         var db: OpaquePointer?
         defer { sqlite3_close(db) }
-        guard sqlite3_open_v2(path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK, let db else { return [] }
+        let status = sqlite3_open_v2(path, &db, SQLITE_OPEN_READONLY, nil)
+        guard status == SQLITE_OK, let db else {
+            logger.error("Cannot open the notification database: \(status)")
+            return []
+        }
         sqlite3_busy_timeout(db, 200)
         var statement: OpaquePointer?
         defer { sqlite3_finalize(statement) }
-        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK, let statement else { return [] }
+        guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK, let statement else {
+            logger.error("Query failed: \(String(cString: sqlite3_errmsg(db)), privacy: .public)")
+            return []
+        }
         var rows: [T] = []
         while sqlite3_step(statement) == SQLITE_ROW {
             rows.append(row(statement))

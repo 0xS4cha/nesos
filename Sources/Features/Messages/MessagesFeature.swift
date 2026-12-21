@@ -1,5 +1,6 @@
 import AppKit
 import NesosKit
+import os
 import SwiftUI
 
 public final class MessagesFeature: IslandFeature {
@@ -38,16 +39,21 @@ public final class MessagesFeature: IslandFeature {
     }
 
     public func run(in context: IslandContext) async {
+        if !NotificationStore.isReadable {
+            context.logger.notice("Messages waits for Full Disk Access")
+        }
         while !Task.isCancelled, !NotificationStore.isReadable {
             try? await Task.sleep(for: .seconds(5))
         }
         var lastID = await Task.detached { NotificationStore.latestID() }.value ?? 0
+        context.logger.notice("Messages reads notifications after \(lastID)")
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(1.5))
             let since = lastID
             let notices = await Task.detached { NotificationStore.notices(after: since) }.value
             for notice in notices {
                 lastID = max(lastID, notice.id)
+                context.logger.debug("Notification from \(notice.bundleID, privacy: .public)")
                 guard !Self.messagingOnly.value || Self.messagingApps.contains(notice.bundleID),
                       notice.bundleID != Bundle.main.bundleIdentifier else { continue }
                 context.present(.message(notice))
