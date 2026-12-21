@@ -21,4 +21,6 @@ echo "Signing with: $identity"
 codesign --force --sign "$identity" "$app/Contents/Frameworks/libNesosMediaRemoteBridge.dylib"
 codesign --force --sign "$identity" "$app"
 echo "Built $app"
-[[ "${1:-}" == "--open" ]] && open "$app"
+if [[ "${1:-}" == "--open" ]]; then
+    open "$app"
+fi
