@@ -1,0 +1,306 @@
+import AppKit
+import NesosKit
+import SwiftUI
+
+public final class TimerFeature: IslandFeature {
+    public let descriptor = FeatureDescriptor(
+        id: "timer",
+        name: "Timer",
+        systemImage: "timer",
+        summary: "A countdown set from the island."
+    )
+
+    static let tint = Color.orange
+    static let lastMinutes = Setting.feature("timer", "lastMinutes", default: 5)
+    static let sound = Setting.feature("timer", "sound", default: "Glass")
+
+    enum Command: Sendable {
+        case start(minutes: Int)
+        case adjust(seconds: Int)
+        case cancel
+    }
+
+    private let commands: AsyncStream<Command>
+    private let send: AsyncStream<Command>.Continuation
+    private var countdown: Task<Void, Never>?
+    private var end: Date?
+
+    public init() {
+        (commands, send) = AsyncStream.makeStream()
+    }
+
+    public func run(in context: IslandContext) async {
+        for await command in commands {
+            switch command {
+            case .start(let minutes): start(minutes: minutes, context: context)
+            case .adjust(let seconds): adjust(by: seconds, context: context)
+            case .cancel: cancel(context: context)
+            }
+        }
+        countdown?.cancel()
+        countdown = nil
+    }
+
+    public func makeHomeWidget() -> AnyView? {
+        AnyView(TimerSetupView { [send] in send.yield(.start(minutes: $0)) })
+    }
+
+    public func makeSettingsView() -> AnyView? {
+        AnyView(TimerSettings())
+    }
+
+    private func start(minutes: Int, context: IslandContext) {
+        countdown?.cancel()
+        context.dismiss(Keys.finished)
+        Self.lastMinutes.value = minutes
+
+        schedule(until: Date.now.addingTimeInterval(TimeInterval(minutes * 60)), context: context)
+    }
+
+    private func adjust(by seconds: Int, context: IslandContext) {
+        guard let end else { return }
+        let newEnd = max(end.addingTimeInterval(TimeInterval(seconds)), Date.now.addingTimeInterval(10))
+        schedule(until: newEnd, context: context)
+    }
+
+    private func schedule(until end: Date, context: IslandContext) {
+        countdown?.cancel()
+        self.end = end
+        context.present(running(until: end))
+        countdown = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(end.timeIntervalSinceNow))
+            guard !Task.isCancelled else { return }
+            self?.finish(context: context)
+        }
+    }
+
+    private func cancel(context: IslandContext) {
+        countdown?.cancel()
+        countdown = nil
+        end = nil
+        context.dismiss(Keys.running)
+    }
+
+    private func finish(context: IslandContext) {
+        countdown = nil
+        end = nil
+        Feedback.play(.alert)
+        context.dismiss(Keys.running)
+        context.present(finished())
+        NSSound(named: Self.sound.value)?.play()
+    }
+
+    private enum Keys {
+        static let running = "running"
+        static let finished = "finished"
+    }
+
+    private func running(until end: Date) -> IslandActivity {
+        let interval = Date.now...end
+        return IslandActivity(key: Keys.running, priority: .normal, accent: Self.tint, compactWidth: 58) {
+            Image(systemName: "timer").foregroundStyle(Self.tint)
+        } trailing: {
+            Text(timerInterval: interval, countsDown: true)
+                .foregroundStyle(Self.tint)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        } expanded: { [send] in
+            HStack(alignment: .center, spacing: 14) {
+                CapsuleButton(title: "Cancel", tint: .white) { send.yield(.cancel) }
+                Spacer()
+                StepButton(systemImage: "minus") { send.yield(.adjust(seconds: -60)) }
+                Text(timerInterval: interval, countsDown: true)
+                    .font(.system(size: 52, weight: .light))
+                    .monospacedDigit()
+                    .foregroundStyle(Self.tint)
+                    .fixedSize()
+                StepButton(systemImage: "plus") { send.yield(.adjust(seconds: 60)) }
+            }
+            .frame(maxHeight: .infinity)
+        }
+    }
+
+    private func finished() -> IslandActivity {
+        IslandActivity(
+            key: Keys.finished,
+            priority: .critical,
+            lifetime: .transient(.seconds(6)),
+            accent: Self.tint,
+            compactWidth: 58
+        ) {
+            Image(systemName: "bell.fill")
+                .foregroundStyle(Self.tint)
+                .symbolEffect(.pulse, options: .repeating)
+        } trailing: {
+            Text("Done").foregroundStyle(Self.tint)
+        }
+    }
+}
+
+private struct TimerSetupView: View {
+    let start: (Int) -> Void
+
+    @AppStorage(TimerFeature.lastMinutes.key) private var minutes = TimerFeature.lastMinutes.defaultValue
+
+    var body: some View {
+        VStack(spacing: 10) {
+            TimerRuler(minutes: $minutes, tint: TimerFeature.tint)
+            HStack(alignment: .center, spacing: 12) {
+                CapsuleButton(title: "Start Timer", tint: TimerFeature.tint) { start(minutes) }
+                Spacer()
+                StepButton(systemImage: "minus") { minutes = max(minutes - 1, 1) }
+                Text(Duration.seconds(minutes * 60).formatted(.time(pattern: .hourMinuteSecond)))
+                    .font(.system(size: 44, weight: .light))
+                    .monospacedDigit()
+                    .foregroundStyle(TimerFeature.tint)
+                    .contentTransition(.numericText(value: Double(minutes)))
+                    .animation(.snappy, value: minutes)
+                    .fixedSize()
+                StepButton(systemImage: "plus") { minutes = min(minutes + 1, 180) }
+            }
+        }
+    }
+}
+
+private struct StepButton: View {
+    let systemImage: String
+    let action: () -> Void
+
+    var body: some View {
+        RepeatButton {
+            action()
+            Feedback.play(.tick)
+        } label: {
+            Image(systemName: systemImage)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(TimerFeature.tint)
+                .frame(width: 30, height: 30)
+                .background(TimerFeature.tint.opacity(0.18), in: .circle)
+        }
+        .help("Hold to change faster")
+    }
+}
+
+struct TimerRuler: View {
+    @Binding var minutes: Int
+    let tint: Color
+    var range: ClosedRange<Int> = 1...180
+
+    @State private var position: Int?
+    @State private var dragStart: Int?
+    @State private var placingUntil = Date.distantPast
+    private let tickWidth: CGFloat = 12
+
+    var body: some View {
+        VStack(spacing: 2) {
+            GeometryReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: 0) {
+                        ForEach(range, id: \.self) { tick($0) }
+                    }
+                    .scrollTargetLayout()
+                }
+                .contentMargins(.horizontal, (proxy.size.width - tickWidth) / 2, for: .scrollContent)
+                .scrollTargetBehavior(.viewAligned)
+                .scrollPosition(id: $position, anchor: .center)
+                .mask {
+                    LinearGradient(
+                        stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.18),
+                                .init(color: .black, location: 0.82), .init(color: .clear, location: 1)],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                }
+            }
+            .frame(height: 50)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rulerWidth = $0 }
+            .gesture(drag)
+            Image(systemName: "triangle.fill")
+                .font(.system(size: 8))
+                .foregroundStyle(tint)
+        }
+        .onAppear { place(at: minutes) }
+        .onChange(of: position) { _, value in
+            guard let value, value != minutes else { return }
+            if Date.now < placingUntil {
+                position = minutes
+            } else {
+                minutes = value
+            }
+        }
+        .onChange(of: minutes) { _, value in
+            Feedback.play(.tick)
+            if position != value { place(at: value) }
+        }
+    }
+
+    private func place(at value: Int) {
+        placingUntil = Date.now.addingTimeInterval(0.5)
+        position = value
+    }
+
+    private var drag: some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { value in
+                let start = dragStart ?? minutes
+                dragStart = start
+                let steps = Int((-value.translation.width / tickWidth).rounded())
+                minutes = min(max(start + steps, range.lowerBound), range.upperBound)
+            }
+            .onEnded { value in
+                defer { dragStart = nil }
+                guard abs(value.translation.width) < 3, let start = dragStart else { return }
+                let center = value.startLocation.x - rulerWidth / 2
+                let target = start + Int((center / tickWidth).rounded())
+                withAnimation(.snappy) {
+                    minutes = min(max(target, range.lowerBound), range.upperBound)
+                }
+            }
+    }
+
+    @State private var rulerWidth: CGFloat = 0
+
+    private func tick(_ value: Int) -> some View {
+        let major = value % 5 == 0
+        return VStack(spacing: 5) {
+            Text("\(value)")
+                .font(.system(size: 11, weight: .bold))
+                .monospacedDigit()
+                .fixedSize()
+                .opacity(major ? 1 : 0)
+            Capsule()
+                .frame(width: 3, height: major ? 28 : 20)
+        }
+        .frame(width: tickWidth, height: 50, alignment: .bottom)
+        .foregroundStyle(tint.opacity(value <= minutes ? 1 : 0.28))
+        .id(value)
+    }
+}
+
+struct CapsuleButton: View {
+    let title: LocalizedStringKey
+    let tint: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(tint)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 11)
+                .background(tint.opacity(0.18), in: .capsule)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+private struct TimerSettings: View {
+    @AppStorage(TimerFeature.sound.key) private var sound = TimerFeature.sound.defaultValue
+
+    var body: some View {
+        Picker("Sound", selection: $sound) {
+            ForEach(["Glass", "Hero", "Ping", "Purr", "Submarine"], id: \.self) { Text($0).tag($0) }
+        }
+        .onChange(of: sound) { _, name in NSSound(named: name)?.play() }
+    }
+}

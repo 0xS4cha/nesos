@@ -8,6 +8,7 @@ import FeatureNetwork
 import FeatureNowPlaying
 import FeatureScreenRecording
 import FeatureShelf
+import FeatureTimer
 import FeatureTransfers
 import FeatureVolume
 import NesosKit
@@ -27,6 +28,7 @@ enum FeatureCatalog {
             CalendarFeature(),
             FocusFeature(),
             ScreenRecordingFeature(),
+            TimerFeature(),
         ]
     }
 }
