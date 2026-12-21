@@ -1,4 +1,5 @@
 import AppKit
+import ApplicationServices
 import NesosKit
 import SwiftUI
 
@@ -18,6 +19,17 @@ public final class CallsFeature: IslandFeature {
 
     public func makeSettingsView() -> AnyView? {
         AnyView(CallSettings())
+    }
+
+    public var permissions: [Permission] {
+        [Permission(
+            id: "accessibility",
+            title: "Accessibility",
+            reason: "To catch the volume and brightness keys, and to mute calls from the call app itself.",
+            systemImage: "accessibility",
+            isGranted: { AXIsProcessTrusted() },
+            request: { Permission.requestAccessibility() }
+        )]
     }
 
     public func run(in context: IslandContext) async {
@@ -54,6 +66,9 @@ final class CallModel {
     private(set) var app: NSRunningApplication?
     private(set) var since = Date.now
     private(set) var canMute = true
+    private(set) var isMutedInApp = false
+
+    var isMuted: Bool { state.isMuted || isMutedInApp }
 
     func update(state: CallMonitor.State, app: NSRunningApplication?, since: Date) -> Bool {
         let isNew = self.since != since || self.app?.processIdentifier != app?.processIdentifier
@@ -65,13 +80,19 @@ final class CallModel {
 
     func end() {
         app = nil
+        isMutedInApp = false
     }
 
     func toggleMute() {
+        Feedback.play(.tick)
+        if let app, !state.isMuted, CallMonitor.canMuteInApp(app), CallMonitor.toggleMuteInApp(app) {
+            isMutedInApp.toggle()
+            canMute = true
+            return
+        }
         let muted = !state.isMuted
         canMute = CallMonitor.setMuted(muted)
         if canMute { state.isMuted = muted }
-        Feedback.play(.tick)
     }
 
     func showApp() {
@@ -107,10 +128,10 @@ private struct CallBadge: View {
             } else {
                 Image(systemName: "phone.fill").foregroundStyle(.green)
             }
-            Image(systemName: model.state.isMuted ? "mic.slash.fill" : "mic.fill")
+            Image(systemName: model.isMuted ? "mic.slash.fill" : "mic.fill")
                 .font(.system(size: 10))
-                .foregroundStyle(model.state.isMuted ? .red : .green)
-                .symbolEffect(.pulse, options: .repeating, isActive: !model.state.isMuted)
+                .foregroundStyle(model.isMuted ? .red : .green)
+                .symbolEffect(.pulse, options: .repeating, isActive: !model.isMuted)
         }
     }
 }
@@ -139,22 +160,22 @@ private struct CallPage: View {
                     .monospacedDigit()
                     .foregroundStyle(.green)
                 HStack(spacing: 10) {
-                    Indicator(systemImage: "mic.fill", isOn: model.state.microphoneInUse && !model.state.isMuted)
+                    Indicator(systemImage: "mic.fill", isOn: model.state.microphoneInUse && !model.isMuted)
                     Indicator(systemImage: "video.fill", isOn: model.state.cameraInUse)
                 }
             }
             Spacer()
             Button(action: model.toggleMute) {
-                Image(systemName: model.state.isMuted ? "mic.slash.fill" : "mic.fill")
+                Image(systemName: model.isMuted ? "mic.slash.fill" : "mic.fill")
                     .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(model.state.isMuted ? .white : .black)
+                    .foregroundStyle(model.isMuted ? .white : .black)
                     .frame(width: 52, height: 52)
-                    .background(model.state.isMuted ? Color.red : Color.white, in: .circle)
+                    .background(model.isMuted ? Color.red : Color.white, in: .circle)
                     .contentTransition(.symbolEffect(.replace))
             }
             .buttonStyle(.plain)
             .disabled(!model.canMute)
-            .help(model.canMute ? (model.state.isMuted ? "Unmute" : "Mute") : "This microphone cannot be muted from here")
+            .help(model.canMute ? (model.isMuted ? "Unmute" : "Mute") : "This microphone cannot be muted from here")
         }
         .frame(maxHeight: .infinity)
     }
