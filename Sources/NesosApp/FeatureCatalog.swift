@@ -2,6 +2,7 @@ import FeatureBattery
 import FeatureBluetooth
 import FeatureBrightness
 import FeatureMediaKeys
+import FeatureNetwork
 import FeatureNowPlaying
 import FeatureVolume
 import NesosKit
@@ -15,6 +16,7 @@ enum FeatureCatalog {
             MediaKeysFeature(),
             BatteryFeature(),
             BluetoothFeature(),
+            NetworkFeature(),
         ]
     }
 }
