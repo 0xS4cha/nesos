@@ -1,0 +1,104 @@
+import Foundation
+import Observation
+import SwiftUI
+
+public struct HomeWidget: Identifiable {
+    public let id: FeatureID
+    public let systemImage: String
+    public let view: AnyView
+}
+
+@MainActor
+@Observable
+public final class FeatureHost {
+    public let features: [any IslandFeature]
+    public private(set) var running: Set<FeatureID> = []
+    public private(set) var disabled: Set<FeatureID>
+
+    @ObservationIgnored private let sink: any ActivitySink
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private var tasks: [FeatureID: Task<Void, Never>] = [:]
+
+    private static let disabledKey = "host.disabledFeatures"
+
+    public init(sink: any ActivitySink, features: [any IslandFeature], defaults: UserDefaults = .standard) {
+        let ids = features.map(\.descriptor.id)
+        precondition(Set(ids).count == ids.count, "Two features share an id: \(ids)")
+        self.sink = sink
+        self.features = features
+        self.defaults = defaults
+        self.disabled = Set((defaults.stringArray(forKey: Self.disabledKey) ?? []).map { FeatureID($0) })
+    }
+
+    public func isEnabled(_ id: FeatureID) -> Bool {
+        !disabled.contains(id)
+    }
+
+    public func setEnabled(_ id: FeatureID, _ enabled: Bool) {
+        if enabled {
+            disabled.remove(id)
+            start(id)
+        } else {
+            disabled.insert(id)
+            stop(id)
+        }
+        defaults.set(disabled.map(\.rawValue).sorted(), forKey: Self.disabledKey)
+    }
+
+    public func startEnabled() {
+        for feature in features where isEnabled(feature.descriptor.id) {
+            start(feature.descriptor.id)
+        }
+    }
+
+    public func stopAll() {
+        features.forEach { stop($0.descriptor.id) }
+    }
+
+    public func start(_ id: FeatureID) {
+        guard tasks[id] == nil, let feature = feature(id) else { return }
+        let context = IslandContext(featureID: id, sink: sink)
+        tasks[id] = Task {
+            await feature.run(in: context)
+        }
+        running.insert(id)
+    }
+
+    public func stop(_ id: FeatureID) {
+        guard let task = tasks.removeValue(forKey: id) else { return }
+        task.cancel()
+        sink.dismissAll(from: id)
+        running.remove(id)
+    }
+
+    public var homeWidgets: [HomeWidget] {
+        features.compactMap { feature in
+            let id = feature.descriptor.id
+            guard running.contains(id), let view = feature.makeHomeWidget() else { return nil }
+            return HomeWidget(id: id, systemImage: feature.descriptor.systemImage, view: view)
+        }
+    }
+
+    public var dropTargets: [DropTarget] {
+        features
+            .filter { running.contains($0.descriptor.id) }
+            .flatMap { $0.makeDropTargets() }
+    }
+
+    public var permissions: [Permission] {
+        var seen = Set<String>()
+        return features
+            .filter { isEnabled($0.descriptor.id) }
+            .flatMap(\.permissions)
+            .filter { seen.insert($0.id).inserted }
+            .sorted { ($0.id == "accessibility" ? 0 : 1) < ($1.id == "accessibility" ? 0 : 1) }
+    }
+
+    public func descriptor(for id: FeatureID) -> FeatureDescriptor? {
+        feature(id)?.descriptor
+    }
+
+    private func feature(_ id: FeatureID) -> (any IslandFeature)? {
+        features.first { $0.descriptor.id == id }
+    }
+}

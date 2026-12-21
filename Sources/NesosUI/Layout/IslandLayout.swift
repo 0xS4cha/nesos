@@ -1,0 +1,68 @@
+import CoreGraphics
+import NesosKit
+import SwiftUI
+
+public enum IslandLayout {
+    public static let flare: CGFloat = 8
+    public static let compactSlotWidth: CGFloat = 44
+    public static let canvasMargin = CGSize(width: 60, height: 30)
+    public static let bubbleSize: CGFloat = 26
+    public static let bubbleGap: CGFloat = 6
+
+    public static func compactInset(_ geometry: NotchGeometry) -> CGFloat {
+        geometry.isFloating ? 10 : flare + 8
+    }
+
+    public static func size(for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat = compactSlotWidth) -> CGSize {
+        let compactWidth = geometry.centerGap + 2 * (slotWidth + compactInset(geometry))
+        switch mode {
+        case .idle:
+            return geometry.isFloating
+                ? .zero
+                : CGSize(width: geometry.notchSize.width + 2 * flare, height: geometry.notchSize.height)
+        case .compact:
+            return CGSize(width: compactWidth, height: geometry.barHeight)
+        case .expanded:
+            return CGSize(
+                width: max(geometry.expandedContentSize.width, compactWidth),
+                height: geometry.expandedContentSize.height + geometry.headerHeight
+            )
+        }
+    }
+
+    public static func bottomRadius(for mode: IslandMode, in geometry: NotchGeometry) -> CGFloat {
+        switch mode {
+        case .idle: geometry.isFloating ? 0 : 8
+        case .compact: geometry.isFloating ? geometry.barHeight / 2 : 12
+        case .expanded: geometry.isFloating ? 36 : 32
+        }
+    }
+
+    public static func frame(for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat, screen: CGRect) -> CGRect {
+        let size = size(for: mode, in: geometry, slotWidth: slotWidth)
+        return CGRect(
+            x: screen.midX - size.width / 2,
+            y: screen.maxY - geometry.topInset - size.height,
+            width: size.width,
+            height: size.height
+        )
+    }
+
+    public static func canvasSize(in geometry: NotchGeometry) -> CGSize {
+        let expanded = size(for: .expanded, in: geometry)
+        return CGSize(
+            width: max(expanded.width + canvasMargin.width, 720),
+            height: expanded.height + geometry.topInset + canvasMargin.height
+        )
+    }
+}
+
+public enum IslandAnimation {
+    public static let open = Animation.spring(response: 0.42, dampingFraction: 0.72)
+    public static let close = Animation.spring(response: 0.48, dampingFraction: 0.8)
+    public static let content = Animation.spring(response: 0.38, dampingFraction: 0.82)
+
+    static func resize(to mode: IslandMode) -> Animation {
+        mode == .expanded ? open : close
+    }
+}

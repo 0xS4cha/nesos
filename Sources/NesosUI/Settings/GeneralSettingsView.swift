@@ -1,0 +1,82 @@
+import NesosKit
+import ServiceManagement
+import SwiftUI
+
+struct GeneralSettingsView: View {
+    let controller: IslandController
+
+    @AppStorage(IslandSettings.hoverDelayMilliseconds.key)
+    private var hoverDelay = IslandSettings.hoverDelayMilliseconds.defaultValue
+    @AppStorage(IslandSettings.opensOnHover.key)
+    private var opensOnHover = IslandSettings.opensOnHover.defaultValue
+    @AppStorage(IslandSettings.showsMenuBarIcon.key)
+    private var showsMenuBarIcon = IslandSettings.showsMenuBarIcon.defaultValue
+    @AppStorage(Feedback.haptics.key) private var haptics = Feedback.haptics.defaultValue
+    @AppStorage(Feedback.sounds.key) private var sounds = Feedback.sounds.defaultValue
+    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var loginError: String?
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Open at login", isOn: launchAtLoginBinding)
+                Toggle(isOn: $showsMenuBarIcon) {
+                    Text("Show in the menu bar")
+                    Text("Hidden, open Nesos again from the Applications folder to reach these settings.")
+                }
+                if let loginError {
+                    Text(loginError).font(.caption).foregroundStyle(.red)
+                }
+            }
+            Section {
+                Picker("Open the island", selection: $opensOnHover) {
+                    Text("On hover").tag(true)
+                    Text("On click").tag(false)
+                }
+                .pickerStyle(.segmented)
+                LabeledContent("Hover delay") {
+                    HStack {
+                        Slider(value: $hoverDelay, in: 0...500, step: 20)
+                            .disabled(!opensOnHover)
+                        Text("\(Int(hoverDelay)) ms")
+                            .monospacedDigit()
+                            .frame(width: 56, alignment: .trailing)
+                    }
+                }
+            } footer: {
+                Text("The hover delay is how long the pointer rests on the island before it opens. Swipe up on the island with two fingers to hide an activity, and down to bring it back.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+            Section {
+                Toggle(isOn: $haptics) {
+                    Text("Haptic feedback")
+                    Text("Felt on the trackpad when the island opens, closes or changes page.")
+                }
+                Toggle("Sounds", isOn: $sounds)
+            }
+        }
+        .formStyle(.grouped)
+        .onChange(of: hoverDelay, initial: true) { _, delay in
+            controller.hoverInDelay = .milliseconds(delay)
+        }
+    }
+
+    private var launchAtLoginBinding: Binding<Bool> {
+        Binding {
+            launchAtLogin
+        } set: { enabled in
+            do {
+                if enabled {
+                    try SMAppService.mainApp.register()
+                } else {
+                    try SMAppService.mainApp.unregister()
+                }
+                loginError = nil
+            } catch {
+                loginError = "Only available from Nesos.app: \(error.localizedDescription)"
+            }
+            launchAtLogin = SMAppService.mainApp.status == .enabled
+        }
+    }
+}

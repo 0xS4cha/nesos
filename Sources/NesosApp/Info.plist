@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>app.nesos</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
+    <key>CFBundleName</key><string>Nesos</string>
+    <key>NSAppleEventsUsageDescription</key><string>Nesos adds the playing track to your favourites or a playlist in Music.</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>fr</string></array>
+    <key>CFBundleExecutable</key><string>Nesos</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>1</string>
+    <key>LSMinimumSystemVersion</key><string>14.0</string>
+    <key>LSUIElement</key><true/>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>Nesos shows your Bluetooth devices and their battery when they connect.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>Nesos shows your next event and a button to join its call.</string>
+    <key>NSLocationUsageDescription</key>
+    <string>macOS only reveals the name of your Wi-Fi network to apps allowed to use Location.</string>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>macOS only reveals the name of your Wi-Fi network to apps allowed to use Location.</string>
+</dict>
+</plist>
