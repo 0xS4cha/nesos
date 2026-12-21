@@ -1,4 +1,5 @@
 import FeatureBattery
+import FeatureBluetooth
 import FeatureBrightness
 import FeatureMediaKeys
 import FeatureNowPlaying
@@ -13,6 +14,7 @@ enum FeatureCatalog {
             BrightnessFeature(),
             MediaKeysFeature(),
             BatteryFeature(),
+            BluetoothFeature(),
         ]
     }
 }
