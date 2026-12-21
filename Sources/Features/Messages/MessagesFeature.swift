@@ -1,0 +1,148 @@
+import AppKit
+import NesosKit
+import SwiftUI
+
+public final class MessagesFeature: IslandFeature {
+    public let descriptor = FeatureDescriptor(
+        id: "messages",
+        name: "Messages",
+        systemImage: "message.fill",
+        summary: "New messages in the notch, from Messages, WhatsApp, Telegram, Slack and more. Needs Full Disk Access."
+    )
+
+    static let showsPreview = Setting.feature("messages", "preview", default: true)
+    static let messagingOnly = Setting.feature("messages", "messagingOnly", default: true)
+
+    static let messagingApps: Set<String> = [
+        "com.apple.MobileSMS", "net.whatsapp.WhatsApp", "desktop.WhatsApp", "ru.keepcoder.Telegram",
+        "org.telegram.desktop", "org.whispersystems.signal-desktop", "com.hnc.Discord",
+        "com.tinyspeck.slackmacgap", "com.facebook.archon", "com.facebook.archon.developerID",
+        "com.microsoft.teams2", "com.microsoft.teams", "com.apple.FaceTime",
+    ]
+
+    public init() {}
+
+    public var permissions: [Permission] {
+        [Permission(
+            id: "fullDiskAccess",
+            title: "Full Disk Access",
+            reason: "macOS keeps the current Focus and your notifications in protected files.",
+            systemImage: "externaldrive.fill",
+            isGranted: { NotificationStore.isReadable },
+            request: { Permission.openPrivacySettings("Privacy_AllFiles") }
+        )]
+    }
+
+    public func makeSettingsView() -> AnyView? {
+        AnyView(MessagesSettings())
+    }
+
+    public func run(in context: IslandContext) async {
+        while !Task.isCancelled, !NotificationStore.isReadable {
+            try? await Task.sleep(for: .seconds(5))
+        }
+        var lastID = await Task.detached { NotificationStore.latestID() }.value ?? 0
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(1.5))
+            let since = lastID
+            let notices = await Task.detached { NotificationStore.notices(after: since) }.value
+            for notice in notices {
+                lastID = max(lastID, notice.id)
+                guard !Self.messagingOnly.value || Self.messagingApps.contains(notice.bundleID),
+                      notice.bundleID != Bundle.main.bundleIdentifier else { continue }
+                context.present(.message(notice))
+                Feedback.play(.tick)
+            }
+        }
+    }
+}
+
+private extension IslandActivity {
+    static func message(_ notice: NotificationStore.Notice) -> Self {
+        let preview = MessagesFeature.showsPreview.value
+        return IslandActivity(
+            key: "message",
+            priority: .critical,
+            lifetime: .transient(.seconds(6)),
+            compactWidth: 130
+        ) {
+            HStack(spacing: 6) {
+                AppIcon(bundleID: notice.bundleID, size: 18)
+                Text(notice.title).lineLimit(1).truncationMode(.tail)
+            }
+        } trailing: {
+            Image(systemName: "message.fill")
+                .foregroundStyle(.green)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        } expanded: {
+            MessageCard(notice: notice, showsPreview: preview)
+        }
+    }
+}
+
+private struct MessageCard: View {
+    let notice: NotificationStore.Notice
+    let showsPreview: Bool
+
+    var body: some View {
+        Button(action: open) {
+            HStack(alignment: .top, spacing: 14) {
+                AppIcon(bundleID: notice.bundleID, size: 44)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(notice.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                    if let subtitle = notice.subtitle, !subtitle.isEmpty {
+                        Text(subtitle).font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    Text(showsPreview ? notice.body : String(localized: "New message"))
+                        .font(.system(size: 13))
+                        .foregroundStyle(.white.opacity(0.85))
+                        .lineLimit(3)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .help("Open the app")
+    }
+
+    private func open() {
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: notice.bundleID) else { return }
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
+    }
+}
+
+struct AppIcon: View {
+    let bundleID: String
+    let size: CGFloat
+
+    var body: some View {
+        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) {
+            Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
+                .resizable()
+                .frame(width: size, height: size)
+        } else {
+            Image(systemName: "app.fill").resizable().frame(width: size, height: size).foregroundStyle(.secondary)
+        }
+    }
+}
+
+private struct MessagesSettings: View {
+    @AppStorage(MessagesFeature.showsPreview.key) private var preview = MessagesFeature.showsPreview.defaultValue
+    @AppStorage(MessagesFeature.messagingOnly.key) private var messagingOnly = MessagesFeature.messagingOnly.defaultValue
+
+    var body: some View {
+        Toggle("Show the message text", isOn: $preview)
+        Toggle(isOn: $messagingOnly) {
+            Text("Messaging apps only")
+            Text("Off: every notification shows in the notch.")
+        }
+        if !NotificationStore.isReadable {
+            LabeledContent("Full Disk Access is needed to read notifications") {
+                Button("Open Privacy Settings") { Permission.openPrivacySettings("Privacy_AllFiles") }
+            }
+        }
+    }
+}

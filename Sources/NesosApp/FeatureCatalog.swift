@@ -8,6 +8,7 @@ import FeatureDrives
 import FeatureFocus
 import FeatureLockScreen
 import FeatureMediaKeys
+import FeatureMessages
 import FeatureNetwork
 import FeatureNowPlaying
 import FeatureScreenRecording
@@ -23,6 +24,7 @@ enum FeatureCatalog {
         [
             NowPlayingFeature(),
             CallsFeature(),
+            MessagesFeature(),
             VolumeFeature(),
             BrightnessFeature(),
             MediaKeysFeature(),
