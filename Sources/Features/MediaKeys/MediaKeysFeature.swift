@@ -23,10 +23,10 @@ public final class MediaKeysFeature: IslandFeature {
         [Permission(
             id: "accessibility",
             title: "Accessibility",
-            reason: "To catch the volume and brightness keys and replace the macOS indicator.",
+            reason: "To catch the volume and brightness keys, and to mute calls from the call app itself.",
             systemImage: "accessibility",
             isGranted: { MediaKeyTap.isTrusted },
-            request: { MediaKeyTap.requestTrust() }
+            request: { Permission.requestAccessibility() }
         )]
     }
 
@@ -77,7 +77,7 @@ private struct MediaKeysSettings: View {
                 .foregroundStyle(.green)
         } else {
             LabeledContent("Accessibility access is needed to catch the keys") {
-                Button("Grant Access") { MediaKeyTap.requestTrust() }
+                Button("Grant Access") { Permission.requestAccessibility() }
             }
             .task {
                 while !Task.isCancelled, !trusted {

@@ -10,7 +10,7 @@ nonisolated enum FocusMonitor {
     static let directory = URL(filePath: NSHomeDirectory()).appending(path: "Library/DoNotDisturb/DB")
 
     static var isReadable: Bool {
-        FileManager.default.isReadableFile(atPath: directory.appending(path: "Assertions.json").path)
+        FileHandle(forReadingAtPath: directory.appending(path: "Assertions.json").path) != nil
             && (try? Data(contentsOf: directory.appending(path: "Assertions.json"))) != nil
     }
 
