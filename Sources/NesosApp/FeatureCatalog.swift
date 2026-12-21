@@ -6,6 +6,7 @@ import FeatureFocus
 import FeatureMediaKeys
 import FeatureNetwork
 import FeatureNowPlaying
+import FeatureScreenRecording
 import FeatureShelf
 import FeatureTransfers
 import FeatureVolume
@@ -25,6 +26,7 @@ enum FeatureCatalog {
             ShelfFeature(),
             CalendarFeature(),
             FocusFeature(),
+            ScreenRecordingFeature(),
         ]
     }
 }
