@@ -36,7 +36,8 @@ Details, settings and permissions: [docs/features.md](docs/features.md).
 ## Install
 
 Download `Nesos.zip` from the [latest release](https://github.com/0xS4cha/nesos/releases/latest), unzip it and move `Nesos.app` to Applications.
-The build is not notarized yet: the first time, right-click the app and choose **Open**.
+The build is not notarized yet, so macOS blocks the first launch: open
+**System Settings › Privacy & Security** and click **Open Anyway** next to Nesos.
 
 ## Build from source
 
