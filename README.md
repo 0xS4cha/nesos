@@ -5,9 +5,9 @@
 <p align="center"><em>νῆσος: island.</em> A live island in your Mac's notch.</p>
 
 <p align="center">
-  <img src="docs/screenshots/compact.png" width="640" alt="The closed island showing a track">
+  <img src="docs/screenshots/hero.webp" width="760" alt="The island opens on the player when the pointer reaches the notch, closes, then shows the volume">
   <br>
-  <img src="docs/screenshots/player.png" width="640" alt="The open island with the player">
+  <img src="docs/screenshots/activities.webp" width="760" alt="A timer, a message that opens into a card, then a call that gets muted, with the timer waiting in a bubble">
 </p>
 
 Nesos turns the MacBook notch into a live area for what is happening right now:
@@ -24,6 +24,7 @@ under the menu bar.
 | Files | downloads and AirDrop, a shelf for dropped files, screenshots, clipboard history |
 | Communication | calls with a mute button, messages from Messages, WhatsApp, Slack… |
 | Time | calendar with Join, timer |
+| Updates | a daily check for new versions on GitHub |
 
 Details, settings and permissions: [docs/features.md](docs/features.md).
 

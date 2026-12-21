@@ -42,7 +42,7 @@ signature: with an ad hoc one, it asks for them again after every build.
 | `scripts/make-dmg.sh` | disk image for a release, `build/Nesos-<version>.dmg`, signed ad hoc unless `NESOS_SIGN_IDENTITY` is set |
 | `scripts/update-strings.sh` | adds new strings from the code to the string catalog |
 | `swift scripts/make-icon.swift Resources/AppIcon.png` | redraws the app icon |
-| `NESOS_SCREENSHOTS=docs/screenshots swift test --filter ScreenshotTests` | renders the README screenshots from synthetic data |
+| `scripts/render-motion.sh` | renders the README animations from synthetic data into `docs/screenshots/*.webp` (needs Python with Pillow) |
 
 ## Debugging
 
