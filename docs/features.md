@@ -1,0 +1,65 @@
+# Features
+
+Every feature can be turned off in Settings › Features, where its own settings
+also live. Permissions are optional: a feature without its permission stays
+quiet. Settings › Priority sets which feature wins the notch when several are live.
+
+## The island
+
+- **Open**: hover the notch (or click, if you prefer, in Settings › General).
+- **Pages**: the live activity, then each feature's page. Swipe with two
+  fingers or click the dots.
+- **Hide**: swipe up with two fingers on the closed island to hide the
+  activity; swipe down to bring it back. Swipe up on the open island's top row
+  to close it.
+- **Second activity**: shown as a small bubble beside the closed island.
+- **Look** (Settings › Appearance): minimal black, glass or classic; the widget
+  style follows macOS (default, dark, clear, tinted) or is forced; size of the
+  open island; fine-tuning to your notch; which display.
+- **Spaces**: the island stays still when you switch desktops and stays above
+  full-screen apps.
+
+## Media
+
+| Feature | What it shows | Settings | Permission |
+|---|---|---|---|
+| Now Playing | artwork, colours from the artwork, seekable timeline, controls, audio output, synced lyrics | hide delay, artwork colour, lyrics | none |
+| Favourites and playlists | star and add-to-playlist buttons for tracks playing in Music | | Automation (Music), asked on first use |
+
+Lyrics come from lrclib.net: the title, artist, album and duration of each
+track are sent there. Turn "Show synced lyrics" off to stop it.
+
+## System
+
+| Feature | What it shows | Settings | Permission |
+|---|---|---|---|
+| Volume, Brightness | the level when it changes | bar, ring or percentage, in Settings › Appearance | none |
+| Replace macOS Indicators | catches the volume and brightness keys so the macOS indicator stays hidden | | Accessibility |
+| Battery | charging, fully charged, low battery | threshold, full-charge alert | none |
+| Bluetooth | devices as they connect, AirPods battery per earbud | disconnections | Bluetooth |
+| Wi-Fi & VPN | offline, network joined, Personal Hotspot, VPN on or off | VPN | Location, only for network names |
+| External Drives | plugged in or ejected, free space, Eject | | none |
+| Focus | a Focus turning on or off | | Full Disk Access |
+| Screen Recording | a red indicator while the screen is recorded or shared | | none |
+| Unlock | a lock opening when the Mac unlocks | sound | none |
+
+## Files
+
+| Feature | What it does | Permission |
+|---|---|---|
+| Downloads & AirDrop | progress of files arriving in Downloads, then Show in Finder | none |
+| Shelf & AirDrop | drag files onto the notch to keep them, drag them out later, AirDrop them | none |
+| Screenshots | new screenshots and recordings: copy, show in Finder, AirDrop, delete, drag away | none |
+| Clipboard | the last copied texts, images and files; click to copy again, pin to keep | none |
+
+The clipboard history stays in memory; only pinned texts are saved. Items
+marked concealed or transient by password managers are never recorded.
+
+## Communication and time
+
+| Feature | What it shows | Settings | Permission |
+|---|---|---|---|
+| Calls | duration, microphone and camera in use, a mute button for every app | only with a call app | none |
+| Messages | new messages from Messages, WhatsApp, Telegram, Signal, Slack, Discord, Teams | message text, all apps | Full Disk Access |
+| Calendar | the next event before it starts, with Join for video calls | lead time | Calendars |
+| Timer | a countdown set on a ruler (drag it, or hold − and +), adjustable while it runs | sound | none |

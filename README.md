@@ -1,50 +1,72 @@
-# nesos
+<p align="center"><img src="docs/screenshots/icon.png" width="128" alt="Nesos icon"></p>
 
-*νῆσος: island.*
+<h1 align="center">Nesos</h1>
 
-A Dynamic Island for macOS. Nesos turns the MacBook notch (or the top of the screen on Macs without one) into a live area that expands to show what is happening right now.
+<p align="center"><em>νῆσος: island.</em> A live island in your Mac's notch.</p>
+
+<p align="center">
+  <img src="docs/screenshots/compact.png" width="640" alt="The closed island showing a track">
+  <br>
+  <img src="docs/screenshots/player.png" width="640" alt="The open island with the player">
+</p>
+
+Nesos turns the MacBook notch into a live area for what is happening right now:
+the track playing, a call, a new message, a timer, a download. Hover it and it
+opens; swipe it and the activity steps aside. On Macs without a notch it floats
+under the menu bar.
 
 ## Features
 
-- **Now Playing**: artwork, colours taken from the artwork, synced lyrics, seekable timeline, controls, audio output
-- **Volume and brightness**: in the island, and optionally instead of the macOS indicator
-- **Battery**: charging, fully charged, low battery
-- **Bluetooth**: AirPods and other devices when they connect, with battery per earbud
-- **Wi-Fi and VPN**: offline, network joined, VPN on or off
-- **Downloads and AirDrop**: live progress, then "Show in Finder"
-- **Shelf**: drag files onto the notch to park them, drag them out later, or AirDrop them
-- **Calendar**: the next event shortly before it starts, with a Join button for video calls
-- **Focus**: when a Focus turns on or off
-- **Screen recording**: a red indicator with elapsed time
-- **Timer**: set on a ruler in the island (drag it, or hold − / +), adjustable while it runs
-- **Calls**: duration, microphone and camera in use, and a mute button that works in any app
-- **Messages**: new messages from Messages, WhatsApp, Telegram, Slack… with a preview
-- **Clipboard**: the last things you copied, to copy again in one click; passwords skipped
-- **Favourites and playlists** for tracks playing in Music
-- Trackpad haptics and optional sounds
-- Attached to the notch or floating, opens on hover or click, every feature can be turned off
+| Area | Features |
+|---|---|
+| Media | Now Playing with synced lyrics, favourites and playlists in Music |
+| System | volume, brightness (instead of the macOS indicator), battery, Bluetooth, Wi-Fi and VPN, drives, Focus, screen recording, unlock |
+| Files | downloads and AirDrop, a shelf for dropped files, screenshots, clipboard history |
+| Communication | calls with a mute button, messages from Messages, WhatsApp, Slack… |
+| Time | calendar with Join, timer |
 
-## Stack
+Details, settings and permissions: [docs/features.md](docs/features.md).
 
-- Swift 6 (strict concurrency, MainActor by default), SwiftUI and AppKit
-- Swift Package, no Xcode project needed
-- macOS 14 or later
+- **Fits your notch**: attached and sized to it, or floating; stays put across Spaces and full-screen apps.
+- **Follows macOS**: widget style (default, dark, clear, tinted), glass or minimal black, trackpad haptics.
+- **Yours to arrange**: every feature can be turned off, and you choose which one wins the notch.
+- **Private**: everything stays on the Mac; only lyrics lookups leave it, and they can be turned off.
+- **English and French.**
 
-## Run
+## Install
+
+Download `Nesos.zip` from the [latest release](https://github.com/0xS4cha/nesos/releases/latest), unzip it and move `Nesos.app` to Applications.
+The build is not notarized yet: the first time, right-click the app and choose **Open**.
+
+## Build from source
 
 ```sh
-swift build && swift run Nesos  # debug (swift build also builds the Now Playing helper)
-swift test                      # unit tests
-scripts/build-app.sh --open     # release build/Nesos.app
+swift build && swift run Nesos   # run from source
+swift test                       # tests
+scripts/build-app.sh --open      # build and open build/Nesos.app
 ```
 
-Open `Package.swift` in Xcode to work in the IDE.
+Requires Xcode 26 or later. See [Getting started](docs/getting-started.md).
 
-## Docs
+## Documentation
 
+- [Getting started](docs/getting-started.md)
+- [Features](docs/features.md)
 - [Architecture](docs/architecture.md)
 - [Adding a feature](docs/adding-a-feature.md)
 
-## Status
+## Built with
 
-Early development.
+Swift 6, SwiftUI and AppKit, as a Swift package with one module per feature.
+Now Playing reads MediaRemote through a small helper library loaded by
+`/usr/bin/perl`, the approach that still works since macOS 15.4.
+
+## Contributing
+
+Issues and pull requests are welcome: see [CONTRIBUTING](CONTRIBUTING.md) and the
+[code of conduct](CODE_OF_CONDUCT.md). Report security issues privately, as
+described in [SECURITY](SECURITY.md).
+
+## License
+
+[GPL-3.0](LICENSE).

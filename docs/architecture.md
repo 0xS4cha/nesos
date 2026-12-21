@@ -13,8 +13,8 @@ NesosApp            composition root: builds the graph, lists the features
 MediaRemoteBridge   Objective-C dylib, never linked: loaded by /usr/bin/perl
 ```
 
-Features depend on `NesosKit` only. They never see the window, AppKit
-plumbing or other features.
+Features depend on `NesosKit` and `NesosSystem` only. They never see the
+window, the island's AppKit plumbing or other features.
 
 ## Data flow
 
@@ -29,9 +29,11 @@ Feature ──present/dismiss──▶ IslandContext ──▶ IslandController 
 1. `FeatureHost` starts each feature's `run(in:)` in its own task.
 2. A feature presents `IslandActivity` values through its `IslandContext`.
    The context stamps them with the feature's id, so keys never collide.
-3. `IslandController` keeps every live activity and picks the `current` one:
-   highest `ActivityPriority`, then most recent. Transient activities expire on
-   their own.
+3. `IslandController` keeps every live activity and ranks them: critical
+   alerts first, then the feature order chosen in Settings › Priority, then
+   `ActivityPriority`, then the most recent. The first is `current`, the second
+   `secondary` (shown in a bubble beside the closed island). Activities swiped
+   away are `hidden` until a swipe down. Transient activities expire on their own.
 4. `IslandRootView` renders `idle`, `compact` or `expanded` from the controller.
 5. `IslandWindowController` tracks the pointer, lets clicks through outside the
    island and tells the controller when the island is hovered.
@@ -41,7 +43,7 @@ Feature ──present/dismiss──▶ IslandContext ──▶ IslandController 
 - Swift 6 language mode, every module `@MainActor` by default. Code that runs
   off the main actor (IOKit callbacks, `Shape`) is marked `nonisolated`.
 - Concurrency is structured: a feature's life is a task, stopping it is
-  cancellation. No `DispatchQueue`, no Combine.
+  cancellation. No Combine; `DispatchQueue` only where a C API asks for one.
 - State uses `@Observable`. Views stay dumb: they read state, they do not own it.
 - Sizes and radii live in `IslandLayout` only, so the drawing and the
   hit-testing cannot drift apart.
@@ -52,20 +54,25 @@ Feature ──present/dismiss──▶ IslandContext ──▶ IslandController 
 - **Styles**: attached to the notch, or a floating capsule (automatic on
   screens without a notch). `NotchGeometry` resolves the style;
   `IslandLayout` holds every size, for both drawing and hit-testing.
-- **Accent**: each activity can carry a colour that outlines the island.
+- **Accent**: each activity can carry a colour; the Classic look outlines the
+  island with it.
 - **Expanded pages**: the live activity first, then the home widget of each
-  running feature, switched from the tabs beside the notch.
+  running feature. Dots below them; a two-finger swipe changes page.
+- **Gestures**: a vertical two-finger swipe hides or brings back activities,
+  and closes or opens the island (`IslandWindowController.handleSwipe`).
+- **Feedback**: `Feedback` plays trackpad haptics and optional sounds.
 - **Motion**: springs in `IslandAnimation`; content swaps blur and scale.
 
 ## Settings
 
-The settings window (menu bar icon › Settings…) has two tabs:
+The settings window (menu bar icon › Settings…, or open Nesos again when the
+icon is hidden) has six tabs: General, Appearance, Features, Priority,
+Permissions and About.
 
-- **General**: open at login (`SMAppService`, only from `Nesos.app`), style,
-  accent outline, open on hover or click, hover delay.
-- **Features**: one section per feature, built from `FeatureHost.features`, with
-  an on/off switch and the view from `makeSettingsView()`. A new feature shows up
-  there on its own. Which features are off is stored by `FeatureHost`.
+- **Features** has one section per feature, built from `FeatureHost.features`,
+  with an on/off switch and the view from `makeSettingsView()`.
+- **Permissions** lists the `Permission`s that enabled features declare, with
+  their state. The first-launch window (`OnboardingView`) shows the same list.
 
 Preferences are `Setting<Value>` values: a `UserDefaults` key and a default.
 Feature settings are namespaced as `feature.<id>.<name>`.
@@ -87,6 +94,13 @@ Feature settings are namespaced as `feature.<id>.<name>`.
 | Calendar | EventKit | Calendars |
 | Focus | `~/Library/DoNotDisturb/DB/*.json` | Full Disk Access |
 | Screen Recording | `SLSIsScreenWatcherPresent` (private), polled every second | none |
+| Screenshots | Spotlight query on `kMDItemIsScreenCapture` in the screenshot folder | none |
+| External drives | `NSWorkspace` mount notifications | none |
+| Unlock | `com.apple.screenIsUnlocked` distributed notification | none |
+| Clipboard | `NSPasteboard` change count, polled twice a second | none |
+| Calls | CoreAudio and CoreMediaIO "running somewhere" properties, input mute | none |
+| Messages | Notification Center's database (`group.com.apple.usernoted`) | Full Disk Access |
+| Favourites and playlists | AppleScript to Music | Automation (Music) |
 
 Private APIs are loaded with `dlopen`; when one is missing the feature logs it
 and stays idle. They rule out the Mac App Store.

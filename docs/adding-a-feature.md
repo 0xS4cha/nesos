@@ -12,10 +12,12 @@ Sources/Features/Weather/WeatherFeature.swift
 Add the name to the `features` list in `Package.swift`:
 
 ```swift
-let features = ["Battery", "Timer", "Weather"]
+let features = [
+    "NowPlaying", "Volume", …, "Messages", "Weather",
+]
 ```
 
-The module is called `FeatureWeather` and depends on `NesosKit` only.
+The module is called `FeatureWeather` and depends on `NesosKit` and `NesosSystem`.
 
 ## 2. Implement `IslandFeature`
 
@@ -63,6 +65,9 @@ Rules:
 - Driven by the user rather than a system stream? Store the context and
   `await untilCancelled()` at the end of `run(in:)`.
 - Need a system API another feature also uses? Put it in `NesosSystem`.
+- Need a permission? Return it from `permissions`: it shows in the first-launch
+  window and in Settings › Permissions (see `CalendarFeature`).
+- New strings? Run `scripts/update-strings.sh` and translate them in the catalog.
 - Wrap system callbacks (C APIs, delegates) in a `nonisolated` type that
   exposes an `AsyncStream`, as `BatteryMonitor` does.
 

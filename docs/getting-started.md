@@ -1,0 +1,59 @@
+# Getting started
+
+## Prerequisites
+
+- macOS 14 or later to run Nesos; a Mac with a notch for the attached style
+  (other Macs get the floating island).
+- Xcode 26 or later to build it (Swift 6.2 tools, the macOS 26 SDK).
+
+## Run from source
+
+```sh
+swift build && swift run Nesos
+```
+
+`swift build` also builds `libNesosMediaRemoteBridge.dylib`, the Now Playing
+helper, next to the executable. The app's `Info.plist` is embedded in the
+binary, so permission prompts work from `swift run` too. Strings are in English
+there: translations are only compiled into the app bundle.
+
+To work in Xcode, open `Package.swift`.
+
+## Build the app
+
+```sh
+scripts/build-app.sh          # build/Nesos.app
+scripts/build-app.sh --open   # and launch it
+```
+
+The script builds in release, assembles the bundle (helper library, icon,
+translations) and signs it with the first "Apple Development" or "Developer
+ID Application" identity in your keychain, or ad hoc when there is none. Set
+`NESOS_SIGN_IDENTITY` to pick another. macOS ties permissions to the
+signature: with an ad hoc one, it asks for them again after every build.
+
+## Everyday commands
+
+| Command | What it does |
+|---|---|
+| `swift build` | debug build |
+| `swift test` | unit tests |
+| `scripts/build-app.sh` | release app bundle |
+| `scripts/update-strings.sh` | adds new strings from the code to the string catalog |
+| `swift scripts/make-icon.swift Resources/AppIcon.png` | redraws the app icon |
+| `NESOS_SCREENSHOTS=docs/screenshots swift test --filter ScreenshotTests` | renders the README screenshots from synthetic data |
+
+## Debugging
+
+Logs go to the unified log under the `app.nesos` subsystem:
+
+```sh
+log stream --predicate 'subsystem == "app.nesos"'
+```
+
+Two environment variables help with screenshots: `NESOS_EXPANDED=1` opens the
+island at launch, `NESOS_PAGE=<feature id>` opens it on that feature's page.
+
+```sh
+NESOS_EXPANDED=1 NESOS_PAGE=timer build/Nesos.app/Contents/MacOS/Nesos
+```
