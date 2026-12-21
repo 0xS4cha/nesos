@@ -53,12 +53,32 @@
         }
       }
     },
+    "1 minute": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 minute"
+          }
+        }
+      }
+    },
     "10 items": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "10 éléments"
+          }
+        }
+      }
+    },
+    "2 minutes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 minutes"
           }
         }
       }
@@ -159,6 +179,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un indicateur rouge pendant que ton écran est enregistré ou partagé."
+          }
+        }
+      }
+    },
+    "A volume slider for each app playing sound.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un curseur de volume pour chaque app qui joue du son."
           }
         }
       }
@@ -324,12 +354,42 @@
         }
       }
     },
+    "Any pixel on screen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "N'importe quel pixel de l'écran"
+          }
+        }
+      }
+    },
+    "App Volume": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume par app"
+          }
+        }
+      }
+    },
     "Appearance": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Apparence"
+          }
+        }
+      }
+    },
+    "Apps set to 100% play untouched.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les apps à 100 % jouent sans aucun traitement."
           }
         }
       }
@@ -424,6 +484,16 @@
         }
       }
     },
+    "CPU": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processeur"
+          }
+        }
+      }
+    },
     "Calendar": {
       "localizations": {
         "fr": {
@@ -470,6 +540,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Appels"
+          }
+        }
+      }
+    },
+    "Camera in use": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caméra utilisée"
           }
         }
       }
@@ -575,12 +655,52 @@
         }
       }
     },
+    "Clean": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nettoyer"
+          }
+        }
+      }
+    },
+    "Cleaning lasts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durée du nettoyage"
+          }
+        }
+      }
+    },
+    "Cleaning mode": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode nettoyage"
+          }
+        }
+      }
+    },
     "Clear": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Transparent"
+          }
+        }
+      }
+    },
+    "Clear Colour History": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer l'historique des couleurs"
           }
         }
       }
@@ -611,6 +731,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Presse-papiers"
+          }
+        }
+      }
+    },
+    "Colour picker": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pipette à couleurs"
           }
         }
       }
@@ -651,6 +781,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copier"
+          }
+        }
+      }
+    },
+    "Copy colours as": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copier les couleurs en"
           }
         }
       }
@@ -721,6 +861,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Déconnecté"
+          }
+        }
+      }
+    },
+    "Disk": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disque"
           }
         }
       }
@@ -1045,6 +1195,16 @@
         }
       }
     },
+    "HSL": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HSL"
+          }
+        }
+      }
+    },
     "Haptic feedback": {
       "localizations": {
         "fr": {
@@ -1061,6 +1221,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hauteur"
+          }
+        }
+      }
+    },
+    "Hex": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hex"
           }
         }
       }
@@ -1101,6 +1271,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Historique"
+          }
+        }
+      }
+    },
+    "Hold Esc to stop": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintiens Échap pour arrêter"
           }
         }
       }
@@ -1196,12 +1376,32 @@
         }
       }
     },
+    "Keep the Mac awake, pick a colour on screen, and lock the keyboard to clean it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garder le Mac éveillé, prendre une couleur à l'écran, et bloquer le clavier pour le nettoyer."
+          }
+        }
+      }
+    },
     "Keep what you want in the notch. Each has more options in Settings › Features.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Garde ce que tu veux dans l'encoche. Chacune a plus d'options dans Réglages › Features."
+          }
+        }
+      }
+    },
+    "Keys off for %lld s": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touches bloquées %lld s"
           }
         }
       }
@@ -1266,6 +1466,16 @@
         }
       }
     },
+    "Memory": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mémoire"
+          }
+        }
+      }
+    },
     "Messages": {
       "localizations": {
         "fr": {
@@ -1282,6 +1492,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apps de messagerie seulement"
+          }
+        }
+      }
+    },
+    "Microphone & Camera": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micro et caméra"
+          }
+        }
+      }
+    },
+    "Microphone in use": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micro utilisé"
           }
         }
       }
@@ -1356,6 +1586,16 @@
         }
       }
     },
+    "Needs macOS 14.2 or later": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nécessite macOS 14.2 ou plus récent"
+          }
+        }
+      }
+    },
     "Nesos": {
       "localizations": {
         "fr": {
@@ -1376,6 +1616,16 @@
         }
       }
     },
+    "Network": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réseau"
+          }
+        }
+      }
+    },
     "New message": {
       "localizations": {
         "fr": {
@@ -1392,6 +1642,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les nouveaux messages dans l'encoche, de Messages, WhatsApp, Telegram, Slack et d'autres. Nécessite l'accès complet au disque."
+          }
+        }
+      }
+    },
+    "No app is playing sound": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune app ne joue de son"
           }
         }
       }
@@ -1472,6 +1732,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Désactivé"
+          }
+        }
+      }
+    },
+    "Off, the island only shows activities while the Mac is locked: its pages, like the clipboard, stay out of reach.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé, l'île n'affiche que les activités quand le Mac est verrouillé : ses pages, comme le presse-papiers, restent inaccessibles."
           }
         }
       }
@@ -1616,6 +1886,16 @@
         }
       }
     },
+    "Open on the lock screen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir sur l'écran verrouillé"
+          }
+        }
+      }
+    },
     "Open the app": {
       "localizations": {
         "fr": {
@@ -1696,6 +1976,16 @@
         }
       }
     },
+    "Pick a colour": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prendre une couleur"
+          }
+        }
+      }
+    },
     "Pin": {
       "localizations": {
         "fr": {
@@ -1736,6 +2026,16 @@
         }
       }
     },
+    "Processor, memory, network and disk at a glance.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processeur, mémoire, réseau et disque en un coup d'œil."
+          }
+        }
+      }
+    },
     "Progress of downloads and AirDrop files arriving in your Downloads folder.": {
       "localizations": {
         "fr": {
@@ -1762,6 +2062,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "D"
+          }
+        }
+      }
+    },
+    "RGB": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RVB"
           }
         }
       }
@@ -1852,6 +2162,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réinitialiser"
+          }
+        }
+      }
+    },
+    "Reset All": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout réinitialiser"
           }
         }
       }
@@ -2006,6 +2326,16 @@
         }
       }
     },
+    "Show the live activity on the lock screen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher l'activité en cours sur l'écran verrouillé"
+          }
+        }
+      }
+    },
     "Show the message text": {
       "localizations": {
         "fr": {
@@ -2042,6 +2372,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Affiche le volume quand il change."
+          }
+        }
+      }
+    },
+    "Shows when an app uses the microphone or the camera, and which app is listening.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indique quand une app utilise le micro ou la caméra, et laquelle écoute."
           }
         }
       }
@@ -2116,6 +2456,16 @@
         }
       }
     },
+    "Stay awake": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rester éveillé"
+          }
+        }
+      }
+    },
     "Stays on this Mac, in memory: only pinned texts are saved. Passwords from password managers are skipped.": {
       "localizations": {
         "fr": {
@@ -2156,6 +2506,16 @@
         }
       }
     },
+    "System Stats": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stats système"
+          }
+        }
+      }
+    },
     "Tell me when fully charged": {
       "localizations": {
         "fr": {
@@ -2176,12 +2536,42 @@
         }
       }
     },
+    "The first change asks for permission to record system audio: Nesos only scales the sound and sends it straight back to your speakers.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le premier réglage demande l'autorisation d'enregistrer l'audio du système : Nesos ne fait qu'ajuster le son et le renvoie aussitôt vers tes haut-parleurs."
+          }
+        }
+      }
+    },
     "The hover delay is how long the pointer rests on the island before it opens. Swipe up on the island with two fingers to hide an activity, and down to bring it back.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Le délai de survol est le temps que le pointeur reste sur l'île avant qu'elle s'ouvre. Balaie l'île vers le haut à deux doigts pour masquer une activité, vers le bas pour la ramener."
+          }
+        }
+      }
+    },
+    "The keyboard and the trackpad do nothing for now.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le clavier et le trackpad sont désactivés pour l'instant."
+          }
+        }
+      }
+    },
+    "The player, a timer or a call stay within reach while the Mac is locked.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le lecteur, un minuteur ou un appel restent accessibles quand le Mac est verrouillé."
           }
         }
       }
@@ -2277,6 +2667,16 @@
         }
       }
     },
+    "Toolbox": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boîte à outils"
+          }
+        }
+      }
+    },
     "Top-left corner": {
       "localizations": {
         "fr": {
@@ -2313,6 +2713,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Désépingler"
+          }
+        }
+      }
+    },
+    "Until you stop it": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu'à ce que tu l'arrêtes"
           }
         }
       }
@@ -2607,6 +3017,16 @@
         }
       }
     },
+    "free": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "libres"
+          }
+        }
+      }
+    },
     "in %lld min": {
       "localizations": {
         "fr": {
@@ -2644,6 +3064,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS garde la Concentration active dans un fichier protégé."
+          }
+        }
+      }
+    },
+    "macOS refused to adjust this app. Allow Nesos in Privacy & Security › Screen & System Audio Recording.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS a refusé de régler cette app. Autorise Nesos dans Confidentialité et sécurité › Enregistrement de l'écran et de l'audio du système."
           }
         }
       }

@@ -20,10 +20,11 @@ under the menu bar.
 | Area | Features |
 |---|---|
 | Media | Now Playing with synced lyrics, favourites and playlists in Music |
-| System | volume, brightness (instead of the macOS indicator), battery, Bluetooth, Wi-Fi and VPN, drives, Focus, screen recording, unlock |
+| System | volume, brightness (instead of the macOS indicator), volume per app, battery, Bluetooth, Wi-Fi and VPN, drives, Focus, screen recording, CPU, memory and network stats, microphone and camera in use, lock screen card |
 | Files | downloads and AirDrop, a shelf for dropped files, screenshots, clipboard history |
 | Communication | calls with a mute button, messages from Messages, WhatsApp, Slack… |
 | Time | calendar with Join, timer |
+| Tools | stay awake, colour picker, cleaning mode |
 | Updates | a daily check for new versions on GitHub |
 
 Details, settings and permissions: [docs/features.md](docs/features.md).

@@ -1,3 +1,4 @@
+import FeatureAppVolume
 import FeatureBattery
 import FeatureBluetooth
 import FeatureBrightness
@@ -11,10 +12,13 @@ import FeatureMediaKeys
 import FeatureMessages
 import FeatureNetwork
 import FeatureNowPlaying
+import FeaturePrivacy
 import FeatureScreenRecording
 import FeatureScreenshots
 import FeatureShelf
+import FeatureStats
 import FeatureTimer
+import FeatureToolbox
 import FeatureTransfers
 import FeatureUpdates
 import FeatureVolume
@@ -25,11 +29,14 @@ enum FeatureCatalog {
         [
             NowPlayingFeature(),
             CallsFeature(),
+            PrivacyFeature(),
             MessagesFeature(),
             VolumeFeature(),
+            AppVolumeFeature(),
             BrightnessFeature(),
             MediaKeysFeature(),
             BatteryFeature(),
+            StatsFeature(),
             BluetoothFeature(),
             NetworkFeature(),
             TransfersFeature(),
@@ -42,6 +49,7 @@ enum FeatureCatalog {
             DrivesFeature(),
             LockScreenFeature(),
             TimerFeature(),
+            ToolboxFeature(),
             UpdatesFeature(),
         ]
     }

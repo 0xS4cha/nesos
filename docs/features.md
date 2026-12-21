@@ -18,6 +18,9 @@ quiet. Settings › Priority sets which feature wins the notch when several are 
   open island; fine-tuning to your notch; which display.
 - **Spaces**: the island stays still when you switch desktops and stays above
   full-screen apps.
+- **Lock screen**: the island stays visible while the Mac is locked. It does
+  not open there unless you allow it in Settings › General, so pages like the
+  clipboard stay out of reach.
 
 ## Media
 
@@ -41,7 +44,9 @@ track are sent there. Turn "Show synced lyrics" off to stop it.
 | External Drives | plugged in or ejected, free space, Eject | | none |
 | Focus | a Focus turning on or off | | Full Disk Access |
 | Screen Recording | a red indicator while the screen is recorded or shared | | none |
-| Unlock | a lock opening when the Mac unlocks | sound | none |
+| Unlock | a lock opening when the Mac unlocks; while locked, the live activity (player, timer, call) shows as a card on the lock screen | sound, lock screen card | none |
+| System Stats | a page with processor, memory, network and free disk space, with the last minute as a graph | none | none |
+| App Volume | a page with a slider and a mute button for each app playing sound. Apps at 100% are left alone; the others go through a CoreAudio process tap (macOS 14.2 or later) | Reset All | System audio recording, asked on the first change |
 
 ## Files
 
@@ -60,7 +65,9 @@ marked concealed or transient by password managers are never recorded.
 | Feature | What it shows | Settings | Permission |
 |---|---|---|---|
 | Calls | duration, microphone and camera in use, a mute button for every app | only with a call app | none |
+| Microphone & Camera | an orange microphone or green camera whenever one is in use, with the icons of the apps using the microphone | none | none |
 | Messages | new messages from Messages, WhatsApp, Telegram, Signal, Slack, Discord, Teams | message text, all apps | Full Disk Access |
 | Calendar | the next event before it starts, with Join for video calls | lead time | Calendars |
 | Timer | a countdown set on a ruler (drag it, or hold − and +), adjustable while it runs | sound | none |
+| Toolbox | one page with three tools. **Stay awake**: keeps the display on for 15 min, 1 h or until stopped. **Pick a colour**: macOS's magnifier, the colour is copied as hex, RGB or HSL and kept in a history. **Clean**: black screen and keyboard, trackpad and media keys ignored for 30 s to 2 min; hold Esc to stop early | each tool, colour format, cleaning time | Accessibility, for cleaning |
 | Updates | checks the latest GitHub release at launch and once a day; a newer version shows in the island with Download, Release Notes, Later and Skip. The only request is to `api.github.com`, with no personal data | daily check, Check Now | none |
