@@ -1,3 +1,4 @@
+import FeatureBrightness
 import FeatureNowPlaying
 import FeatureVolume
 import NesosKit
@@ -7,6 +8,7 @@ enum FeatureCatalog {
         [
             NowPlayingFeature(),
             VolumeFeature(),
+            BrightnessFeature(),
         ]
     }
 }
