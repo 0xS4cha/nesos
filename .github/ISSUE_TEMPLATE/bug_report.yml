@@ -1,0 +1,34 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - The island (opening, hover, gestures, look)
+        - Now Playing
+        - A feature (say which below)
+        - Settings or permissions
+        - Building or installing
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Mac and macOS
+      placeholder: MacBook Air M4, macOS 26.2
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: "Logs from `log stream --predicate 'subsystem == \"app.nesos\"'`, or a screenshot."
