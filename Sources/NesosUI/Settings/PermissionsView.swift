@@ -11,6 +11,9 @@ public struct PermissionsView: View {
 
     public var body: some View {
         Form {
+            if AppLocation.isBundled, !AppLocation.isInApplications {
+                Section { MoveToApplicationsBanner() }
+            }
             Section {
                 if host.permissions.isEmpty {
                     Text("The enabled features need no permission.").foregroundStyle(.secondary)

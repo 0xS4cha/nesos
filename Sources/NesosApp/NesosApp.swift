@@ -69,7 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if ProcessInfo.processInfo.environment["NESOS_EXPANDED"] != nil {
             controller.expand()
         }
-        if !IslandSettings.hasCompletedOnboarding.value {
+        if IslandSettings.onboardingRevision.value < OnboardingView.revision {
             showOnboarding()
         }
     }
@@ -80,7 +80,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if onboardingWindow == nil {
             let window = NSWindow(
                 contentViewController: NSHostingController(rootView: OnboardingView(host: host) { [weak self] in
-                    IslandSettings.hasCompletedOnboarding.value = true
+                    IslandSettings.onboardingRevision.value = OnboardingView.revision
                     self?.onboardingWindow?.close()
                 })
             )
@@ -93,6 +93,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         NSApplication.shared.activate()
         onboardingWindow?.makeKeyAndOrderFront(nil)
+        onboardingWindow?.orderFrontRegardless()
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

@@ -133,6 +133,16 @@
         }
       }
     },
+    "A live island in your notch. A few steps to set it up.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une île vivante dans ton encoche. Quelques étapes pour la configurer."
+          }
+        }
+      }
+    },
     "A lock that opens in the notch when you unlock your Mac.": {
       "localizations": {
         "fr": {
@@ -283,7 +293,18 @@
         }
       }
     },
+    "Allow what you want now. All are optional: a feature without its permission stays quiet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorise ce que tu veux maintenant. Tout est facultatif : une feature sans sa permission reste simplement inactive."
+          }
+        }
+      }
+    },
     "Allow what you want now; you can change it later in Settings › Permissions.": {
+      "extractionState": "stale",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -494,6 +515,7 @@
       }
     },
     "Choose features, their order and the look from the menu bar icon.": {
+      "extractionState": "stale",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -1034,11 +1056,22 @@
       }
     },
     "Hover the notch to open the island, or click it if you prefer.": {
+      "extractionState": "stale",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Survole l'encoche pour ouvrir l'île, ou clique dessus si tu préfères."
+          }
+        }
+      }
+    },
+    "Hover the notch to open the island.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Survole l'encoche pour ouvrir l'île."
           }
         }
       }
@@ -1089,6 +1122,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Garder affiché après une pause"
+          }
+        }
+      }
+    },
+    "Keep what you want in the notch. Each has more options in Settings › Features.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garde ce que tu veux dans l'encoche. Chacune a plus d'options dans Réglages › Features."
           }
         }
       }
@@ -1179,6 +1222,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noir minimal"
+          }
+        }
+      }
+    },
+    "Move Nesos to Applications": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplace Nesos dans Applications"
+          }
+        }
+      }
+    },
+    "Move and Relaunch": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déplacer et relancer"
+          }
+        }
+      }
+    },
+    "Move the pointer to the notch to try it. Settings are in the menu bar, under the capsule icon.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Approche le pointeur de l'encoche pour l'essayer. Les réglages sont dans la barre des menus, sous l'icône en forme de capsule."
           }
         }
       }
@@ -1903,6 +1976,16 @@
         }
       }
     },
+    "Start": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer"
+          }
+        }
+      }
+    },
     "Start Timer": {
       "localizations": {
         "fr": {
@@ -1929,6 +2012,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Style"
+          }
+        }
+      }
+    },
+    "Swipe sideways or click the dots to change page.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balaie sur le côté ou clique sur les points pour changer de page."
           }
         }
       }
@@ -2024,11 +2117,22 @@
       }
     },
     "To catch the volume and brightness keys and replace the macOS indicator.": {
+      "extractionState": "stale",
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Pour intercepter les touches de volume et de luminosité et remplacer l'indicateur de macOS."
+          }
+        }
+      }
+    },
+    "To catch the volume and brightness keys, and to mute calls from the call app itself.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour intercepter les touches de volume et de luminosité, et couper le micro depuis l'app d'appel elle-même."
           }
         }
       }
@@ -2139,6 +2243,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volume et luminosité"
+          }
+        }
+      }
+    },
+    "Welcome": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bienvenue"
           }
         }
       }
@@ -2283,6 +2397,26 @@
         }
       }
     },
+    "You can change all of this later in Settings › Appearance.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu pourras tout changer plus tard dans Réglages › Apparence."
+          }
+        }
+      }
+    },
+    "You're all set": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est prêt"
+          }
+        }
+      }
+    },
     "Your last copied texts, images and files, to copy again in one click.": {
       "localizations": {
         "fr": {
@@ -2329,6 +2463,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "dans %lld min"
+          }
+        }
+      }
+    },
+    "macOS doesn't keep permissions for an app opened from Downloads.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS ne garde pas les permissions d'une app ouverte depuis Téléchargements."
           }
         }
       }
