@@ -39,6 +39,7 @@ signature: with an ad hoc one, it asks for them again after every build.
 | `swift build` | debug build |
 | `swift test` | unit tests |
 | `scripts/build-app.sh` | release app bundle |
+| `scripts/make-dmg.sh` | disk image for a release, `build/Nesos-<version>.dmg`, signed ad hoc unless `NESOS_SIGN_IDENTITY` is set |
 | `scripts/update-strings.sh` | adds new strings from the code to the string catalog |
 | `swift scripts/make-icon.swift Resources/AppIcon.png` | redraws the app icon |
 | `NESOS_SCREENSHOTS=docs/screenshots swift test --filter ScreenshotTests` | renders the README screenshots from synthetic data |
