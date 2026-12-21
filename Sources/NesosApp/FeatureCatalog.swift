@@ -1,6 +1,7 @@
 import FeatureBattery
 import FeatureBluetooth
 import FeatureBrightness
+import FeatureCalendar
 import FeatureMediaKeys
 import FeatureNetwork
 import FeatureNowPlaying
@@ -21,6 +22,7 @@ enum FeatureCatalog {
             NetworkFeature(),
             TransfersFeature(),
             ShelfFeature(),
+            CalendarFeature(),
         ]
     }
 }
