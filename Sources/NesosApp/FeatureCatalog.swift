@@ -2,6 +2,7 @@ import FeatureBattery
 import FeatureBluetooth
 import FeatureBrightness
 import FeatureCalendar
+import FeatureClipboard
 import FeatureDrives
 import FeatureFocus
 import FeatureLockScreen
@@ -28,6 +29,7 @@ enum FeatureCatalog {
             NetworkFeature(),
             TransfersFeature(),
             ShelfFeature(),
+            ClipboardFeature(),
             CalendarFeature(),
             FocusFeature(),
             ScreenRecordingFeature(),

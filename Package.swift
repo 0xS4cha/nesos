@@ -19,7 +19,7 @@ func feature(_ name: String) -> Target {
 }
 
 let features: [String] = [
-    "NowPlaying", "Volume", "Brightness", "MediaKeys", "Battery", "Bluetooth", "Network", "Transfers", "Shelf", "Calendar", "Focus", "ScreenRecording", "Timer", "Drives", "Screenshots", "LockScreen",
+    "NowPlaying", "Volume", "Brightness", "MediaKeys", "Battery", "Bluetooth", "Network", "Transfers", "Shelf", "Calendar", "Focus", "ScreenRecording", "Timer", "Drives", "Screenshots", "LockScreen", "Clipboard",
 ]
 
 let package = Package(
@@ -53,6 +53,6 @@ let package = Package(
         ),
 
         .testTarget(name: "NesosKitTests", dependencies: ["NesosKit"], swiftSettings: strictSwift),
-        .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "NesosKit"], swiftSettings: strictSwift),
+        .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "FeatureClipboard", "NesosKit"], swiftSettings: strictSwift),
     ] + features.map(feature)
 )
