@@ -8,9 +8,13 @@ import SwiftUI
 struct NesosApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
+    private static let mark = NesosMark.template(width: 18)
+
     var body: some Scene {
-        MenuBarExtra("Nesos", systemImage: "capsule.fill", isInserted: Bindable(appDelegate.menuBar).isShown) {
+        MenuBarExtra(isInserted: Bindable(appDelegate.menuBar).isShown) {
             MenuContent(appDelegate: appDelegate)
+        } label: {
+            Image(nsImage: Self.mark).accessibilityLabel(Text(verbatim: "Nesos"))
         }
         .commands {
             CommandGroup(replacing: .appSettings) {

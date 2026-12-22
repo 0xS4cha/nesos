@@ -75,8 +75,8 @@ private struct StepHeader: View {
 private struct WelcomeStep: View {
     var body: some View {
         VStack(spacing: 22) {
-            IslandIllustration()
-                .padding(.top, 36)
+            Logo()
+                .padding(.top, 16)
             Text("Welcome to Nesos").font(.largeTitle.bold())
             Text("A live island in your notch. A few steps to set it up.")
                 .foregroundStyle(.secondary)
@@ -207,9 +207,9 @@ private struct PermissionsStep: View {
 private struct DoneStep: View {
     var body: some View {
         VStack(spacing: 18) {
-            IslandIllustration().padding(.top, 60)
+            Logo().padding(.top, 40)
             Text("You're all set").font(.largeTitle.bold())
-            Text("Move the pointer to the notch to try it. Settings are in the menu bar, under the capsule icon.")
+            Text("Move the pointer to the notch to try it. Settings are in the menu bar, under the Nesos icon.")
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 380)
@@ -244,22 +244,9 @@ struct MoveToApplicationsBanner: View {
     }
 }
 
-private struct IslandIllustration: View {
+private struct Logo: View {
     var body: some View {
-        Capsule()
-            .fill(.black)
-            .frame(width: 160, height: 42)
-            .overlay {
-                HStack {
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(LinearGradient(colors: [.pink, .purple], startPoint: .topLeading, endPoint: .bottomTrailing))
-                        .frame(width: 24, height: 24)
-                    Spacer()
-                    Image(systemName: "waveform").foregroundStyle(.pink)
-                }
-                .padding(.horizontal, 12)
-            }
-            .shadow(color: .pink.opacity(0.35), radius: 14, y: 6)
+        Image(nsImage: NSApplication.shared.applicationIconImage).resizable().frame(width: 104, height: 104)
     }
 }
 

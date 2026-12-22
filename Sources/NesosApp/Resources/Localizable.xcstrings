@@ -502,16 +502,16 @@
     },
     "Above your password. Anyone in front of your Mac can see it. Messages, Claude Code and builds never show.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Au-dessus de ton mot de passe. Toute personne devant ton Mac peut la voir. Les messages, Claude Code et les builds n’y apparaissent jamais."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Encima de tu contraseña. Cualquiera que esté delante de tu Mac puede verla. Los mensajes, Claude Code y las compilaciones nunca aparecen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au-dessus de ton mot de passe. Toute personne devant ton Mac peut la voir. Les messages, Claude Code et les builds n’y apparaissent jamais."
           }
         }
       }
@@ -3687,16 +3687,16 @@
     },
     "In the closed island": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dans l’île fermée"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "En la isla cerrada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans l’île fermée"
           }
         }
       }
@@ -3943,16 +3943,16 @@
     },
     "Its value stays beside the notch when nothing else is going on. One widget at a time.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sa valeur reste à côté de l’encoche quand il ne se passe rien d’autre. Un seul widget à la fois."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Su valor se queda junto al notch cuando no pasa nada más. Un solo widget a la vez."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa valeur reste à côté de l’encoche quand il ne se passe rien d’autre. Un seul widget à la fois."
           }
         }
       }
@@ -4247,16 +4247,16 @@
     },
     "Lock Screen": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Écran verrouillé"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Pantalla bloqueada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écran verrouillé"
           }
         }
       }
@@ -4549,18 +4549,18 @@
         }
       }
     },
-    "Move the pointer to the notch to try it. Settings are in the menu bar, under the capsule icon.": {
+    "Move the pointer to the notch to try it. Settings are in the menu bar, under the Nesos icon.": {
       "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lleva el puntero al notch para probarlo. Los ajustes están en la barra de menús, en el icono de la cápsula."
-          }
-        },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Approche le pointeur de l'encoche pour l'essayer. Les réglages sont dans la barre des menus, sous l'icône en forme de capsule."
+            "value": "Approche le pointeur de l’encoche pour l’essayer. Les réglages sont dans la barre des menus, sous l’icône de Nesos."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lleva el puntero al notch para probarlo. Los ajustes están en la barra de menús, en el icono de Nesos."
           }
         }
       }
@@ -5501,16 +5501,16 @@
     },
     "One more minute": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une minute de plus"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Un minuto más"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une minute de plus"
           }
         }
       }
@@ -6157,16 +6157,16 @@
     },
     "Pinned widget": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Widget épinglé"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Widget fijado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget épinglé"
           }
         }
       }
@@ -6205,16 +6205,16 @@
     },
     "Play a sound when unlocking": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jouer un son au déverrouillage"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Reproducir un sonido al desbloquear"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jouer un son au déverrouillage"
           }
         }
       }
@@ -7149,16 +7149,16 @@
     },
     "Show a card on the lock screen": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher une carte sur l’écran verrouillé"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar una tarjeta en la pantalla bloqueada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher une carte sur l’écran verrouillé"
           }
         }
       }
@@ -7325,16 +7325,16 @@
     },
     "Show the title of the event": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher le titre de l’événement"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar el título del evento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le titre de l’événement"
           }
         }
       }
@@ -8568,16 +8568,16 @@
     },
     "Type here": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Écris ici"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Escribe aquí"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écris ici"
           }
         }
       }
@@ -9496,16 +9496,16 @@
     },
     "Your music, timer or next event while the Mac is locked, and a lock that opens in the notch.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ta musique, ton minuteur ou ton prochain événement quand le Mac est verrouillé, et un cadenas qui s’ouvre dans l’encoche."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Tu música, temporizador o próximo evento con el Mac bloqueado, y un candado que se abre en el notch."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta musique, ton minuteur ou ton prochain événement quand le Mac est verrouillé, et un cadenas qui s’ouvre dans l’encoche."
           }
         }
       }
