@@ -22,7 +22,7 @@ under the menu bar.
 | Media | Now Playing with synced lyrics, favourites and playlists in Music |
 | System | volume, brightness (instead of the macOS indicator), volume per app, battery, Bluetooth, Wi-Fi and VPN, drives, Focus, screen recording, CPU, memory and network stats, microphone and camera in use, lock screen card |
 | Files | downloads and AirDrop, a shelf for dropped files, screenshots, clipboard history |
-| Communication | calls with a mute button, messages from Messages, WhatsApp, Slack… |
+| Communication | calls with a mute button, messages from Messages, WhatsApp, Slack…, a teleprompter and a mirror under the camera |
 | Time | calendar with Join, timer |
 | Tools | stay awake, colour picker, cleaning mode, [Claude Code sessions](docs/claude-code.md), [your own scripts](docs/local-api.md), [widgets](docs/widgets.md), GitHub Actions builds |
 | Updates | new versions installed in one click |
