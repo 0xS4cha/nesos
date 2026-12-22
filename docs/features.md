@@ -28,7 +28,8 @@ sets which feature wins the notch when several are live.
   locked, recorded or shared, and in the Presentation profile. Its look is inspired by
   [blobatar](https://github.com/Alain00/blobatar).
 - **Pages**: the live activity, then each feature's page. Swipe with two
-  fingers or click the dots.
+  fingers or click the dots. The island is only as tall as the page needs, and the pages of
+  Claude Code and GitHub Actions stay away while they have nothing to show.
 - **Hide**: the island follows your fingers, and a tick tells when letting go is
   enough. Swipe up with two fingers on the closed island to hide the
   activity; swipe down to bring it back. Swipe up on the open island's top row
@@ -75,12 +76,12 @@ track are sent there. Turn "Show synced lyrics" off to stop it.
 
 | Feature | What it shows | Settings | Permission |
 |---|---|---|---|
-| Volume, Brightness | the level when it changes | bar, ring or percentage, in Settings › Appearance | none |
+| Volume, Brightness | the level when it changes; open, a slider to drag, and for the volume mute and the audio output | bar, ring or percentage, in Settings › Appearance | none |
 | Replace macOS Indicators | catches the volume and brightness keys so the macOS indicator stays hidden | | Accessibility |
-| Battery | charging, fully charged, low battery | threshold, full-charge alert | none |
-| Bluetooth | devices as they connect, AirPods battery per earbud | disconnections | Bluetooth |
+| Battery | charging, fully charged, low battery, and the time left | threshold, full-charge alert | none |
+| Bluetooth | devices as they connect, AirPods battery per earbud, Disconnect for headphones and speakers | disconnections | Bluetooth |
 | Wi-Fi & VPN | offline, network joined, Personal Hotspot, VPN on or off | VPN | Location, only for network names |
-| External Drives | plugged in or ejected, free space, Eject | | none |
+| External Drives | plugged in or ejected, free space, Eject; its page also shows the disk of the Mac | | none |
 | Focus | a Focus turning on or off | | Full Disk Access |
 | Screen Recording | a red indicator while the screen is recorded or shared | | none |
 | Lock Screen | a lock opening when the Mac unlocks; while locked, a card with your call, timer, music, next event and pinned widget | sound, card, what can be on it, title of the event (hidden by default) | none |
@@ -89,13 +90,13 @@ track are sent there. Turn "Show synced lyrics" off to stop it.
 | GitHub Actions | the builds started by your pushes, then whether they passed; a failure opens on the step that failed. A page lists the last ones. Uses the [`gh` command](https://cli.github.com), signed in; hidden from Settings without it. Looks every 30 seconds, every 10 while a build runs | none | none |
 | Widgets | pages and blocks made by the community, or by your own scripts, from Settings › Widgets. See [their page](widgets.md) | which ones are on, and the options of each | none |
 | System Stats | a page with processor, memory, network and free disk space, with the last minute as a graph | none | none |
-| App Volume | a page with a slider and a mute button for each app playing sound. Apps at 100% are left alone; the others go through a CoreAudio process tap (macOS 14.2 or later) | Reset All | System audio recording, asked on the first change |
+| App Volume | a page with the volume of the Mac, then a slider and a mute button for each app playing sound. Apps at 100% are left alone; the others go through a CoreAudio process tap (macOS 14.2 or later) | Reset All | System audio recording, asked on the first change |
 
 ## Files
 
 | Feature | What it does | Permission |
 |---|---|---|
-| Downloads & AirDrop | progress of files arriving in Downloads, then Show in Finder | none |
+| Downloads & AirDrop | progress, speed and time left of files arriving in Downloads, then a preview to drag, Open and Show in Finder | none |
 | Shelf & AirDrop | drag files onto the notch to keep them, drag them out later, AirDrop them | none |
 | Screenshots | new screenshots and recordings: copy, show in Finder, AirDrop, delete, drag away | none |
 | Clipboard | the last copied texts, images and files; click to copy again, pin to keep | none |
@@ -110,9 +111,9 @@ marked concealed or transient by password managers are never recorded.
 | Teleprompter | Your text, scrolling right under the camera while you talk. Rest the pointer on it to pause and see its controls. Other alerts wait in the bubble | The text, steady pace or while you speak, words per minute, text size, hidden from shared screens | Microphone, only to follow your voice: its level is read, nothing is recorded |
 | Mirror | You, under the camera, before a call. The camera turns off as soon as the island closes | Camera, flipped or not | Camera |
 | Calls | duration, microphone and camera in use, a mute button for every app | only with a call app | none |
-| Microphone & Camera | an orange microphone or green camera whenever one is in use, with the icons of the apps using the microphone | none | none |
+| Microphone & Camera | an orange microphone or green camera whenever one is in use, with the icons of the apps using the microphone, for how long, and a mute button. The microphone comes back on when they are done | none | none |
 | Messages | new messages from Messages, WhatsApp, Telegram, Signal, Slack, Discord, Teams | message text, all apps | Full Disk Access |
-| Calendar | the next event before it starts, with Join for video calls | lead time | Calendars |
+| Calendar | the next event before it starts, with Join for video calls; a page with the rest of the day, then tomorrow | lead time | Calendars |
 | Timer | a countdown set on a ruler (drag it, or hold − and +), adjustable while it runs | sound | none |
 | Toolbox | one page with three tools. **Stay awake**: keeps the display on for 15 min, 1 h or until stopped. **Pick a colour**: macOS's magnifier, the colour is copied as hex, RGB or HSL and kept in a history. **Clean**: black screen and keyboard, trackpad and media keys ignored for 30 s to 2 min; hold Esc to stop early | each tool, colour format, cleaning time | Accessibility, for cleaning |
 | Updates | looks for a new version at launch and once a day, and shows it in the island with Update, Release Notes, Later and Skip. Update downloads it, checks its signature, installs it and reopens Nesos. The only requests go to GitHub, with no personal data | daily check, Check Now | none |

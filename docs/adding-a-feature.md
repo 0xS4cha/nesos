@@ -65,6 +65,11 @@ Rules:
 - Need a button in the island while nothing is live? Return a view from
   `makeHomeWidget()`. `TimerFeature` shows how to send commands from the view
   back into `run(in:)` through an `AsyncStream`.
+- The open island should be as tall as what it shows. Build the page with `ActivityCard` and add
+  `.fitted(to: CardHeight.row)` to the activity; for a home widget, return `pageHeight`. `CardHeight.list` works
+  it out for rows (see `ClipboardFeature`).
+- Nothing to show yet? Use `EmptyPage`, which says what comes here and can offer a button. When there is nothing
+  to say either, return true from `isPageIdle` and the island skips the page (see `GitHubFeature`).
 - Something in both the closed and the open view, such as an artwork? Mark it with
   `.islandHero("weather.symbol")` in both, and say how to draw it on the way with
   `.hero("weather.symbol") { phase in … }` on the activity (see `CallsFeature`).
