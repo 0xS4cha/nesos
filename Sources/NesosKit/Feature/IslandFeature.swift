@@ -8,6 +8,9 @@ public protocol IslandFeature: AnyObject {
 
     func makeHomeWidget() -> AnyView?
 
+    /// For a feature with several pages. By default, its home widget is the only one.
+    func makeHomePages() -> [HomePage]
+
     func makeSettingsView() -> AnyView?
 
     func makeDropTargets() -> [DropTarget]
@@ -20,6 +23,9 @@ public protocol IslandFeature: AnyObject {
 
 public extension IslandFeature {
     func makeHomeWidget() -> AnyView? { nil }
+    func makeHomePages() -> [HomePage] {
+        makeHomeWidget().map { [HomePage(id: descriptor.id, systemImage: descriptor.systemImage, view: $0)] } ?? []
+    }
     func makeSettingsView() -> AnyView? { nil }
     func makeDropTargets() -> [DropTarget] { [] }
     var permissions: [Permission] { [] }

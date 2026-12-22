@@ -62,6 +62,8 @@ Rules:
   back into `run(in:)` through an `AsyncStream`.
 - A short HUD for a changing level? `context.present(.level(value:systemImage:))`
   is all `VolumeFeature` and `BrightnessFeature` do.
+- Several pages, or a number that changes? Return them from `makeHomePages()` instead (see `WidgetsFeature`).
+- Need a command line tool? `CommandRunner` in `NesosSystem` runs it with a time limit, and without lending it Nesos's permissions.
 - Views can observe your own `@Observable` model (see `NowPlayingModel`): present
   once and the island updates live.
 - Accept files? Return `DropTarget`s from `makeDropTargets()` (see `ShelfFeature`).

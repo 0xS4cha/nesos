@@ -24,8 +24,8 @@ struct ExpandedView: View {
             let feature = current.id.feature
             pages.append(Page(id: feature, systemImage: host.descriptor(for: feature)?.systemImage ?? "circle", view: expanded))
         }
-        for widget in host.homeWidgets where !pages.contains(where: { $0.id == widget.id }) {
-            pages.append(Page(id: widget.id, systemImage: widget.systemImage, view: widget.view))
+        for page in host.homePages where !pages.contains(where: { $0.id == page.id }) {
+            pages.append(Page(id: page.id, systemImage: page.systemImage, view: page.view))
         }
         return pages
     }

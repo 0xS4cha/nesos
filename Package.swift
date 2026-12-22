@@ -27,7 +27,7 @@ let features = [
     "NowPlaying", "Volume", "Brightness", "MediaKeys", "Battery", "Bluetooth", "Network",
     "Transfers", "Shelf", "Calendar", "Focus", "ScreenRecording", "Timer", "Drives",
     "Screenshots", "LockScreen", "Clipboard", "Calls", "Messages", "Updates", "Privacy", "Toolbox", "Stats", "AppVolume", "LocalAPI", "Claude",
-    "GitHub",
+    "GitHub", "Widgets",
 ]
 
 let package = Package(
@@ -70,6 +70,6 @@ let package = Package(
         ),
 
         .testTarget(name: "NesosKitTests", dependencies: ["NesosKit"], swiftSettings: strictSwift),
-        .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "FeatureClipboard", "FeatureTimer", "FeatureUpdates", "FeatureToolbox", "FeatureStats", "FeaturePrivacy", "FeatureAppVolume", "FeatureLocalAPI", "FeatureClaude", "FeatureGitHub", "NesosAPI", "NesosKit", "NesosUI", "NesosSystem"], swiftSettings: strictSwift),
+        .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "FeatureClipboard", "FeatureTimer", "FeatureUpdates", "FeatureToolbox", "FeatureStats", "FeaturePrivacy", "FeatureAppVolume", "FeatureLocalAPI", "FeatureClaude", "FeatureGitHub", "FeatureWidgets", "NesosAPI", "NesosKit", "NesosUI", "NesosSystem"], swiftSettings: strictSwift),
     ] + features.map(feature)
 )

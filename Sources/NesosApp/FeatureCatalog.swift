@@ -25,6 +25,7 @@ import FeatureToolbox
 import FeatureTransfers
 import FeatureUpdates
 import FeatureVolume
+import FeatureWidgets
 import NesosKit
 
 enum FeatureCatalog {
@@ -55,6 +56,7 @@ enum FeatureCatalog {
             ToolboxFeature(),
             ClaudeFeature(),
             GitHubFeature(),
+            WidgetsFeature(),
             LocalAPIFeature(),
             UpdatesFeature(),
         ]

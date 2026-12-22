@@ -24,15 +24,15 @@ under the menu bar.
 | Files | downloads and AirDrop, a shelf for dropped files, screenshots, clipboard history |
 | Communication | calls with a mute button, messages from Messages, WhatsApp, Slack… |
 | Time | calendar with Join, timer |
-| Tools | stay awake, colour picker, cleaning mode, [Claude Code sessions](docs/claude-code.md), [your own scripts](docs/local-api.md) |
-| Updates | a daily check for new versions on GitHub |
+| Tools | stay awake, colour picker, cleaning mode, [Claude Code sessions](docs/claude-code.md), [your own scripts](docs/local-api.md), [widgets](docs/widgets.md), GitHub Actions builds |
+| Updates | new versions installed in one click |
 
 Details, settings and permissions: [docs/features.md](docs/features.md).
 
 - **Fits your notch**: attached and sized to it, or floating; stays put across Spaces and full-screen apps.
 - **Follows macOS**: widget style (default, dark, clear, tinted), glass or minimal black, trackpad haptics.
 - **Yours to arrange**: starts with the essentials, the rest is a switch away, and you choose which one wins the notch.
-- **Private**: everything stays on the Mac; only lyrics lookups leave it, and they can be turned off.
+- **Private**: everything stays on the Mac; only lyrics lookups and requests to GitHub leave it, and they can be turned off.
 - **English and French.**
 
 ## Install
@@ -58,6 +58,7 @@ Requires Xcode 26 or later. See [Getting started](docs/getting-started.md).
 - [Features](docs/features.md)
 - [Claude Code in the island](docs/claude-code.md)
 - [Local API and the `nesos` command](docs/local-api.md)
+- [Script widgets](docs/widgets.md)
 - [Architecture](docs/architecture.md)
 - [Adding a feature](docs/adding-a-feature.md)
 

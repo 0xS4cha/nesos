@@ -2,10 +2,16 @@ import Foundation
 import Observation
 import SwiftUI
 
-public struct HomeWidget: Identifiable {
+public struct HomePage: Identifiable {
     public let id: FeatureID
     public let systemImage: String
     public let view: AnyView
+
+    public init(id: FeatureID, systemImage: String, view: AnyView) {
+        self.id = id
+        self.systemImage = systemImage
+        self.view = view
+    }
 }
 
 @MainActor
@@ -84,12 +90,10 @@ public final class FeatureHost {
         running.remove(id)
     }
 
-    public var homeWidgets: [HomeWidget] {
-        features.compactMap { feature in
-            let id = feature.descriptor.id
-            guard running.contains(id), let view = feature.makeHomeWidget() else { return nil }
-            return HomeWidget(id: id, systemImage: feature.descriptor.systemImage, view: view)
-        }
+    public var homePages: [HomePage] {
+        features
+            .filter { running.contains($0.descriptor.id) }
+            .flatMap { $0.makeHomePages() }
     }
 
     public var dropTargets: [DropTarget] {

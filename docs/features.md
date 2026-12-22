@@ -50,6 +50,8 @@ track are sent there. Turn "Show synced lyrics" off to stop it.
 | Unlock | a lock opening when the Mac unlocks; while locked, the live activity (player, timer, call) shows as a card on the lock screen | sound, lock screen card | none |
 | Claude Code | your sessions, and their questions with Allow and Deny. See [its page](claude-code.md) | connect, end alert, keyboard | Automation (Terminal or iTerm2), to select the right tab |
 | Local API | messages and progress sent by your scripts with the [`nesos` command](local-api.md) | install the command | none |
+| GitHub Actions | the builds started by your pushes, then whether they passed; a failure opens on the step that failed. A page lists the last ones. Uses the [`gh` command](https://cli.github.com), signed in; hidden from Settings without it. Looks every 30 seconds, every 10 while a build runs | none | none |
+| Script Widgets | pages drawn from the JSON your own scripts print. See [their page](widgets.md) | which scripts are on | none |
 | System Stats | a page with processor, memory, network and free disk space, with the last minute as a graph | none | none |
 | App Volume | a page with a slider and a mute button for each app playing sound. Apps at 100% are left alone; the others go through a CoreAudio process tap (macOS 14.2 or later) | Reset All | System audio recording, asked on the first change |
 
@@ -75,4 +77,4 @@ marked concealed or transient by password managers are never recorded.
 | Calendar | the next event before it starts, with Join for video calls | lead time | Calendars |
 | Timer | a countdown set on a ruler (drag it, or hold − and +), adjustable while it runs | sound | none |
 | Toolbox | one page with three tools. **Stay awake**: keeps the display on for 15 min, 1 h or until stopped. **Pick a colour**: macOS's magnifier, the colour is copied as hex, RGB or HSL and kept in a history. **Clean**: black screen and keyboard, trackpad and media keys ignored for 30 s to 2 min; hold Esc to stop early | each tool, colour format, cleaning time | Accessibility, for cleaning |
-| Updates | checks the latest GitHub release at launch and once a day; a newer version shows in the island with Download, Release Notes, Later and Skip. The only request is to `api.github.com`, with no personal data | daily check, Check Now | none |
+| Updates | looks for a new version at launch and once a day, and shows it in the island with Update, Release Notes, Later and Skip. Update downloads it, checks its signature, installs it and reopens Nesos. The only requests go to GitHub, with no personal data | daily check, Check Now | none |
