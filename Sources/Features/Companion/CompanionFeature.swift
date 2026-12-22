@@ -97,14 +97,9 @@ private struct CompanionHub: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 Section {
-                    TextField(text: $name, prompt: Text(verbatim: CompanionSettings.defaultName)) { Text("Name") }
-                        .onChange(of: name) { _, new in if new.count > 16 { name = String(new.prefix(16)) } }
+                    CompanionNameField(name: $name)
                     Toggle("Show its name when it says hello", isOn: $showsName)
-                    LabeledContent("Colour") {
-                        HStack(spacing: 8) {
-                            ForEach(CompanionColor.allCases, id: \.self) { swatch($0) }
-                        }
-                    }
+                    LabeledContent("Colour") { CompanionColorPicker(selection: $color) }
                     Toggle("Sit on the progress bar of the player", isOn: $sits)
                     Toggle(isOn: $followsActivity) {
                         Text("Take the colour of the moment")
@@ -180,32 +175,5 @@ private struct CompanionHub: View {
         .frame(maxWidth: .infinity)
         .background(LinearGradient(colors: [Color(red: 0.42, green: 0.55, blue: 0.86), Color(red: 0.78, green: 0.62, blue: 0.82)], startPoint: .top, endPoint: .bottom))
         .clipShape(.rect(cornerRadius: 14, style: .continuous))
-    }
-
-    private func swatch(_ option: CompanionColor) -> some View {
-        Button { color = option.rawValue } label: {
-            Circle()
-                .fill(option.color)
-                .strokeBorder(.white.opacity(0.25), lineWidth: 1)
-                .frame(width: 20, height: 20)
-                .padding(3)
-                .overlay { if color == option.rawValue { Circle().strokeBorder(.tint, lineWidth: 2) } }
-                .contentShape(.circle)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Text(label(option)))
-        .accessibilityAddTraits(color == option.rawValue ? .isSelected : [])
-        .help(Text(label(option)))
-    }
-
-    private func label(_ option: CompanionColor) -> LocalizedStringKey {
-        switch option {
-        case .black: "Black"
-        case .blue: "Blue"
-        case .violet: "Violet"
-        case .pink: "Pink"
-        case .orange: "Orange"
-        case .green: "Green"
-        }
     }
 }

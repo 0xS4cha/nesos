@@ -49,16 +49,16 @@
     },
     "%@ left": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ restantes"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Quedan %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ restantes"
           }
         }
       }
@@ -71,16 +71,16 @@
             "value": "%1$@/s · %2$@ left"
           }
         },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$@/s · %2$@ restantes"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "%1$@/s · quedan %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@/s · %2$@ restantes"
           }
         }
       }
@@ -540,16 +540,16 @@
     },
     "About %@ left": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Environ %@ restantes"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Quedan unos %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Environ %@ restantes"
           }
         }
       }
@@ -1095,16 +1095,16 @@
     },
     "Apps that play sound appear here": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les apps qui jouent du son apparaissent ici"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Las apps que reproducen sonido aparecen aquí"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les apps qui jouent du son apparaissent ici"
           }
         }
       }
@@ -1778,16 +1778,16 @@
     },
     "Choose which apps can": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Choisir quelles apps y ont droit"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Elegir qué apps pueden usarlo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir quelles apps y ont droit"
           }
         }
       }
@@ -2306,16 +2306,16 @@
     },
     "Copying…": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copie…"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Copiando…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copie…"
           }
         }
       }
@@ -2786,16 +2786,16 @@
     },
     "Drag it to another app": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fais-le glisser vers une autre app"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Arrástralo a otra app"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fais-le glisser vers une autre app"
           }
         }
       }
@@ -3298,16 +3298,16 @@
     },
     "Full in %@": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pleine dans %@"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Llena en %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pleine dans %@"
           }
         }
       }
@@ -4445,16 +4445,16 @@
     },
     "Mac volume": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volume du Mac"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Volumen del Mac"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume du Mac"
           }
         }
       }
@@ -5219,16 +5219,16 @@
     },
     "Not charging": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas en charge"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Sin cargar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas en charge"
           }
         }
       }
@@ -5347,16 +5347,16 @@
     },
     "Nothing else today, nothing tomorrow": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plus rien aujourd’hui, rien demain"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Nada más hoy, nada mañana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus rien aujourd’hui, rien demain"
           }
         }
       }
@@ -5635,16 +5635,16 @@
     },
     "One volume per app needs macOS 14.2 or later": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le volume par app demande macOS 14.2 ou plus"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "El volumen por app necesita macOS 14.2 o posterior"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le volume par app demande macOS 14.2 ou plus"
           }
         }
       }
@@ -5747,32 +5747,32 @@
     },
     "Open Battery settings": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir les réglages Batterie"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Abrir los ajustes de batería"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les réglages Batterie"
           }
         }
       }
     },
     "Open Calendar": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ouvrir Calendrier"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Abrir Calendario"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir Calendrier"
           }
         }
       }
@@ -6387,16 +6387,16 @@
     },
     "Plugged in": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Branché"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Conectado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Branché"
           }
         }
       }
@@ -6643,16 +6643,16 @@
     },
     "Receiving with AirDrop": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réception par AirDrop"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Recibiendo por AirDrop"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réception par AirDrop"
           }
         }
       }
@@ -8019,16 +8019,16 @@
     },
     "Take One": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En faire une"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Hacer una"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En faire une"
           }
         }
       }
@@ -8638,16 +8638,16 @@
     },
     "Tomorrow": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Demain"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Mañana"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demain"
           }
         }
       }
@@ -9500,6 +9500,22 @@
         }
       }
     },
+    "With a companion": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec un compagnon"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con un compañero"
+          }
+        }
+      }
+    },
     "With example data.": {
       "localizations": {
         "es": {
@@ -9528,6 +9544,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avec la barre des menus"
+          }
+        }
+      }
+    },
+    "Without": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin"
           }
         }
       }
@@ -9582,16 +9614,16 @@
     },
     "Working out the time left…": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calcul du temps restant…"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Calculando el tiempo restante…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calcul du temps restant…"
           }
         }
       }

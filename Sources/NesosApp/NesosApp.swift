@@ -94,7 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if ProcessInfo.processInfo.environment["NESOS_SETTINGS"] != nil {
             showSettings()
         }
-        if IslandSettings.onboardingRevision.value < OnboardingView.revision {
+        if IslandSettings.onboardingRevision.value < OnboardingView.revision || ProcessInfo.processInfo.environment["NESOS_WELCOME"] != nil {
             showOnboarding()
         }
     }

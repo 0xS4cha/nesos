@@ -6,14 +6,14 @@ public struct OnboardingView: View {
 
     let host: FeatureHost
     let finish: () -> Void
-    @State private var step = 0
+    @State private var step = ProcessInfo.processInfo.environment["NESOS_WELCOME"].flatMap { Int($0) } ?? 0
 
     public init(host: FeatureHost, finish: @escaping () -> Void) {
         self.host = host
         self.finish = finish
     }
 
-    private let steps: [LocalizedStringKey] = ["Welcome", "Look", "Features", "Permissions", "Done"]
+    private let steps: [LocalizedStringKey] = ["Welcome", "Look", "Companion", "Features", "Permissions", "Done"]
 
     public var body: some View {
         VStack(spacing: 0) {
@@ -21,8 +21,9 @@ public struct OnboardingView: View {
                 switch step {
                 case 0: WelcomeStep()
                 case 1: LookStep()
-                case 2: FeaturesStep(host: host)
-                case 3: PermissionsStep(host: host)
+                case 2: CompanionStep(host: host)
+                case 3: FeaturesStep(host: host)
+                case 4: PermissionsStep(host: host)
                 default: DoneStep()
                 }
             }
@@ -154,6 +155,98 @@ private struct LookCard<Preview: View>: View {
             }
         }
         .buttonStyle(.plain)
+    }
+}
+
+private struct CompanionStep: View {
+    let host: FeatureHost
+
+    @AppStorage(CompanionSettings.name.key) private var name = CompanionSettings.name.defaultValue
+    @AppStorage(CompanionSettings.color.key) private var color = CompanionSettings.color.defaultValue
+    @AppStorage(CompanionSettings.place.key) private var place = CompanionSettings.place.defaultValue
+    @State private var since = Date.now
+
+    private static let feature: FeatureID = "companion"
+
+    var body: some View {
+        let isOn = host.isEnabled(Self.feature)
+        VStack(spacing: 18) {
+            StepHeader(title: "Companion", subtitle: "A little blob that lives in the island and comes out when something happens.")
+            HStack(spacing: 14) {
+                choice("With a companion", isSelected: isOn) { preview(isOn: true) } action: { set(true) }
+                choice("Without", isSelected: !isOn) { preview(isOn: false) } action: { set(false) }
+            }
+            Form {
+                CompanionNameField(name: $name)
+                LabeledContent("Colour") { CompanionColorPicker(selection: $color) }
+                Picker("Where it shows", selection: $place) {
+                    Text("In the island").tag(CompanionPlace.island.rawValue)
+                    Text("Under the notch").tag(CompanionPlace.below.rawValue)
+                    Text("Only its eyes").tag(CompanionPlace.eyes.rawValue)
+                }
+            }
+            .formStyle(.grouped)
+            .scrollDisabled(true)
+            .frame(height: 160)
+            .disabled(!isOn)
+            .opacity(isOn ? 1 : 0.4)
+            Text("Its shape comes from its name.").font(.caption).foregroundStyle(.secondary).opacity(isOn ? 1 : 0)
+            Spacer(minLength: 0)
+        }
+        .animation(.snappy, value: isOn)
+    }
+
+    private func set(_ isOn: Bool) {
+        guard host.isEnabled(Self.feature) != isOn else { return }
+        since = .now
+        host.setEnabled(Self.feature, isOn)
+    }
+
+    private func choice(
+        _ title: LocalizedStringKey, isSelected: Bool, @ViewBuilder preview: () -> some View, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            VStack(spacing: 10) {
+                preview()
+                    .frame(width: 236, height: 120, alignment: .top)
+                    .background(LinearGradient(
+                        colors: [Color(red: 0.42, green: 0.55, blue: 0.86), Color(red: 0.78, green: 0.62, blue: 0.82)],
+                        startPoint: .top, endPoint: .bottom
+                    ))
+                    .clipShape(.rect(cornerRadius: 12, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 3)
+                    }
+                Text(title).font(.callout.weight(isSelected ? .semibold : .regular))
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private func preview(isOn: Bool) -> some View {
+        let paint = (CompanionColor(rawValue: color) ?? .violet).paint
+        let island = UnevenRoundedRectangle(bottomLeadingRadius: 14, bottomTrailingRadius: 14, style: .continuous)
+        if isOn, place == CompanionPlace.island.rawValue {
+            CompanionInside(mood: .hello, since: since, paint: paint, name: name, height: 50)
+                .frame(width: 62)
+                .frame(width: 190, height: 50, alignment: .leading)
+                .background(.black, in: island)
+                .clipShape(island)
+        } else {
+            VStack(spacing: 0) {
+                island.fill(.black).frame(width: isOn ? 150 : 130, height: 28).zIndex(1)
+                if isOn {
+                    CompanionFigure(
+                        mood: .hello, since: since, paint: paint, name: name, showsName: false, scale: 1.4,
+                        onlyEyes: place == CompanionPlace.eyes.rawValue
+                    )
+                    .padding(.top, -CompanionFigure.overlap * 1.4)
+                }
+            }
+        }
     }
 }
 

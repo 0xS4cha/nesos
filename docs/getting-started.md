@@ -55,6 +55,7 @@ log stream --predicate 'subsystem == "app.nesos"'
 
 Four environment variables help with screenshots: `NESOS_EXPANDED=1` opens the
 island at launch, `NESOS_PAGE=<feature id>` opens it on that feature's page.
+`NESOS_WELCOME=<number>` opens the welcome window on that step, counted from 0.
 `NESOS_SETTINGS=<general, profiles, shortcuts, appearance, pages, priority, permissions, about or a feature id>`
 opens that page of Settings. `NESOS_LOCKED=1` shows the lock screen card without locking the Mac.
 
