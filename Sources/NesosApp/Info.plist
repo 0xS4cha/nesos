@@ -15,7 +15,7 @@
     <string>Nesos adjusts the volume of each app by passing its sound through, then straight back to your speakers. Nothing is recorded.</string>
     <key>NSAppleEventsUsageDescription</key><string>Nesos adds the playing track to your favourites or a playlist in Music, and shows the terminal tab of a Claude Code session.</string>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
-    <key>CFBundleLocalizations</key><array><string>en</string><string>fr</string></array>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>es</string><string>fr</string></array>
     <key>CFBundleExecutable</key><string>Nesos</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>0.4.0</string>

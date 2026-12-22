@@ -17,7 +17,9 @@ rm -rf "$app/Contents/Frameworks/Sparkle.framework/XPCServices" "$app/Contents/F
 
 cp Sources/NesosApp/Info.plist "$app/Contents/Info.plist"
 cp Resources/AppIcon.icns "$app/Contents/Resources/AppIcon.icns"
-xcrun xcstringstool compile Sources/NesosApp/Resources/Localizable.xcstrings --output-directory "$app/Contents/Resources"
+for catalog in Localizable InfoPlist; do
+    xcrun xcstringstool compile "Sources/NesosApp/Resources/$catalog.xcstrings" --output-directory "$app/Contents/Resources"
+done
 
 identity=$(security find-identity -v -p codesigning | awk -F'"' '/Apple Development|Developer ID Application/ {print $2; exit}')
 identity=${NESOS_SIGN_IDENTITY:-${identity:--}}

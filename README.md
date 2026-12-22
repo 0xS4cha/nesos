@@ -32,8 +32,9 @@ Details, settings and permissions: [docs/features.md](docs/features.md).
 - **Fits your notch**: attached and sized to it, or floating; stays put across Spaces and full-screen apps.
 - **Follows macOS**: widget style (default, dark, clear, tinted), glass or minimal black, trackpad haptics.
 - **Yours to arrange**: starts with the essentials, the rest is a switch away, and you choose which one wins the notch.
+- **Fits the moment**: profiles that follow your Focus, and shortcuts to run the island from the keyboard.
 - **Private**: everything stays on the Mac; only lyrics lookups and requests to GitHub leave it, and they can be turned off.
-- **English and French.**
+- **English, French and Spanish.**
 
 ## Install
 

@@ -1,0 +1,144 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSAppleEventsUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos adds the playing track to your favourites or a playlist in Music, and shows the terminal tab of a Claude Code session."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos añade la canción actual a tus favoritos o a una lista en Música, y muestra la pestaña del terminal de una sesión de Claude Code."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos ajoute le morceau en cours à tes favoris ou à une playlist dans Musique, et affiche l’onglet de terminal d’une session Claude Code."
+          }
+        }
+      }
+    },
+    "NSAudioCaptureUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos adjusts the volume of each app by passing its sound through, then straight back to your speakers. Nothing is recorded."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos ajusta el volumen de cada app haciendo pasar su sonido y devolviéndolo directamente a tus altavoces. No se graba nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos règle le volume de chaque app en faisant passer son audio, puis le renvoie directement à tes haut-parleurs. Rien n’est enregistré."
+          }
+        }
+      }
+    },
+    "NSBluetoothAlwaysUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos shows your Bluetooth devices and their battery when they connect."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos muestra tus dispositivos Bluetooth y su batería cuando se conectan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos affiche tes appareils Bluetooth et leur batterie quand ils se connectent."
+          }
+        }
+      }
+    },
+    "NSCalendarsFullAccessUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos shows your next event and a button to join its call."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos muestra tu próximo evento y un botón para unirte a su llamada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos affiche ton prochain événement et un bouton pour rejoindre son appel."
+          }
+        }
+      }
+    },
+    "NSLocationUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS only reveals the name of your Wi-Fi network to apps allowed to use Location."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS solo revela el nombre de tu red Wi-Fi a las apps que pueden usar la localización."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS ne révèle le nom de ton réseau Wi-Fi qu’aux apps autorisées à utiliser la localisation."
+          }
+        }
+      }
+    },
+    "NSLocationWhenInUseUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS only reveals the name of your Wi-Fi network to apps allowed to use Location."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS solo revela el nombre de tu red Wi-Fi a las apps que pueden usar la localización."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS ne révèle le nom de ton réseau Wi-Fi qu’aux apps autorisées à utiliser la localisation."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
