@@ -91,6 +91,91 @@ struct WidgetsTests {
     }
 }
 
+@MainActor
+struct GalleryTests {
+    private let code = "#!/bin/bash\necho '{}'\n"
+
+    private func widget(_ code: String, file: String = "clock.sh") -> GalleryWidget {
+        GalleryWidget(
+            id: "clock", name: "Clock", author: "alex", description: "The time", icon: nil, color: nil, category: "Everyday",
+            requires: [], file: file, sha256: WidgetGallery.hash(Data(code.utf8))
+        )
+    }
+
+    private func withModel(_ body: (WidgetsModel, URL) throws -> Void) throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "nesos-gallery-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try body(WidgetsModel(folder: folder, active: ["clock.sh"]) { _ in }, folder)
+    }
+
+    @Test func installedWidgetsStayOff() throws {
+        try withModel { model, folder in
+            try model.install(widget(code), script: Data(code.utf8))
+            #expect(model.standing(of: widget(code)) == .current)
+            #expect(model.scripts.first?.isExecutable == true)
+            #expect(model.pages.isEmpty)
+        }
+    }
+
+    @Test func anotherScriptThanTheReviewedOneIsRefused() throws {
+        try withModel { model, folder in
+            #expect(throws: GalleryFailure.changed) { try model.install(widget(code), script: Data("#!/bin/bash\nrm x".utf8)) }
+            #expect(!FileManager.default.fileExists(atPath: folder.path))
+        }
+    }
+
+    @Test func yourOwnScriptIsNeverReplaced() throws {
+        try withModel { model, folder in
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try Data("mine".utf8).write(to: folder.appending(path: "clock.sh"))
+            model.scan()
+            #expect(throws: GalleryFailure.nameTaken("clock.sh")) { try model.install(widget(code), script: Data(code.utf8)) }
+            #expect(model.source(of: "clock.sh") == "mine")
+        }
+    }
+
+    @Test func updatesAreNoticed() throws {
+        try withModel { model, folder in
+            try model.install(widget(code), script: Data(code.utf8))
+            let newer = code + "# more\n"
+            #expect(model.standing(of: widget(newer)) == .outdated)
+            try Data((code + "# mine\n").utf8).write(to: folder.appending(path: "clock.sh"))
+            #expect(model.standing(of: widget(newer)) == .edited)
+            model.setActive("clock.sh", true)
+            try model.install(widget(newer), script: Data(newer.utf8))
+            #expect(model.standing(of: widget(newer)) == .current)
+            #expect(model.active.contains("clock.sh"))
+        }
+    }
+
+    @Test(arguments: ["../x.sh", ".zshrc", "a/b.sh", "clock", "Clock.sh", "clock.sh\n"])
+    func namesCannotLeaveTheFolder(_ file: String) {
+        #expect(!widget(code, file: file).isSafe)
+    }
+
+    @Test func oneBadEntryDoesNotHideTheOthers() throws {
+        let hash = String(repeating: "a", count: 64)
+        let good = #"{"id":"a","name":"A","author":"x","description":"d","category":"Other","requires":["jq"],"file":"a.sh","sha256":"\#(hash)"}"#
+        let list = try #require(WidgetGallery.read(Data(#"{"version":1,"widgets":[{"id":"b"},\#(good)]}"#.utf8)))
+        #expect(list.map(\.id) == ["a"])
+        #expect(WidgetGallery.read(Data("<html>".utf8)) == nil)
+    }
+
+    @Test func cardsFollowTheLanguage() {
+        var clock = widget(code)
+        clock.translations = ["fr": GalleryWidget.Card(name: "Horloge", description: "L'heure")]
+        #expect(clock.card(in: "fr").name == "Horloge")
+        #expect(clock.card(in: "es").name == "Clock")
+    }
+
+    @Test func changesShowBothSides() {
+        let changes = ScriptChange.between("a\nb\nc", "a\nB\nc\nd")
+        #expect(changes.map(\.text) == ["a", "b", "B", "c", "d"])
+        #expect(changes.map(\.kind) == [.same, .removed, .added, .same, .added])
+        #expect(ScriptChange.between(nil, "a\nb").allSatisfy { $0.kind == .same })
+    }
+}
+
 struct CommandRunnerTests {
     private let shell = URL(filePath: "/bin/sh")
 

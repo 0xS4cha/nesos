@@ -13,13 +13,17 @@ public final class WidgetsFeature: IslandFeature {
     )
 
     private static let active = Setting.feature("widgets", "active", default: [String]())
+    private static let installed = Setting.feature("widgets", "installed", default: [String: String]())
 
     private let model: WidgetsModel
 
     public init() {
         let folder = ProcessInfo.processInfo.environment["NESOS_WIDGETS"].map { URL(filePath: $0) }
             ?? URL.applicationSupportDirectory.appending(path: "Nesos/Widgets")
-        model = WidgetsModel(folder: folder, active: Self.active.value) { Self.active.value = $0 }
+        model = WidgetsModel(
+            folder: folder, active: Self.active.value, installed: Self.installed.value,
+            saveInstalled: { Self.installed.value = $0 }, save: { Self.active.value = $0 }
+        )
     }
 
     public func makeHomePages() -> [HomePage] {
@@ -51,10 +55,11 @@ private struct WidgetsSettings: View {
     let model: WidgetsModel
 
     @State private var failure: String?
+    @State private var showsGallery = false
 
     var body: some View {
         if model.scripts.isEmpty {
-            Text("No script yet. Add the example, then make it yours.")
+            Text("No script yet. Discover some, or start from the example.")
                 .foregroundStyle(.secondary)
         }
         ForEach(model.scripts) { script in
@@ -68,6 +73,10 @@ private struct WidgetsSettings: View {
             }
             .disabled(!script.isExecutable)
         }
+        LabeledContent("From the community") {
+            Button("Discover…") { showsGallery = true }
+        }
+        .sheet(isPresented: $showsGallery) { GalleryView(model: model) { showsGallery = false } }
         LabeledContent {
             Button("Open Folder") { model.openFolder() }
             Button("Add the Example") {

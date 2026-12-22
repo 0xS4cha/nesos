@@ -13,6 +13,16 @@ Your scripts live in `~/Library/Application Support/Nesos/Widgets`. A new one
 must be executable (`chmod +x`) and stays off until you turn it on in Settings.
 Up to 8 can be on at once.
 
+## Widgets from the community
+
+**Discover…** lists the widgets of [nesos-widgets](https://github.com/0xS4cha/nesos-widgets).
+Nesos shows the code before it installs one, checks that it is the version that
+was reviewed, and leaves it off until you turn it on. Updates are never
+installed on their own: **Update…** shows what changes in your copy first.
+The list and the code come from GitHub, and only when you open this window.
+
+To share yours, open a pull request there.
+
 ## A first widget
 
 ```bash
@@ -53,7 +63,8 @@ fi
 
 ## How scripts run
 
-- In the widgets folder, with `NESOS_WIDGET` set to the file's name and a `PATH`
+- In the widgets folder, with `NESOS_WIDGET` set to the file's name, `NESOS_LANGUAGE`
+  to the language of the app (`en`, `es` or `fr`), and a `PATH`
   that includes Homebrew and `~/.local/bin`. Your shell's own settings are not loaded.
 - For 10 seconds and 64 KB of output at most.
 - Not while the Mac is locked.

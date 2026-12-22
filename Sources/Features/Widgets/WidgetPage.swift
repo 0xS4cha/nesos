@@ -57,7 +57,7 @@ struct WidgetPage: View {
     }
 }
 
-private enum Symbol {
+enum Symbol {
     static func valid(_ name: String?) -> String? {
         guard let name, NSImage(systemSymbolName: name, accessibilityDescription: nil) != nil else { return nil }
         return name

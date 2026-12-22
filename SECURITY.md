@@ -12,6 +12,6 @@ Only the latest release gets fixes.
 
 ## Scope
 
-In scope: the Nesos app and its Now Playing helper library, how they handle the data they read (notifications, clipboard, calendar, Focus), the permissions they ask for, how updates are checked before they install, and how scripts and their output are handled.
+In scope: the Nesos app and its Now Playing helper library, how they handle the data they read (notifications, clipboard, calendar, Focus), the permissions they ask for, how updates are checked before they install, how scripts and their output are handled, and how widgets from the gallery are checked before they install. Report a harmful widget in the [nesos-widgets](https://github.com/0xS4cha/nesos-widgets) repository.
 
 Out of scope: macOS itself, third-party apps Nesos reads from, and lrclib.net, the lyrics service.

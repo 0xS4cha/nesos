@@ -45,11 +45,22 @@ final class WidgetsModel {
     private(set) var states: [String: State] = [:]
     private(set) var active: Set<String>
 
+    let gallery = WidgetGallery()
+    /// The fingerprint of each script installed from the gallery, by file name.
+    private(set) var installed: [String: String]
+
     @ObservationIgnored private let save: ([String]) -> Void
     @ObservationIgnored private var due: [String: ContinuousClock.Instant] = [:]
     @ObservationIgnored private var tasks: [String: Task<Void, Never>] = [:]
 
-    init(folder: URL, active: [String], save: @escaping ([String]) -> Void) {
+    @ObservationIgnored private let saveInstalled: ([String: String]) -> Void
+
+    init(
+        folder: URL, active: [String], installed: [String: String] = [:],
+        saveInstalled: @escaping ([String: String]) -> Void = { _ in }, save: @escaping ([String]) -> Void
+    ) {
+        self.installed = installed
+        self.saveInstalled = saveInstalled
         self.folder = folder
         self.active = Set(active)
         self.save = save
@@ -118,6 +129,36 @@ final class WidgetsModel {
         scan()
     }
 
+    enum Standing { case none, current, outdated, edited }
+
+    func standing(of widget: GalleryWidget) -> Standing {
+        guard let known = installed[widget.file], scripts.contains(where: { $0.id == widget.file }) else { return .none }
+        let actual = (try? Data(contentsOf: folder.appending(path: widget.file))).map(WidgetGallery.hash)
+        if known == widget.sha256 { return .current }
+        return actual == known ? .outdated : .edited
+    }
+
+    func source(of file: String) -> String? {
+        try? String(contentsOf: folder.appending(path: file), encoding: .utf8)
+    }
+
+    /// A new widget stays off until it is turned on in Settings.
+    func install(_ widget: GalleryWidget, script: Data) throws {
+        guard widget.isSafe, WidgetGallery.hash(script) == widget.sha256 else { throw GalleryFailure.changed }
+        let files = FileManager.default
+        let file = folder.appending(path: widget.file)
+        if standing(of: widget) == .none {
+            if files.fileExists(atPath: file.path) { throw GalleryFailure.nameTaken(widget.file) }
+            setActive(widget.file, false)
+        }
+        try files.createDirectory(at: folder, withIntermediateDirectories: true)
+        try script.write(to: file, options: .atomic)
+        try files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: file.path)
+        installed[widget.file] = widget.sha256
+        saveInstalled(installed)
+        scan()
+    }
+
     func openFolder() {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         NSWorkspace.shared.open(folder)
@@ -133,7 +174,7 @@ final class WidgetsModel {
         do {
             let output = try await CommandRunner.run(
                 script.url, action.map { [$0] } ?? [],
-                environment: CommandRunner.environment(adding: ["NESOS_WIDGET": script.id]),
+                environment: CommandRunner.environment(adding: ["NESOS_WIDGET": script.id, "NESOS_LANGUAGE": GalleryWidget.language]),
                 folder: script.url.deletingLastPathComponent()
             )
             guard output.status == 0 else { return .failure(.failed(output.status, output.errors)) }
