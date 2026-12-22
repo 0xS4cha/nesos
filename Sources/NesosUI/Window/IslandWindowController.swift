@@ -209,11 +209,15 @@ public final class IslandWindowController {
             IslandLayout.bubbleFrame(
                 in: geometry, slotWidth: slotWidth,
                 isOpen: controller.isHoveringBubble && secondary.activity.stop != nil, screen: screen.frame
-            ).insetBy(dx: -4, dy: -4).contains(NSEvent.mouseLocation)
+            )
+            .offsetBy(dx: CompanionView.room(for: controller.companion, mode: controller.mode, on: .right), dy: 0)
+            .insetBy(dx: -4, dy: -4).contains(NSEvent.mouseLocation)
         } ?? false
         panel.ignoresMouseEvents = !(inside || onBubble)
         let room = CompanionSettings.place.value == CompanionPlace.island.rawValue
-            ? CGRect(x: island.minX - IslandLayout.companionWidth + IslandLayout.flare, y: island.maxY - geometry.barHeight,
+            ? CGRect(x: CompanionSettings.side.value == CompanionSide.right.rawValue
+                        ? island.maxX - IslandLayout.flare : island.minX - IslandLayout.companionWidth + IslandLayout.flare,
+                     y: island.maxY - geometry.barHeight,
                      width: IslandLayout.companionWidth, height: geometry.barHeight)
             : nil
         controller.companion.pointerMoved(to: NSEvent.mouseLocation, bottom: island.minY, room: room, isOpen: controller.isExpanded)

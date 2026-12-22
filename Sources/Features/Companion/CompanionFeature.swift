@@ -42,6 +42,7 @@ private struct CompanionHub: View {
 
     @AppStorage(CompanionSettings.name.key) private var name = CompanionSettings.name.defaultValue
     @AppStorage(CompanionSettings.place.key) private var place = CompanionSettings.place.defaultValue
+    @AppStorage(CompanionSettings.side.key) private var side = CompanionSettings.side.defaultValue
     @AppStorage(CompanionSettings.sits.key) private var sits = CompanionSettings.sits.defaultValue
     @AppStorage(CompanionSettings.showsName.key) private var showsName = CompanionSettings.showsName.defaultValue
     @AppStorage(CompanionSettings.followsActivity.key) private var followsActivity = CompanionSettings.followsActivity.defaultValue
@@ -84,6 +85,12 @@ private struct CompanionHub: View {
                         Text("Under the notch").tag(CompanionPlace.below.rawValue)
                         Text("Only its eyes").tag(CompanionPlace.eyes.rawValue)
                     }
+                    if place == CompanionPlace.island.rawValue {
+                        Picker("Side", selection: $side) {
+                            Text("Left of the notch").tag(CompanionSide.left.rawValue)
+                            Text("Right of the notch").tag(CompanionSide.right.rawValue)
+                        }
+                    }
                 } footer: {
                     Text("It comes out for a few seconds, then goes back in. It hides while your screen is locked, recorded or shared.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -123,9 +130,10 @@ private struct CompanionHub: View {
         VStack(spacing: 0) {
             if place == CompanionPlace.island.rawValue {
                 HStack(spacing: 0) {
+                    if side == CompanionSide.right.rawValue { Spacer(minLength: 0) }
                     CompanionInside(mood: mood, since: since, paint: paint, name: name, height: 58)
                         .frame(width: 70)
-                    Spacer(minLength: 0)
+                    if side == CompanionSide.left.rawValue { Spacer(minLength: 0) }
                 }
                 .frame(width: 280, height: 58)
                 .background(.black, in: UnevenRoundedRectangle(bottomLeadingRadius: 20, bottomTrailingRadius: 20, style: .continuous))

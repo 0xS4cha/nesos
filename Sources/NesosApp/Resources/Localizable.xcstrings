@@ -3505,16 +3505,16 @@
     },
     "In the island": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dans l’île"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "En la isla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans l’île"
           }
         }
       }
@@ -3915,6 +3915,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plus tard"
+          }
+        }
+      }
+    },
+    "Left of the notch": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À gauche de l’encoche"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A la izquierda de la muesca"
           }
         }
       }
@@ -4533,6 +4549,22 @@
         }
       }
     },
+    "Nesos was replaced on your disk while it was open.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos a été remplacé sur ton disque pendant qu’il était ouvert."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos se reemplazó en tu disco mientras estaba abierto."
+          }
+        }
+      }
+    },
     "Network": {
       "localizations": {
         "es": {
@@ -5143,16 +5175,16 @@
     },
     "Only its eyes": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Juste ses yeux"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Solo sus ojos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juste ses yeux"
           }
         }
       }
@@ -5233,6 +5265,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir le dossier"
+          }
+        }
+      }
+    },
+    "Open Nesos again first": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouvre d’abord Nesos"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Primero vuelve a abrir Nesos"
           }
         }
       }
@@ -6117,6 +6165,22 @@
         }
       }
     },
+    "Reopen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouvrir"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reabrir"
+          }
+        }
+      }
+    },
     "Replace macOS Indicators": {
       "localizations": {
         "es": {
@@ -6193,6 +6257,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Laisse le pointeur juste sous l’encoche pour qu’il vienne voir, et caresse-le pour lui faire plaisir."
+          }
+        }
+      }
+    },
+    "Right of the notch": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À droite de l’encoche"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A la derecha de la muesca"
           }
         }
       }
@@ -6769,6 +6849,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Affiche tes sessions Claude Code et te laisse leur répondre depuis l'île."
+          }
+        }
+      }
+    },
+    "Side": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Côté"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lado"
           }
         }
       }
@@ -7762,16 +7858,16 @@
     },
     "Under the notch": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sous l’encoche"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Bajo la muesca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous l’encoche"
           }
         }
       }
@@ -8290,16 +8386,16 @@
     },
     "Where it shows": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Où il apparaît"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Dónde aparece"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Où il apparaît"
           }
         }
       }

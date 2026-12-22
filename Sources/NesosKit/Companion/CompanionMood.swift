@@ -148,7 +148,13 @@ nonisolated public enum CompanionPlace: String, CaseIterable, Sendable {
     case eyes
 }
 
+/// The side of the notch where the island makes room for the companion.
+nonisolated public enum CompanionSide: String, CaseIterable, Sendable {
+    case left, right
+}
+
 public enum CompanionSettings {
+    public static let side = Setting.feature("companion", "side", default: CompanionSide.left.rawValue)
     public static let place = Setting.feature("companion", "place", default: CompanionPlace.island.rawValue)
     public static let defaultName = "Ploc"
     public static let name = Setting.feature("companion", "name", default: defaultName)

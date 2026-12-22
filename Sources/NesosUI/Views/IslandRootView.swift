@@ -115,9 +115,11 @@ public struct IslandRootView: View {
         }
         .frame(width: IslandLayout.bubbleSize + IslandLayout.bubbleStopWidth, height: IslandLayout.bubbleSize, alignment: .leading)
         .offset(
-            x: IslandLayout.bubbleSize + IslandLayout.bubbleStopWidth + IslandLayout.bubbleGap,
+            x: IslandLayout.bubbleSize + IslandLayout.bubbleStopWidth + IslandLayout.bubbleGap
+                + CompanionView.room(for: controller.companion, mode: mode, on: .right),
             y: (geometry.barHeight - IslandLayout.bubbleSize) / 2
         )
+        .animation(IslandAnimation.content, value: controller.companion.isOut)
         .animation(IslandAnimation.drop, value: controller.secondary?.id)
         .animation(IslandAnimation.drop, value: mode == .expanded)
     }

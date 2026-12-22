@@ -19,7 +19,7 @@ sets which feature wins the notch when several are live.
   in use.
 - **Companion** (off until you turn it on in Settings › Companion): a little blob that
   shows itself for a few seconds when something happens. The island makes room for it
-  beside the notch, so it covers no window; it can also drip out under the notch, or only
+  beside the notch, on the side you choose, so it covers no window; it can also drip out under the notch, or only
   open its eyes in the edge. It bounces to music, jumps when a timer ends, hops when
   Claude Code waits for you, cheers after a build and eats the files you drop. In the open
   player it sits on the progress bar, dancing or asleep. Rest the pointer just under the notch to see it, and stroke it.

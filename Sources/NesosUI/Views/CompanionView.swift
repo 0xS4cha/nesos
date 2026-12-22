@@ -10,6 +10,7 @@ struct CompanionView: View {
     let geometry: NotchGeometry
 
     @AppStorage(CompanionSettings.place.key) private var place = CompanionSettings.place.defaultValue
+    @AppStorage(CompanionSettings.side.key) private var side = CompanionSettings.side.defaultValue
     @AppStorage(CompanionSettings.name.key) private var name = CompanionSettings.name.defaultValue
     @AppStorage(CompanionSettings.showsName.key) private var showsName = CompanionSettings.showsName.defaultValue
     @AppStorage(CompanionSettings.followsActivity.key) private var followsActivity = CompanionSettings.followsActivity.defaultValue
@@ -21,7 +22,20 @@ struct CompanionView: View {
         return (CompanionColor(rawValue: color) ?? .violet).paint
     }
 
-    private var isShown: Bool { companion.isOut && (mode != .expanded || companion.mood.staysWhenOpen) }
+    private var isShown: Bool { Self.isShown(companion, mode: mode) }
+
+    private static func isShown(_ companion: Companion, mode: IslandMode) -> Bool {
+        companion.isOut && (mode != .expanded || companion.mood.staysWhenOpen)
+    }
+
+    /// How much the island grows for it on `side`: what stands beside the island moves by as much.
+    static func room(for companion: Companion, mode: IslandMode, on side: CompanionSide) -> CGFloat {
+        guard CompanionSettings.place.value == CompanionPlace.island.rawValue, CompanionSettings.side.value == side.rawValue,
+              isShown(companion, mode: mode) else { return 0 }
+        let name = CompanionSettings.name.value
+        let greets = companion.mood == .hello && CompanionSettings.showsName.value && !name.isEmpty
+        return IslandLayout.companionWidth + (greets ? width(of: name) : 0)
+    }
 
     var body: some View {
         switch CompanionPlace(rawValue: place) ?? .island {
@@ -53,7 +67,7 @@ struct CompanionView: View {
 
     // MARK: In the island
 
-    /// The island grows on its left. This part is behind it, so that both make one black shape.
+    /// The island grows on one side. This part is behind it, so that both make one black shape.
     private var room: some View {
         let stands = size == .zero
         // Over a line of peek or an open island, it keeps the height of the menu bar.
@@ -68,15 +82,17 @@ struct CompanionView: View {
             isFloating: geometry.isFloating
         )
         let inset = geometry.isFloating ? 0 : IslandLayout.flare
+        let isRight = side == CompanionSide.right.rawValue
+        let outward: CGFloat = isRight ? 1 : -1
         return shape.fill(.black)
-            .overlay(alignment: .leading) {
+            .overlay(alignment: isRight ? .trailing : .leading) {
                 if isShown {
                     HStack(spacing: 0) {
                         CompanionInside(
                             mood: companion.mood, since: companion.since, isPetted: companion.isPetted, paint: paint, name: name,
                             height: height
                         ) { [companion, size] in
-                            Self.gaze(from: companion.origin, x: -size.width / 2 - width / 2 + inset, down: height / 2)
+                            Self.gaze(from: companion.origin, x: outward * (size.width / 2 + width / 2 - inset), down: height / 2)
                         }
                         .frame(width: IslandLayout.companionWidth)
                         if greets {
@@ -87,15 +103,15 @@ struct CompanionView: View {
                                 .frame(width: Self.width(of: name) - 6, alignment: .leading)
                         }
                     }
-                    .padding(.leading, inset)
+                    .padding(isRight ? .trailing : .leading, inset)
                     // Comes from behind the notch.
-                    .transition(reduceMotion ? .opacity : .offset(x: IslandLayout.companionWidth).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .offset(x: -outward * IslandLayout.companionWidth).combined(with: .opacity))
                 }
             }
             .clipShape(shape)
             .frame(width: width + tuck, height: height)
             .opacity(stands && !isShown ? 0 : 1)
-            .offset(x: stands ? 0 : (width + tuck) / 2 - width - size.width / 2)
+            .offset(x: stands ? 0 : outward * (size.width / 2 + width - (width + tuck) / 2))
             .animation(reduceMotion ? .smooth(duration: 0.25) : .spring(response: 0.5, dampingFraction: 0.72), value: width)
             .allowsHitTesting(false)
     }
