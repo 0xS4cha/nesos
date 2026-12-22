@@ -230,6 +230,16 @@
         }
       }
     },
+    "A script runs under your account, like in Terminal, but without the permissions you gave Nesos. Turn on only the ones you trust.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un script s'exécute avec votre compte, comme dans le Terminal, mais sans les autorisations données à Nesos. N'activez que ceux en qui vous avez confiance."
+          }
+        }
+      }
+    },
     "A volume slider for each app playing sound.": {
       "localizations": {
         "fr": {
@@ -276,6 +286,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Actif : les touches de volume et de luminosité passent par Nesos"
+          }
+        }
+      }
+    },
+    "Add the Example": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter l'exemple"
           }
         }
       }
@@ -681,6 +701,16 @@
         }
       }
     },
+    "Cancelled": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulé"
+          }
+        }
+      }
+    },
     "Case": {
       "localizations": {
         "fr": {
@@ -731,22 +761,22 @@
         }
       }
     },
+    "Checking the download…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification du téléchargement…"
+          }
+        }
+      }
+    },
     "Checking…": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Vérification…"
-          }
-        }
-      }
-    },
-    "Checks GitHub once a day for a new version of Nesos.": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vérifie une fois par jour sur GitHub si une nouvelle version de Nesos existe."
           }
         }
       }
@@ -872,6 +902,16 @@
         }
       }
     },
+    "Close": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
+          }
+        }
+      }
+    },
     "Colour picker": {
       "localizations": {
         "fr": {
@@ -932,6 +972,16 @@
         }
       }
     },
+    "Connected as %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté en tant que %@"
+          }
+        }
+      }
+    },
     "Connected to another copy of Nesos, or to an older version.": {
       "localizations": {
         "fr": {
@@ -948,6 +998,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connecté. Les nouvelles sessions s'affichent dans l'île."
+          }
+        }
+      }
+    },
+    "Connecting…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion…"
           }
         }
       }
@@ -1172,12 +1232,12 @@
         }
       }
     },
-    "Download": {
+    "Download from GitHub": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Télécharger"
+            "value": "Télécharger sur GitHub"
           }
         }
       }
@@ -1188,6 +1248,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Téléchargé"
+          }
+        }
+      }
+    },
+    "Downloading…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement…"
           }
         }
       }
@@ -1248,6 +1318,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conduite"
+          }
+        }
+      }
+    },
+    "Each update is signed, and Nesos refuses one that was changed on the way.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chaque mise à jour est signée, et Nesos refuse celles qui ont été modifiées en route."
           }
         }
       }
@@ -1342,6 +1422,16 @@
         }
       }
     },
+    "Finds new versions of Nesos once a day, and installs them in one click.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cherche les nouvelles versions de Nesos une fois par jour et les installe en un clic."
+          }
+        }
+      }
+    },
     "Fit to the notch": {
       "localizations": {
         "fr": {
@@ -1398,6 +1488,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suivre macOS"
+          }
+        }
+      }
+    },
+    "Follows the builds your pushes start, and opens the step that failed.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suit les builds lancés par vos push et ouvre l'étape qui a échoué."
           }
         }
       }
@@ -1462,6 +1562,16 @@
         }
       }
     },
+    "GitHub Actions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GitHub Actions"
+          }
+        }
+      }
+    },
     "Glass": {
       "localizations": {
         "fr": {
@@ -1478,6 +1588,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Donner l'accès"
+          }
+        }
+      }
+    },
+    "Guide": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guide"
           }
         }
       }
@@ -1643,6 +1763,16 @@
         }
       }
     },
+    "In Terminal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans le Terminal"
+          }
+        }
+      }
+    },
     "In all your projects": {
       "localizations": {
         "fr": {
@@ -1703,6 +1833,16 @@
         }
       }
     },
+    "Installing, Nesos will reopen…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installation, Nesos va se rouvrir…"
+          }
+        }
+      }
+    },
     "Island": {
       "localizations": {
         "fr": {
@@ -1759,6 +1899,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Garde ce que tu veux dans l'encoche. Chacune a plus d'options dans Réglages › Features."
+          }
+        }
+      }
+    },
+    "Keys and examples": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clés et exemples"
           }
         }
       }
@@ -1939,6 +2089,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noir minimal"
+          }
+        }
+      }
+    },
+    "Missing key: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clé manquante : %@"
           }
         }
       }
@@ -2139,12 +2299,32 @@
         }
       }
     },
+    "No script yet. Add the example, then make it yours.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun script. Ajoutez l'exemple, puis adaptez-le."
+          }
+        }
+      }
+    },
     "Not checked yet": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Pas encore vérifié"
+          }
+        }
+      }
+    },
+    "Not executable. In Terminal: chmod +x, then this file.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non exécutable. Dans le Terminal : chmod +x, puis ce fichier."
           }
         }
       }
@@ -2299,6 +2479,16 @@
         }
       }
     },
+    "Only the Nesos app can update itself.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seule l'app Nesos peut se mettre à jour."
+          }
+        }
+      }
+    },
     "Only with a call app open": {
       "localizations": {
         "fr": {
@@ -2315,6 +2505,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir"
+          }
+        }
+      }
+    },
+    "Open Folder": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le dossier"
           }
         }
       }
@@ -2355,6 +2555,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Taille de l'île ouverte"
+          }
+        }
+      }
+    },
+    "Open on GitHub": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir sur GitHub"
           }
         }
       }
@@ -2405,6 +2615,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contour de la couleur de l'activité"
+          }
+        }
+      }
+    },
+    "Passed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réussi"
           }
         }
       }
@@ -2609,6 +2829,16 @@
         }
       }
     },
+    "Refresh": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiser"
+          }
+        }
+      }
+    },
     "Reinstall": {
       "localizations": {
         "fr": {
@@ -2745,6 +2975,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tes captures d'écran apparaissent ici"
+          }
+        }
+      }
+    },
+    "Script Widgets": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets par script"
+          }
+        }
+      }
+    },
+    "Scripts": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scripts"
           }
         }
       }
@@ -2939,6 +3189,26 @@
         }
       }
     },
+    "Sign in first: gh auth login": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connectez-vous d'abord : gh auth login"
+          }
+        }
+      }
+    },
+    "Signed out": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déconnecté"
+          }
+        }
+      }
+    },
     "Skip": {
       "localizations": {
         "fr": {
@@ -3129,6 +3399,16 @@
         }
       }
     },
+    "The gh command is missing.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La commande gh est absente."
+          }
+        }
+      }
+    },
     "The hover delay is how long the pointer rests on the island before it opens. Swipe up on the island with two fingers to hide an activity, and down to bring it back.": {
       "localizations": {
         "fr": {
@@ -3165,6 +3445,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le lecteur, un minuteur ou un appel restent accessibles quand le Mac est verrouillé."
+          }
+        }
+      }
+    },
+    "The script did not print valid JSON.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le script n'a pas affiché de JSON valide."
+          }
+        }
+      }
+    },
+    "The script ended with status %lld.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le script s'est terminé avec le code %lld."
+          }
+        }
+      }
+    },
+    "The script printed more than 64 KB.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le script a affiché plus de 64 Ko."
+          }
+        }
+      }
+    },
+    "The script printed nothing.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le script n'a rien affiché."
+          }
+        }
+      }
+    },
+    "The script took more than 10 seconds.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le script a pris plus de 10 secondes."
+          }
+        }
+      }
+    },
+    "The update did not install": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mise à jour ne s'est pas installée"
           }
         }
       }
@@ -3360,6 +3700,16 @@
         }
       }
     },
+    "Update": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour"
+          }
+        }
+      }
+    },
     "Updates": {
       "localizations": {
         "fr": {
@@ -3386,6 +3736,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Utiliser la couleur de la pochette"
+          }
+        }
+      }
+    },
+    "Uses GitHub's own gh command and its account. Nesos never sees your password or token.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilise la commande gh de GitHub et son compte. Nesos ne voit jamais votre mot de passe ni votre jeton."
           }
         }
       }
@@ -3620,6 +3980,16 @@
         }
       }
     },
+    "Wrong type: %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mauvais type : %@"
+          }
+        }
+      }
+    },
     "You can change all of this later in Settings › Appearance.": {
       "localizations": {
         "fr": {
@@ -3666,6 +4036,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ton prochain événement peu avant qu'il commence, avec un bouton Rejoindre pour les visios."
+          }
+        }
+      }
+    },
+    "Your next push shows here.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre prochain push s'affichera ici."
+          }
+        }
+      }
+    },
+    "Your own pages in the island: a script prints JSON, Nesos draws it.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos propres pages dans l'île : un script affiche du JSON, Nesos le dessine."
           }
         }
       }

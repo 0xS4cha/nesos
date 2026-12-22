@@ -10,7 +10,11 @@ let strictSwift: [SwiftSetting] = [
 ]
 
 func feature(_ name: String) -> Target {
-    let extra: [Target.Dependency] = ["LocalAPI", "Claude"].contains(name) ? ["NesosAPI"] : []
+    let extra: [Target.Dependency] = switch name {
+    case "LocalAPI", "Claude": ["NesosAPI"]
+    case "Updates": [.product(name: "Sparkle", package: "Sparkle")]
+    default: []
+    }
     return .target(
         name: "Feature\(name)",
         dependencies: ["NesosKit", "NesosSystem"] + extra,
@@ -32,6 +36,9 @@ let package = Package(
         .executable(name: "Nesos", targets: ["NesosApp"]),
         .executable(name: "nesos-cli", targets: ["NesosCLI"]),
         .library(name: "NesosMediaRemoteBridge", type: .dynamic, targets: ["MediaRemoteBridge"]),
+    ],
+    dependencies: [
+        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.11.0"),
     ],
     targets: [
         .target(name: "NesosKit", swiftSettings: strictSwift),
@@ -57,6 +64,7 @@ let package = Package(
             linkerSettings: [.unsafeFlags([
                 "-Xlinker", "-sectcreate", "-Xlinker", "__TEXT", "-Xlinker", "__info_plist",
                 "-Xlinker", "\(Context.packageDirectory)/Sources/NesosApp/Info.plist",
+                "-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks",
             ])]
         ),
 

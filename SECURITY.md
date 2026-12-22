@@ -12,6 +12,6 @@ Only the latest release gets fixes.
 
 ## Scope
 
-In scope: the Nesos app and its Now Playing helper library, how they handle the data they read (notifications, clipboard, calendar, Focus), and the permissions they ask for.
+In scope: the Nesos app and its Now Playing helper library, how they handle the data they read (notifications, clipboard, calendar, Focus), the permissions they ask for, how updates are checked before they install, and how scripts and their output are handled.
 
 Out of scope: macOS itself, third-party apps Nesos reads from, and lrclib.net, the lyrics service.

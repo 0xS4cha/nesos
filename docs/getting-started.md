@@ -40,6 +40,7 @@ signature: with an ad hoc one, it asks for them again after every build.
 | `swift test` | unit tests |
 | `scripts/build-app.sh` | release app bundle |
 | `scripts/make-dmg.sh` | disk image for a release, `build/Nesos-<version>.dmg`, signed ad hoc unless `NESOS_SIGN_IDENTITY` is set |
+| `scripts/make-appcast.sh <notes>` | the signed update feed that goes with it, see [Releasing](releasing.md) |
 | `scripts/update-strings.sh` | adds new strings from the code to the string catalog |
 | `swift scripts/make-icon.swift Resources/AppIcon.png` | redraws the app icon |
 | `scripts/render-motion.sh` | renders the README animations from synthetic data into `docs/screenshots/*.webp` (needs Python with Pillow) |

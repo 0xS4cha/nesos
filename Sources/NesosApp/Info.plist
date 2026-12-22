@@ -3,7 +3,12 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key><string>app.nesos</string>
-    <key>NesosRepository</key><string>0xS4cha/nesos</string>
+    <key>SUFeedURL</key><string>https://github.com/0xS4cha/nesos/releases/latest/download/appcast.xml</string>
+    <key>SUPublicEDKey</key><string>Tu+STTXFcLvqrQLDR25yucWiYUPzuKsIqwnCw9kF0F0=</string>
+    <key>SUEnableAutomaticChecks</key><false/>
+    <key>SUVerifyUpdateBeforeExtraction</key><true/>
+    <key>SURequireSignedFeed</key><true/>
+    <key>SURequireFeedBundleIdentifier</key><true/>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundleName</key><string>Nesos</string>
     <key>NSAudioCaptureUsageDescription</key>

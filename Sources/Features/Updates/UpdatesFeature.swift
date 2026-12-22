@@ -1,6 +1,5 @@
 import AppKit
 import NesosKit
-import os
 import SwiftUI
 
 public final class UpdatesFeature: IslandFeature {
@@ -8,14 +7,13 @@ public final class UpdatesFeature: IslandFeature {
         id: "updates",
         name: "Updates",
         systemImage: "arrow.down.circle",
-        summary: "Checks GitHub once a day for a new version of Nesos.",
+        summary: "Finds new versions of Nesos once a day, and installs them in one click.",
         category: .other,
         tint: .blue,
         enabledByDefault: true
     )
 
     static let checksAutomatically = Setting.feature("updates", "automatic", default: true)
-    static let skippedVersion = Setting.feature("updates", "skipped", default: "")
 
     private let model = UpdatesModel()
 
@@ -27,127 +25,123 @@ public final class UpdatesFeature: IslandFeature {
 
     public func run(in context: IslandContext) async {
         model.context = context
+        model.start()
         try? await Task.sleep(for: .seconds(10))
         while !Task.isCancelled {
-            if Self.checksAutomatically.value {
-                await model.check(manual: false)
-            }
+            if Self.checksAutomatically.value { model.check(manual: false) }
             try? await Task.sleep(for: .seconds(24 * 60 * 60))
         }
+        model.later()
     }
 }
 
-@MainActor
-@Observable
-final class UpdatesModel {
-    enum Status: Equatable {
-        case idle, checking, upToDate, available(String), failed
-    }
-
-    private(set) var status = Status.idle
-    private(set) var lastCheck: Date?
-    @ObservationIgnored var context: IslandContext?
-    private static let logger = Logger(subsystem: "app.nesos", category: "updates")
-
-    func check(manual: Bool) async {
-        guard let current = UpdateChecker.currentVersion else {
-            status = .failed
-            return
-        }
-        status = .checking
-        do {
-            let release = try await UpdateChecker.latest()
-            lastCheck = .now
-            guard let release, UpdateChecker.isNewer(release.version, than: current) else {
-                status = .upToDate
-                return
-            }
-            status = .available(release.version)
-            if manual || release.version != UpdatesFeature.skippedVersion.value {
-                context?.present(.update(release, model: self))
-            }
-        } catch {
-            Self.logger.notice("Update check failed: \(String(describing: error), privacy: .public)")
-            status = .failed
-        }
-    }
-
-    func download(_ release: Release) {
-        NSWorkspace.shared.open(release.download ?? release.page)
-        context?.dismiss("update")
-    }
-
-    func later() {
-        context?.dismiss("update")
-    }
-
-    func skip(_ release: Release) {
-        UpdatesFeature.skippedVersion.value = release.version
-        context?.dismiss("update")
-    }
-}
-
-private extension IslandActivity {
-    static func update(_ release: Release, model: UpdatesModel) -> Self {
+extension IslandActivity {
+    static func update(_ model: UpdatesModel) -> Self {
         IslandActivity(key: "update", priority: .high, accent: .blue, compactWidth: 92) {
             Image(systemName: "arrow.down.circle.fill").foregroundStyle(.blue)
         } trailing: {
-            Text(release.version)
+            UpdateProgress(model: model)
                 .foregroundStyle(.blue)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         } expanded: {
-            UpdateCard(release: release, model: model)
+            UpdateCard(model: model)
+        }
+        .hiddenOnLockScreen()
+    }
+}
+
+private struct UpdateProgress: View {
+    let model: UpdatesModel
+
+    var body: some View {
+        switch model.status {
+        case .available(let release): Text(verbatim: release.version)
+        case .downloading(_, let progress?), .preparing(_, let progress):
+            LevelRing(value: progress, tint: .blue, lineWidth: 2.5).frame(width: 16, height: 16)
+        case .failed: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+        case .checking, .downloading, .installing: ProgressView().controlSize(.mini)
+        case .idle, .upToDate: EmptyView()
         }
     }
 }
 
 private struct UpdateCard: View {
-    let release: Release
     let model: UpdatesModel
 
-    private var summary: String {
-        release.notes
-            .split(separator: "\n")
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { $0.hasPrefix("- ") }
-            .prefix(3)
-            .map { String($0.dropFirst(2)).replacingOccurrences(of: "**", with: "") }
-            .joined(separator: "\n")
-    }
-
     var body: some View {
-        HStack(alignment: .top, spacing: 16) {
-            Image(systemName: "arrow.down.circle.fill")
-                .font(.system(size: 40))
-                .foregroundStyle(.blue)
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Nesos \(release.version) is available")
-                    .font(.system(size: 15, weight: .semibold))
-                if !summary.isEmpty {
-                    Text(summary)
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 14) {
+                Image(nsImage: NSApplication.shared.applicationIconImage)
+                    .resizable()
+                    .frame(width: 44, height: 44)
+                VStack(alignment: .leading, spacing: 3) {
+                    title.font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                    detail
                         .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.white.opacity(0.6))
                         .lineLimit(3)
                 }
-                Spacer(minLength: 0)
-                HStack(spacing: 10) {
-                    Button("Download") { model.download(release) }
-                        .buttonStyle(.borderedProminent)
-                    Button("Release Notes") { NSWorkspace.shared.open(release.page) }
-                    Spacer()
-                    Button("Later") { model.later() }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
-                    Button("Skip") { model.skip(release) }
-                        .buttonStyle(.plain)
-                        .foregroundStyle(.secondary)
-                        .help("Don't remind me about this version")
-                }
-                .controlSize(.small)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
+            Spacer(minLength: 0)
+            footer
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    @ViewBuilder
+    private var title: some View {
+        switch model.status {
+        case .available(let release): Text("Nesos \(release.version) is available")
+        case .downloading: Text("Downloading…")
+        case .preparing: Text("Checking the download…")
+        case .installing: Text("Installing, Nesos will reopen…")
+        case .failed: Text("The update did not install")
+        case .idle, .checking, .upToDate: Text("Checking…")
+        }
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        switch model.status {
+        case .available(let release): Text(verbatim: release.highlights.joined(separator: "\n"))
+        case .downloading(let release?, _), .preparing(let release?, _), .installing(let release?):
+            Text(verbatim: "Nesos \(release.version)")
+        case .failed(let reason): Text(verbatim: reason)
+        default: EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private var footer: some View {
+        switch model.status {
+        case .available:
+            HStack(spacing: 8) {
+                AnswerButton("Skip", isReady: true) { model.skip() }
+                    .help("Don't remind me about this version")
+                AnswerButton("Later", isReady: true) { model.later() }
+                AnswerButton("Release Notes", isReady: true) { model.openPage() }
+                AnswerButton("Update", isProminent: true, isReady: true) { model.install() }
+            }
+        case .failed:
+            HStack(spacing: 8) {
+                AnswerButton("Close", isReady: true) { model.close() }
+                AnswerButton("Download from GitHub", isProminent: true, isReady: true) {
+                    model.openPage()
+                    model.close()
+                }
+            }
+        case .downloading(_, let progress):
+            HStack(spacing: 12) {
+                LevelGauge(value: progress ?? 0, tint: .blue)
+                RoundButton(systemImage: "xmark", help: "Cancel", size: 24) { model.cancel() }
+            }
+        case .preparing(_, let progress):
+            LevelGauge(value: progress, tint: .blue)
+        case .installing, .checking, .idle, .upToDate:
+            ProgressView().controlSize(.small).frame(maxWidth: .infinity)
+        }
     }
 }
 
@@ -158,14 +152,19 @@ private struct UpdatesSettings: View {
     var body: some View {
         Toggle("Check every day", isOn: $automatic)
         LabeledContent {
-            Button("Check Now") {
-                Task { await model.check(manual: true) }
+            if case .available = model.status {
+                Button("Update") { model.install() }
+            } else {
+                Button("Check Now") { model.check(manual: true) }
+                    .disabled(model.isBusy)
             }
-            .disabled(model.status == .checking)
         } label: {
-            Text("Version \(UpdateChecker.currentVersion ?? "dev")")
+            Text("Version \(UpdatesModel.currentVersion ?? "dev")")
             Text(statusText)
         }
+        Text("Each update is signed, and Nesos refuses one that was changed on the way.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
     }
 
     private var statusText: String {
@@ -173,8 +172,11 @@ private struct UpdatesSettings: View {
         case .idle: String(localized: "Not checked yet")
         case .checking: String(localized: "Checking…")
         case .upToDate: String(localized: "Up to date")
-        case .available(let version): String(localized: "Version \(version) is available")
-        case .failed: String(localized: "Could not reach GitHub")
+        case .available(let release): String(localized: "Version \(release.version) is available")
+        case .downloading: String(localized: "Downloading…")
+        case .preparing: String(localized: "Checking the download…")
+        case .installing: String(localized: "Installing, Nesos will reopen…")
+        case .failed(let reason): reason
         }
     }
 }

@@ -6,14 +6,15 @@ Nesos is a Swift package split into small modules. Dependencies only point down.
 NesosApp            composition root: builds the graph, lists the features
  ├── NesosUI        panel, notch geometry, island rendering, drop zone, settings window
  ├── Feature*       one module per feature, see the table below
- │    └── NesosSystem   bridges shared by features: audio volume, display brightness
+ │    └── NesosSystem   bridges shared by features: audio volume, display brightness, running tools
  └── NesosKit       models, IslandFeature protocol, IslandController, FeatureHost,
                     Setting, DropTarget, shared components (LevelGauge, LevelRing, AirDrop)
 
 MediaRemoteBridge   Objective-C dylib, never linked: loaded by /usr/bin/perl
 ```
 
-Features depend on `NesosKit` and `NesosSystem` only. They never see the
+Features depend on `NesosKit` and `NesosSystem` only, except Updates, which
+uses the one third-party package, Sparkle. They never see the
 window, the island's AppKit plumbing or other features.
 
 ## Data flow
