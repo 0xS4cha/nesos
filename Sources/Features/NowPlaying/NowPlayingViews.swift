@@ -104,6 +104,15 @@ struct Timeline: View {
                     }
                     .frame(height: scrub == nil ? 6 : 9)
                     .frame(maxHeight: .infinity)
+                    .overlay(alignment: .topLeading) {
+                        if let companion = model.companion {
+                            CompanionSitter(companion: companion, isAsleep: !model.isPlaying)
+                                .offset(
+                                    x: min(max(proxy.size.width * fraction, 10), proxy.size.width - 8) - CompanionSitter.size.width / 2,
+                                    y: 4.5 - CompanionSitter.size.height
+                                )
+                        }
+                    }
                     .contentShape(.rect)
                     .gesture(
                         DragGesture(minimumDistance: 0)

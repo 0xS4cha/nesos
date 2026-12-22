@@ -2,6 +2,7 @@ import AppKit
 import CoreImage
 import CoreImage.CIFilterBuiltins
 import Observation
+import NesosKit
 import SwiftUI
 
 @Observable
@@ -14,6 +15,8 @@ final class NowPlayingModel {
     private(set) var appIcon: NSImage?
     private(set) var artworkColor: Color?
     var lyrics: [LyricLine] = []
+    /// Sits on the progress bar.
+    var companion: Companion?
     private(set) var anchorElapsed: Double = 0
     private(set) var anchorDate = Date.now
 

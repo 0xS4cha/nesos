@@ -23,7 +23,7 @@ public final class Companion {
     /// The middle of the top of the island, on the screen.
     @ObservationIgnored public var origin: CGPoint?
 
-    @ObservationIgnored private(set) var isAwake = false
+    public private(set) var isAwake = false
     @ObservationIgnored private var isBlocked: () -> Bool = { false }
     @ObservationIgnored private let now: () -> Date
     @ObservationIgnored private let sleep: (TimeInterval) async throws -> Void
@@ -75,6 +75,9 @@ public final class Companion {
         guard hour >= 23 || hour < 5, !isOut, lastNight.map({ time.timeIntervalSince($0) > 12 * 3600 }) ?? true else { return }
         if react(.sleeping) { lastNight = time }
     }
+
+    /// Whether it may sit in the open island: not while it is outside, nor when it must not be seen.
+    public var canSit: Bool { isAwake && !(isOut && mood.staysWhenOpen) && !isBlocked() }
 
     // MARK: Activities
 
@@ -168,13 +171,14 @@ public final class Companion {
 
     // MARK: Pointer
 
-    /// `bottom` is the lower edge of the island. Coordinates are those of the screen, upwards.
-    public func pointerMoved(to point: CGPoint, bottom: CGFloat, isOpen: Bool) {
+    /// `bottom` is the lower edge of the island, `room` where it stands when it is in the island.
+    /// Coordinates are those of the screen, upwards.
+    public func pointerMoved(to point: CGPoint, bottom: CGFloat, room: CGRect? = nil, isOpen: Bool) {
         guard isAwake, let origin else { return }
         defer { lastPointer = point }
         if isOut {
             stopDwelling()
-            let body = CGRect(x: origin.x - 24, y: bottom - 54, width: 48, height: 52)
+            let body = room ?? CGRect(x: origin.x - 24, y: bottom - 54, width: 48, height: 52)
             guard body.contains(point), !isOpen || mood.staysWhenOpen else {
                 stroke = 0
                 return

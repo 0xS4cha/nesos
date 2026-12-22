@@ -5,7 +5,9 @@ import SwiftUI
 public enum IslandLayout {
     public static let flare: CGFloat = 8
     public static let compactSlotWidth: CGFloat = 44
-    public static let canvasMargin = CGSize(width: 60, height: CompanionFigure.size.height)
+    public static let canvasMargin = CGSize(width: 110, height: CompanionFigure.size.height)
+    /// What the island adds on its left for the companion.
+    public static let companionWidth: CGFloat = 38
     public static let bubbleSize: CGFloat = 30
     public static let bubbleStopWidth: CGFloat = 32
     public static let bubbleGap: CGFloat = 6

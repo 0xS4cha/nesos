@@ -173,11 +173,24 @@ struct CompanionTests {
         #expect(!CompanionMood.watching(until: now.addingTimeInterval(9)).isPeek(at: now))
     }
 
+    @Test func sitsUnlessItIsOutOrHidden() {
+        var isBlocked = false
+        let companion = Companion(sleep: { _ in try await Task.sleep(for: .seconds(60)) })
+        #expect(!companion.canSit)
+        companion.wake { isBlocked }
+        #expect(companion.canSit)
+        isBlocked = true
+        #expect(!companion.canSit)
+        isBlocked = false
+        companion.feel(.asking, about: ActivityID(feature: "a", key: "b"))
+        #expect(!companion.canSit, "it is already under the island")
+    }
+
     @Test func eachNameHasItsShape() {
         #expect(CompanionShape(name: "Ploc") == CompanionShape(name: "Ploc"))
         #expect(CompanionShape(name: "Ploc") != CompanionShape(name: "Plop"))
         for name in ["", "Ploc", "Zoé", "🫧"] {
-            let bounds = CompanionShape(name: name).path(radius: 10, sway: 0).boundingRect
+            let bounds = CompanionShape(name: name).path(radius: 10, sway: 0).boundingBoxOfPath
             #expect(bounds.width > 17 && bounds.width < 26 && bounds.height > 17 && bounds.height < 23)
         }
     }

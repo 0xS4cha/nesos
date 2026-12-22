@@ -59,8 +59,7 @@ public struct IslandRootView: View {
             }
             .background(alignment: .topTrailing) { bubble(mode: mode) }
             .background(alignment: .top) {
-                // A floating island that is not there leaves the top of the screen.
-                CompanionView(companion: controller.companion, edge: size == .zero ? -geometry.topInset : size.height, isOpen: mode == .expanded)
+                CompanionView(companion: controller.companion, size: size, mode: mode, geometry: geometry)
             }
             .modifier(CompanionRecoil(companion: controller.companion))
             .shadow(color: .black.opacity(mode == .expanded ? 0.45 : 0), radius: 14, y: 6)

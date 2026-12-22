@@ -3503,6 +3503,22 @@
         }
       }
     },
+    "In the island": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans l’île"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la isla"
+          }
+        }
+      }
+    },
     "In the notch": {
       "localizations": {
         "es": {
@@ -5121,6 +5137,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Seules les fonctions activées ont une page. Ce qui est en direct, comme un appel ou un minuteur, passe toujours en premier. « En un coup d’œil » est une page de blocs à choisir dans l’île, avec son crayon."
+          }
+        }
+      }
+    },
+    "Only its eyes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Juste ses yeux"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo sus ojos"
           }
         }
       }
@@ -6773,6 +6805,22 @@
         }
       }
     },
+    "Sit on the progress bar of the player": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sentarse en la barra de reproducción"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "S’asseoir sur la barre de lecture"
+          }
+        }
+      }
+    },
     "Skip": {
       "localizations": {
         "es": {
@@ -7111,16 +7159,16 @@
     },
     "Take the colour of the moment": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prendre la couleur du moment"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Tomar el color del momento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prendre la couleur du moment"
           }
         }
       }
@@ -7143,16 +7191,16 @@
     },
     "The artwork while music plays, green or red after a build.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Celle de la pochette pendant la musique, vert ou rouge après un build."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "El de la carátula mientras suena música, verde o rojo tras un build."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Celle de la pochette pendant la musique, vert ou rouge après un build."
           }
         }
       }
@@ -7712,6 +7760,22 @@
         }
       }
     },
+    "Under the notch": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sous l’encoche"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bajo la muesca"
+          }
+        }
+      }
+    },
     "Unlock": {
       "localizations": {
         "es": {
@@ -8220,6 +8284,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quand tu perds la connexion, rejoins un réseau, ou qu'un VPN se connecte."
+          }
+        }
+      }
+    },
+    "Where it shows": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Où il apparaît"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dónde aparece"
           }
         }
       }

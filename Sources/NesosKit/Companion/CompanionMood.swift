@@ -61,6 +61,17 @@ nonisolated public enum CompanionMood: Equatable, Sendable {
         }
     }
 
+    /// Slow moods need fewer frames.
+    func frameRate(isPetted: Bool) -> Float {
+        if ProcessInfo.processInfo.isLowPowerModeEnabled { return 15 }
+        if isPetted { return 30 }
+        return switch self {
+        case .curious, .watching, .sleeping: 15
+        case .typing, .hiding, .asking: 20
+        default: 30
+        }
+    }
+
     /// How hard the island is pushed when it leaves. Zero for what stays inside.
     var kick: Double {
         switch self {
@@ -127,11 +138,24 @@ nonisolated public struct CompanionPaint: Sendable {
     }
 }
 
+/// Where the companion shows itself.
+nonisolated public enum CompanionPlace: String, CaseIterable, Sendable {
+    /// In the island, which makes room beside the notch. It covers no window.
+    case island
+    /// Out of the island, under its edge.
+    case below
+    /// Two eyes in the edge of the island.
+    case eyes
+}
+
 public enum CompanionSettings {
+    public static let place = Setting.feature("companion", "place", default: CompanionPlace.island.rawValue)
     public static let defaultName = "Ploc"
     public static let name = Setting.feature("companion", "name", default: defaultName)
     public static let showsName = Setting.feature("companion", "showsName", default: true)
     /// Wears the colour of what it reacts to: the artwork, a build.
     public static let followsActivity = Setting.feature("companion", "followsActivity", default: false)
+    /// Sits on the progress bar of the open player.
+    public static let sits = Setting.feature("companion", "sits", default: true)
     public static let color = Setting.feature("companion", "color", default: CompanionColor.violet.rawValue)
 }

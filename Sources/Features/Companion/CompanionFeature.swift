@@ -41,6 +41,8 @@ private struct CompanionHub: View {
     let sayHello: () -> Void
 
     @AppStorage(CompanionSettings.name.key) private var name = CompanionSettings.name.defaultValue
+    @AppStorage(CompanionSettings.place.key) private var place = CompanionSettings.place.defaultValue
+    @AppStorage(CompanionSettings.sits.key) private var sits = CompanionSettings.sits.defaultValue
     @AppStorage(CompanionSettings.showsName.key) private var showsName = CompanionSettings.showsName.defaultValue
     @AppStorage(CompanionSettings.followsActivity.key) private var followsActivity = CompanionSettings.followsActivity.defaultValue
     @AppStorage(CompanionSettings.color.key) private var color = CompanionSettings.color.defaultValue
@@ -77,6 +79,11 @@ private struct CompanionHub: View {
                     if isOn {
                         LabeledContent("See it in the island") { Button("Say Hello", action: sayHello) }
                     }
+                    Picker("Where it shows", selection: $place) {
+                        Text("In the island").tag(CompanionPlace.island.rawValue)
+                        Text("Under the notch").tag(CompanionPlace.below.rawValue)
+                        Text("Only its eyes").tag(CompanionPlace.eyes.rawValue)
+                    }
                 } footer: {
                     Text("It comes out for a few seconds, then goes back in. It hides while your screen is locked, recorded or shared.")
                         .font(.caption).foregroundStyle(.secondary)
@@ -91,6 +98,7 @@ private struct CompanionHub: View {
                             ForEach(CompanionColor.allCases, id: \.self) { swatch($0) }
                         }
                     }
+                    Toggle("Sit on the progress bar of the player", isOn: $sits)
                     Toggle(isOn: $followsActivity) {
                         Text("Take the colour of the moment")
                         Text("The artwork while music plays, green or red after a build.")
@@ -109,19 +117,34 @@ private struct CompanionHub: View {
         }
     }
 
+    private var paint: CompanionPaint { (CompanionColor(rawValue: color) ?? .violet).paint }
+
     private var stage: some View {
         VStack(spacing: 0) {
-            UnevenRoundedRectangle(bottomLeadingRadius: 14, bottomTrailingRadius: 14, style: .continuous)
-                .fill(.black)
-                .frame(width: 210, height: 30)
-                .zIndex(1)
-            CompanionFigure(
-                mood: mood, since: since, paint: (CompanionColor(rawValue: color) ?? .violet).paint, name: name, showsName: showsName, scale: 1.9
-            )
-            .id(since)
-            .transition(.asymmetric(insertion: .companion, removal: .identity))
-            .padding(.top, -CompanionFigure.overlap * 1.9)
-            .animation(.spring(response: 0.62, dampingFraction: 0.68), value: since)
+            if place == CompanionPlace.island.rawValue {
+                HStack(spacing: 0) {
+                    CompanionInside(mood: mood, since: since, paint: paint, name: name, height: 58)
+                        .frame(width: 70)
+                    Spacer(minLength: 0)
+                }
+                .frame(width: 280, height: 58)
+                .background(.black, in: UnevenRoundedRectangle(bottomLeadingRadius: 20, bottomTrailingRadius: 20, style: .continuous))
+                .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 20, bottomTrailingRadius: 20, style: .continuous))
+                .frame(height: 30 + (CompanionFigure.size.height - CompanionFigure.overlap) * 1.9, alignment: .top)
+            } else {
+                UnevenRoundedRectangle(bottomLeadingRadius: 14, bottomTrailingRadius: 14, style: .continuous)
+                    .fill(.black)
+                    .frame(width: 210, height: 30)
+                    .zIndex(1)
+                CompanionFigure(
+                    mood: mood, since: since, paint: paint, name: name, showsName: showsName, scale: 1.9,
+                    onlyEyes: place == CompanionPlace.eyes.rawValue
+                )
+                .id("\(since) \(place)")
+                .transition(.asymmetric(insertion: .companion, removal: .identity))
+                .padding(.top, -CompanionFigure.overlap * 1.9)
+                .animation(.spring(response: 0.62, dampingFraction: 0.68), value: since)
+            }
             ScrollView(.horizontal) {
                 HStack(spacing: 6) {
                     ForEach(Self.scenes) { scene in

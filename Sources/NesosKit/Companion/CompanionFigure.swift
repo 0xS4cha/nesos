@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// The companion: a flat shape and two eyes, under the edge of the island. `size` is for a scale of 1.
@@ -15,6 +16,7 @@ public struct CompanionFigure: View {
     private let name: String
     private let showsName: Bool
     private let scale: CGFloat
+    private let stance: CompanionStance
     private let gaze: () -> CGPoint?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -23,7 +25,7 @@ public struct CompanionFigure: View {
     /// `gaze` is where to look from its eyes: right and down are positive, 1 is as far as they go.
     public init(
         mood: CompanionMood, since: Date, isPetted: Bool = false, paint: CompanionPaint, name: String, showsName: Bool = true,
-        scale: CGFloat = 1, gaze: @escaping () -> CGPoint? = { nil }
+        scale: CGFloat = 1, onlyEyes: Bool = false, gaze: @escaping () -> CGPoint? = { nil }
     ) {
         self.mood = mood
         self.since = since
@@ -32,25 +34,216 @@ public struct CompanionFigure: View {
         self.name = name
         self.showsName = showsName
         self.scale = scale
+        stance = onlyEyes ? .peeking : .hanging
         self.gaze = gaze
     }
 
     public var body: some View {
-        let shape = CompanionShape(name: name)
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { timeline in
-            // Without motion, one telling moment of the mood.
-            let time = reduceMotion ? 3.2 : max(timeline.date.timeIntervalSince(since), 0)
-            let look = gaze()
-            Canvas { context, _ in
-                context.scaleBy(x: scale, y: scale)
-                CompanionSketch(
-                    mood: mood, time: time, now: timeline.date, isPetted: isPetted, look: look, out: out,
-                    paint: paint, tag: showsName ? name : "", shape: shape
-                ).draw(in: context)
-            }
-        }
+        CompanionCanvas(
+            mood: mood, since: since, isPetted: isPetted, out: out, paint: paint, name: name, tag: showsName ? name : "",
+            scale: scale, isStill: reduceMotion, stance: stance, gaze: gaze
+        )
         .frame(width: Self.size.width * scale, height: Self.size.height * scale)
         .accessibilityHidden(true)
+    }
+}
+
+/// How the companion holds itself where it is.
+nonisolated enum CompanionStance {
+    /// Out, under the edge of the island. Small moments only show its eyes.
+    case hanging
+    /// Only its eyes, whatever happens.
+    case peeking
+    /// On something.
+    case sitting
+    /// In a room of its own, as high as the closed island.
+    case inside
+}
+
+/// The companion in the island, beside the notch. In black, only its eyes show.
+public struct CompanionInside: View {
+    nonisolated static let middle: CGFloat = 27
+    nonisolated private static let room: CGFloat = 52
+
+    let mood: CompanionMood
+    let since: Date
+    let isPetted: Bool
+    let paint: CompanionPaint
+    let name: String
+    let height: CGFloat
+    let gaze: () -> CGPoint?
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    public init(
+        mood: CompanionMood, since: Date, isPetted: Bool = false, paint: CompanionPaint, name: String, height: CGFloat,
+        gaze: @escaping () -> CGPoint? = { nil }
+    ) {
+        self.mood = mood
+        self.since = since
+        self.isPetted = isPetted
+        self.paint = paint
+        self.name = name
+        self.height = height
+        self.gaze = gaze
+    }
+
+    public var body: some View {
+        let scale = height / Self.room
+        CompanionCanvas(
+            mood: mood, since: since, isPetted: isPetted, out: 1, paint: paint, name: name, tag: "", scale: scale,
+            isStill: reduceMotion, stance: .inside, gaze: gaze
+        )
+        .frame(width: CompanionFigure.size.width * scale, height: height)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The companion on a progress bar, dancing or asleep. Its feet are at the bottom of the view.
+public struct CompanionSitter: View {
+    private static let scale: CGFloat = 0.45
+    public static let size = CGSize(width: CompanionFigure.size.width * scale, height: 52 * scale)
+
+    private let companion: Companion
+    private let isAsleep: Bool
+
+    @AppStorage(CompanionSettings.name.key) private var name = CompanionSettings.name.defaultValue
+    @AppStorage(CompanionSettings.sits.key) private var sits = CompanionSettings.sits.defaultValue
+    @AppStorage(CompanionSettings.color.key) private var color = CompanionSettings.color.defaultValue
+    @AppStorage(CompanionSettings.followsActivity.key) private var followsActivity = CompanionSettings.followsActivity.defaultValue
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    public init(companion: Companion, isAsleep: Bool) {
+        self.companion = companion
+        self.isAsleep = isAsleep
+    }
+
+    private var paint: CompanionPaint {
+        if followsActivity, let tint = companion.tint { return CompanionPaint(tint: tint) }
+        let color = CompanionColor(rawValue: color) ?? .violet
+        // Black on black would only leave its eyes.
+        return color == .black ? CompanionPaint(tint: .white) : color.paint
+    }
+
+    public var body: some View {
+        if sits, companion.canSit {
+            CompanionCanvas(
+                mood: isAsleep ? .sleeping : .listening, since: .distantPast, isPetted: false, out: 1, paint: paint, name: name,
+                tag: "", scale: Self.scale, isStill: reduceMotion, stance: .sitting, gaze: { nil }
+            )
+            .frame(width: Self.size.width, height: Self.size.height)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .transition(.opacity)
+        }
+    }
+}
+
+/// Draws at its own pace, without going through SwiftUI for each frame.
+private struct CompanionCanvas: NSViewRepresentable {
+    let mood: CompanionMood
+    let since: Date
+    let isPetted: Bool
+    let out: Double
+    let paint: CompanionPaint
+    let name: String
+    let tag: String
+    let scale: CGFloat
+    let isStill: Bool
+    let stance: CompanionStance
+    let gaze: () -> CGPoint?
+
+    func makeNSView(context: Context) -> CompanionNSView { CompanionNSView() }
+
+    func updateNSView(_ view: CompanionNSView, context: Context) { view.show(self) }
+
+    func sketch(shape: CompanionShape) -> CompanionSketch {
+        // Without motion, one telling moment of the mood.
+        CompanionSketch(
+            mood: mood, time: isStill ? 3.2 : max(Date.now.timeIntervalSince(since), 0), now: .now, isPetted: isPetted, look: gaze(),
+            out: out, stance: stance, paint: paint, tag: tag, shape: shape
+        )
+    }
+}
+
+private final class CompanionNSView: NSView {
+    private var figure: CompanionCanvas?
+    private var shape = CompanionShape(name: "")
+    private var link: CADisplayLink?
+    /// Its own layer: a view that needs display makes SwiftUI lay the whole island out again.
+    private let picture = CALayer()
+    private var page: CGContext?
+
+    override var isFlipped: Bool { true }
+
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        wantsLayer = true
+        layer?.addSublayer(picture)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { nil }
+
+    func show(_ figure: CompanionCanvas) {
+        if figure.name != self.figure?.name { shape = CompanionShape(name: figure.name) }
+        self.figure = figure
+        draw()
+        follow()
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        draw()
+        follow()
+    }
+
+    override func setFrameSize(_ size: NSSize) {
+        super.setFrameSize(size)
+        draw()
+    }
+
+    private func follow() {
+        guard let figure, window != nil, !figure.isStill else {
+            link?.invalidate()
+            link = nil
+            return
+        }
+        if link == nil {
+            link = displayLink(target: self, selector: #selector(tick))
+            link?.add(to: .main, forMode: .common)
+        }
+        let rate = figure.mood.frameRate(isPetted: figure.isPetted)
+        link?.preferredFrameRateRange = CAFrameRateRange(minimum: rate / 2, maximum: rate, preferred: rate)
+    }
+
+    @objc private func tick() { draw() }
+
+    private func draw() {
+        guard let figure, let window, bounds.width > 0 else { return }
+        let scale = window.backingScaleFactor
+        let width = Int(bounds.width * scale), height = Int(bounds.height * scale)
+        if page?.width != width || page?.height != height {
+            page = CGContext(
+                data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            )
+        }
+        guard let page else { return }
+        page.clear(CGRect(x: 0, y: 0, width: width, height: height))
+        page.scoped { context in
+            context.translateBy(x: 0, y: CGFloat(height))
+            context.scaleBy(x: scale * figure.scale, y: -scale * figure.scale)
+            figure.sketch(shape: shape).draw(in: context)
+        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        picture.frame = bounds
+        picture.contentsScale = scale
+        picture.contents = page.makeImage()
+        CATransaction.commit()
     }
 }
 
@@ -107,20 +300,80 @@ nonisolated struct CompanionShape: Equatable {
         a.width == b.width && a.eyeSpacing == b.eyeSpacing && a.eyeTilt == b.eyeTilt && zip(a.waves, b.waves).allSatisfy { $0 == $1 }
     }
 
-    func path(radius: CGFloat, sway: Double) -> Path {
-        let count = 48
-        var path = Path()
-        path.addLines((0..<count).map { step in
+    /// How far the outline is from the middle, all around.
+    func reach(sway: Double, count: Int = 48) -> [Double] {
+        (0..<count).map { step in
             let angle = Double(step) / Double(count) * 2 * .pi
             var reach = 1.0
             for (index, wave) in waves.enumerated() {
                 reach += wave.depth * cos(Double(index + 2) * angle + wave.turn + sway * (index == 1 ? -1 : 1))
             }
+            return reach
+        }
+    }
+
+    func path(radius: CGFloat, sway: Double) -> CGPath {
+        let reach = reach(sway: sway)
+        let path = CGMutablePath()
+        path.addLines(between: reach.enumerated().map { step, reach in
+            let angle = Double(step) / 48 * 2 * .pi
             return CGPoint(x: radius * width * reach * cos(angle), y: radius * reach * sin(angle))
         })
         path.closeSubpath()
         return path
     }
+}
+
+private extension Color {
+    nonisolated var cg: CGColor { NSColor(self).usingColorSpace(.sRGB)?.cgColor ?? .black }
+}
+
+private extension CGColor {
+    /// `amount` of black in it.
+    nonisolated func darkened(_ amount: Double) -> CGColor {
+        let parts = (components ?? [0, 0, 0, 1]).map { $0 * (1 - amount) }
+        return CGColor(srgbRed: parts[0], green: parts[1], blue: parts[2], alpha: 1)
+    }
+}
+
+private extension CGContext {
+    nonisolated func scoped(_ work: (CGContext) -> Void) {
+        saveGState()
+        work(self)
+        restoreGState()
+    }
+
+    nonisolated func fill(_ path: CGPath, with color: CGColor) {
+        setFillColor(color)
+        addPath(path)
+        fillPath()
+    }
+
+    nonisolated func fillRounded(_ rect: CGRect, radius: CGFloat, with color: CGColor) {
+        let radius = min(radius, rect.width / 2, rect.height / 2)
+        fill(CGPath(roundedRect: rect, cornerWidth: radius, cornerHeight: radius, transform: nil), with: color)
+    }
+
+    nonisolated func fillDown(from top: CGFloat, to bottom: CGFloat, _ first: CGColor, _ last: CGColor) {
+        guard let gradient = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB), colors: [first, last] as CFArray, locations: nil) else { return }
+        drawLinearGradient(
+            gradient, start: CGPoint(x: 0, y: top), end: CGPoint(x: 0, y: bottom), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+        )
+    }
+
+    nonisolated func write(_ text: NSAttributedString, centredAt point: CGPoint) {
+        let size = text.size()
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: self, flipped: true)
+        text.draw(at: CGPoint(x: point.x - size.width / 2, y: point.y - size.height / 2))
+        NSGraphicsContext.restoreGraphicsState()
+    }
+}
+
+nonisolated private func label(_ text: String, size: CGFloat, weight: NSFont.Weight, color: NSColor = .white) -> NSAttributedString {
+    let plain = NSFont.systemFont(ofSize: size, weight: weight)
+    let font = plain.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: size) } ?? plain
+    return NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color])
 }
 
 /// One frame of the companion.
@@ -131,6 +384,7 @@ nonisolated struct CompanionSketch {
     let isPetted: Bool
     let look: CGPoint?
     var out = 1.0
+    var stance = CompanionStance.hanging
     let paint: CompanionPaint
     /// Its name when it is shown, or nothing.
     let tag: String
@@ -241,106 +495,150 @@ nonisolated struct CompanionSketch {
         return pose
     }
 
-    func draw(in context: GraphicsContext) {
+    /// In a context whose y points down.
+    func draw(in context: CGContext) {
         let pose = pose
-        let isPeek = mood.isPeek(at: now)
-        let rest = pose.y + (isPeek ? 1 : CompanionFigure.drop)
+        let isPeek = stance == .peeking || (stance == .hanging && mood.isPeek(at: now))
+        let isHanging = stance == .hanging || stance == .peeking
+        let rest: CGFloat = switch stance {
+        case .hanging: pose.y + (isPeek ? 1 : CompanionFigure.drop)
+        case .peeking: 1 + (mood == .hiding ? pose.y : pose.y * 0.25)
+        case .sitting: CompanionFigure.drop + min(pose.y, 0)
+        case .inside: CompanionInside.middle - Self.edge + (mood == .hiding ? pose.y : pose.y * 0.7)
+        }
         let centre = CGPoint(x: Self.middle + pose.x, y: Self.edge + Self.inside + (rest - Self.inside) * out)
-        var context = context
         // The island may be glass: nothing shows through it.
-        context.clip(to: Path(CGRect(x: 0, y: Self.edge - 1, width: CompanionFigure.size.width, height: CompanionFigure.size.height)))
+        if isHanging { context.clip(to: CGRect(x: 0, y: Self.edge - 1, width: CompanionFigure.size.width, height: CompanionFigure.size.height)) }
         let paint = isPeek ? .island : paint
         if !isPeek, out > 0.8 { behind(context, centre) }
-        let silhouette = shape.path(radius: Self.radius, sway: 0.25 * sin(time * 0.7))
-            .applying(CGAffineTransform(scaleX: 1 + pose.squash, y: 1 - pose.squash))
-            .applying(CGAffineTransform(rotationAngle: pose.tilt))
-        let gap = silhouette.boundingRect.minY + centre.y - Self.edge
-        if gap < 10 { liquid(context, silhouette.offsetBy(dx: centre.x, dy: centre.y), top: max(gap, 0), paint: paint) }
-        var body = context
-        body.translateBy(x: centre.x, y: centre.y)
-        body.rotate(by: .radians(pose.tilt))
-        if !isPeek {
-            // Black while it touches the island, then itself.
-            let soaked = max(1 - max(gap, 0) / 7, 0)
-            let bounds = silhouette.boundingRect
-            var skin = context
-            skin.translateBy(x: centre.x, y: centre.y)
-            skin.drawLayer { skin in
-                skin.fill(silhouette, with: .color(paint.body))
-                guard soaked > 0 else { return }
-                skin.blendMode = .sourceAtop
-                skin.fill(Path(bounds.insetBy(dx: -2, dy: -2)), with: .linearGradient(
-                    Gradient(colors: [.black.opacity(min(soaked * 1.6, 1)), .black.opacity(0)]),
-                    startPoint: CGPoint(x: 0, y: max(bounds.minY, Self.edge - centre.y)),
-                    endPoint: CGPoint(x: 0, y: max(bounds.minY, Self.edge - centre.y) + 6 + 14 * soaked)
-                ))
-            }
+        skin(context, pose, centre, paint)
+        context.scoped { body in
+            body.translateBy(x: centre.x, y: centre.y)
+            body.rotate(by: pose.tilt)
+            body.setAlpha(min(max(out * 2 - 0.8, 0), 1))
+            if isPeek { body.translateBy(x: 0, y: 7) }
+            face(body, pose, paint, isPeek: isPeek, opening: isPeek ? min(max(out * 1.6 - 0.6, 0.15), 1) : 1)
         }
-        body.opacity = min(max(out * 2 - 0.8, 0), 1)
-        if isPeek { body.translateBy(x: 0, y: 7) }
-        face(body, pose, paint, isPeek: isPeek, opening: isPeek ? min(max(out * 1.6 - 0.6, 0.15), 1) : 1)
-        if out > 0.8 { around(context, centre, isPeek: isPeek) }
+        if out > 0.8, stance != .sitting { around(context, centre, isPeek: isPeek) }
     }
 
-    /// The edge of the island and the body as one liquid: blurred together, then cut sharp again.
-    private func liquid(_ context: GraphicsContext, _ silhouette: Path, top: CGFloat, paint: CompanionPaint) {
-        var goo = context
-        goo.clipToLayer { layer in
-            layer.addFilter(.alphaThreshold(min: 0.5))
-            layer.addFilter(.blur(radius: 5))
-            layer.drawLayer { shapes in
-                shapes.fill(Path(CGRect(x: -20, y: -20, width: CompanionFigure.size.width + 40, height: Self.edge + 18.5)), with: .color(.black))
-                shapes.fill(silhouette, with: .color(.black))
+    private func skin(_ context: CGContext, _ pose: Pose, _ centre: CGPoint, _ paint: CompanionPaint) {
+        let sway = 0.25 * sin(time * 0.7)
+        var place = CGAffineTransform(translationX: centre.x, y: centre.y).rotated(by: pose.tilt)
+            .scaledBy(x: 1 + pose.squash, y: 1 - pose.squash)
+        let path = shape.path(radius: Self.radius, sway: sway)
+        guard let silhouette = path.copy(using: &place) else { return }
+        let bounds = silhouette.boundingBoxOfPath
+        let gap = stance == .sitting || stance == .inside ? .infinity : bounds.minY - Self.edge
+        // Black while it touches the island, then itself.
+        let soaked = max(1 - max(gap, 0) / 7, 0)
+        let color = paint.body.cg
+        let top = max(bounds.minY, Self.edge)
+        context.scoped { skin in
+            if gap < Self.reach, let liquid = liquid(around: bounds, place: place, sway: sway, scale: abs(context.ctm.a)) {
+                skin.clip(to: liquid.area, mask: liquid.mask)
+            } else {
+                skin.addPath(silhouette)
+                skin.clip()
             }
+            skin.fillDown(from: top, to: top + 6 + 14 * soaked, color.darkened(min(soaked * 1.6, 1)), color)
         }
-        let bounds = silhouette.boundingRect
-        // Below the shoulders the sharp body takes over.
-        let area = Path(CGRect(x: 0, y: 0, width: CompanionFigure.size.width, height: paint.body == .black ? CompanionFigure.size.height : max(bounds.midY, Self.edge + 9)))
-        goo.fill(area, with: .linearGradient(
-            Gradient(colors: [.black, paint.body]),
-            startPoint: CGPoint(x: 0, y: Self.edge + top), endPoint: CGPoint(x: 0, y: Self.edge + top + 20 - 2 * min(top, 7))
-        ))
     }
 
-    private func face(_ context: GraphicsContext, _ pose: Pose, _ paint: CompanionPaint, isPeek: Bool, opening: Double) {
-        let ink = GraphicsContext.Shading.color(paint.eyes)
+    /// The island and the body attract each other within this distance.
+    private static let reach: CGFloat = 14
+
+    /// The edge of the island and the body as one liquid: the two distances to them, blended where both are close.
+    private func liquid(around bounds: CGRect, place: CGAffineTransform, sway: Double, scale: CGFloat) -> (mask: CGImage, area: CGRect)? {
+        let area = CGRect(
+            x: (bounds.minX - Self.reach).rounded(.down), y: Self.edge - 1,
+            width: (bounds.width + 2 * Self.reach).rounded(.up) + 1, height: max(bounds.maxY - Self.edge, 0).rounded(.up) + 6
+        )
+        let columns = Int(area.width * scale), rows = Int(area.height * scale)
+        guard columns > 0, rows > 0 else { return nil }
+        let outline = shape.reach(sway: sway, count: 64)
+        let back = place.inverted()
+        let reach = Double(Self.reach), radius = Double(Self.radius)
+        var pixels = [UInt8](repeating: 0, count: columns * rows)
+        for row in 0..<rows {
+            let y = area.minY + (Double(row) + 0.5) / scale
+            // A little above the edge, so that its own line does not show.
+            let toIsland = y - Self.edge + 1.5
+            for column in 0..<columns {
+                let point = CGPoint(x: area.minX + (Double(column) + 0.5) / scale, y: y).applying(back)
+                let x = point.x / shape.width
+                let distance = (x * x + point.y * point.y).squareRoot()
+                var toBody = distance - radius
+                if abs(toBody) < reach {
+                    let turn = (atan2(point.y, x) / (2 * .pi) + 1) * 64
+                    let step = Int(turn), part = turn - Double(step)
+                    toBody = distance - radius * (outline[step & 63] * (1 - part) + outline[(step + 1) & 63] * part)
+                }
+                let near = max(reach - abs(toIsland - toBody), 0) / reach
+                let blended = min(toIsland, toBody) - near * near * reach / 4
+                pixels[row * columns + column] = UInt8(min(max(0.5 - blended * scale, 0), 1) * 255)
+            }
+        }
+        // Core Graphics counts the rows of an image upwards here.
+        var upward = [UInt8]()
+        upward.reserveCapacity(pixels.count)
+        for row in (0..<rows).reversed() { upward += pixels[row * columns..<(row + 1) * columns] }
+        guard let provider = CGDataProvider(data: Data(upward) as CFData),
+              let mask = CGImage(
+                  width: columns, height: rows, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: columns,
+                  space: CGColorSpaceCreateDeviceGray(), bitmapInfo: [], provider: provider, decode: nil,
+                  shouldInterpolate: true, intent: .defaultIntent
+              ) else { return nil }
+        return (mask, CGRect(x: area.minX, y: area.minY, width: CGFloat(columns) / scale, height: CGFloat(rows) / scale))
+    }
+
+    private func face(_ context: CGContext, _ pose: Pose, _ paint: CompanionPaint, isPeek: Bool, opening: Double) {
+        let ink = paint.eyes.cg
         let isBlinking = pose.eyes == .open && time.truncatingRemainder(dividingBy: 3.7) > 3.57
         // The whole eyes move: they have no pupils.
         let reach: CGFloat = isPeek ? 0.45 : 1
         let place = CGPoint(x: pose.gaze.x * 4.2 * reach, y: -1.5 + pose.gaze.y * 4 * reach - 3.5 * pose.mouth)
         for side in [-1.0, 1.0] {
-            var eye = context
-            eye.translateBy(x: place.x + side * shape.eyeSpacing, y: place.y)
-            switch pose.eyes {
-            case .open:
-                eye.rotate(by: .radians(shape.eyeTilt))
-                let height = isBlinking ? 2 : shape.eyeHeight * pose.eyeHeight * (1 - 0.25 * pose.mouth) * opening
-                eye.fill(Path(roundedRect: CGRect(x: -1.8, y: -height / 2, width: 3.6, height: height), cornerRadius: 1.8), with: ink)
-            case .happy:
-                var lid = Path()
-                lid.addArc(center: CGPoint(x: 0, y: 1.6), radius: 3, startAngle: .degrees(190), endAngle: .degrees(350), clockwise: false)
-                eye.stroke(lid, with: ink, style: StrokeStyle(lineWidth: 2.6, lineCap: .round))
-            case .closed:
-                eye.fill(Path(roundedRect: CGRect(x: -3.4, y: 0, width: 6.8, height: 2.4), cornerRadius: 1.2), with: ink)
+            context.scoped { eye in
+                eye.translateBy(x: place.x + side * shape.eyeSpacing, y: place.y)
+                switch pose.eyes {
+                case .open:
+                    eye.rotate(by: shape.eyeTilt)
+                    let height = isBlinking ? 2 : shape.eyeHeight * pose.eyeHeight * (1 - 0.25 * pose.mouth) * opening
+                    eye.fillRounded(CGRect(x: -1.8, y: -height / 2, width: 3.6, height: height), radius: 1.8, with: ink)
+                case .happy:
+                    eye.setStrokeColor(ink)
+                    eye.setLineWidth(2.6)
+                    eye.setLineCap(.round)
+                    eye.addArc(center: CGPoint(x: 0, y: 1.6), radius: 3, startAngle: 190 * .pi / 180, endAngle: 350 * .pi / 180, clockwise: false)
+                    eye.strokePath()
+                case .closed:
+                    eye.fillRounded(CGRect(x: -3.4, y: 0, width: 6.8, height: 2.4), radius: 1.2, with: ink)
+                }
             }
         }
         if pose.mouth > 0.05 {
             let width = 6 + 5 * pose.mouth, height = 9 * pose.mouth
-            context.fill(Path(roundedRect: CGRect(x: place.x * 0.6 - width / 2, y: 2, width: width, height: height), cornerRadius: min(width, height) / 2), with: ink)
+            context.fillRounded(CGRect(x: place.x * 0.6 - width / 2, y: 2, width: width, height: height), radius: 10, with: ink)
         }
     }
 
     // MARK: Around it
 
-    private func behind(_ context: GraphicsContext, _ centre: CGPoint) {
+    private func behind(_ context: CGContext, _ centre: CGPoint) {
         if case .watching(let end) = mood {
             // The last minute, all around it.
             let left = min(max(end.timeIntervalSince(now) / 60, 0), 1)
-            let ring = CGRect(x: centre.x - 23, y: centre.y - 23, width: 46, height: 46)
-            context.stroke(Path(ellipseIn: ring), with: .color(.orange.opacity(0.25)), lineWidth: 2.6)
-            var arc = Path()
-            arc.addArc(center: centre, radius: 23, startAngle: .degrees(-90), endAngle: .degrees(-90 + 360 * left), clockwise: false)
-            context.stroke(arc, with: .color(.orange), style: StrokeStyle(lineWidth: 2.6, lineCap: .round))
+            let orange = NSColor.systemOrange
+            context.scoped { ring in
+                ring.setLineWidth(2.6)
+                ring.setLineCap(.round)
+                ring.setStrokeColor(orange.withAlphaComponent(0.25).cgColor)
+                ring.strokeEllipse(in: CGRect(x: centre.x - 23, y: centre.y - 23, width: 46, height: 46))
+                ring.setStrokeColor(orange.cgColor)
+                ring.addArc(center: centre, radius: 23, startAngle: -.pi / 2, endAngle: -.pi / 2 + 2 * .pi * left, clockwise: false)
+                ring.strokePath()
+            }
         }
         guard mood == .cheering else { return }
         let colors = CompanionColor.allCases.filter { $0 != .black }.map(\.color)
@@ -352,62 +650,58 @@ nonisolated struct CompanionSketch {
             let angle = Double(index) / 10 * 2 * .pi + 0.3
             let size = 4.4 * (1 - age / 1.2)
             let dot = CGPoint(x: centre.x + cos(angle) * (16 + 24 * spread), y: centre.y + sin(angle) * (14 + 16 * spread))
-            context.fill(Path(ellipseIn: CGRect(x: dot.x - size / 2, y: dot.y - size / 2, width: size, height: size)), with: .color(colors[index % colors.count]))
+            context.setFillColor(colors[index % colors.count].cg)
+            context.fillEllipse(in: CGRect(x: dot.x - size / 2, y: dot.y - size / 2, width: size, height: size))
         }
     }
 
-    private func around(_ context: GraphicsContext, _ centre: CGPoint, isPeek: Bool) {
+    private func around(_ context: CGContext, _ centre: CGPoint, isPeek: Bool) {
         switch mood {
-        case .listening:
-            pill(context, x: centre.x + 23)
+        case .listening where stance == .hanging:
+            // A piece of the island, so that the bars read on any wallpaper.
+            let middle = Self.edge + CompanionFigure.drop
+            context.fillRounded(CGRect(x: centre.x + 23, y: middle - 8, width: 22, height: 16), radius: 8, with: .black)
             for (index, speed) in [2.1, 1.5, 2.6].enumerated() {
                 let height = 3 + 6 * abs(wave(speed / 2, Double(index) * 0.2))
-                bar(context, x: centre.x + 29.4 + CGFloat(index) * 4.6, middle: Self.edge + CompanionFigure.drop, height: height)
+                let bar = CGRect(x: centre.x + 28 + CGFloat(index) * 4.6, y: middle - height / 2, width: 2.8, height: height)
+                context.fillRounded(bar, radius: 1.4, with: paint.accent.cg)
             }
         case .asking:
-            let badge = CGRect(x: centre.x + 10, y: centre.y - 21, width: 15, height: 15)
-            context.fill(Path(ellipseIn: badge), with: .color(.orange))
-            context.draw(
-                Text(verbatim: "?").font(.system(size: 10.5, weight: .heavy, design: .rounded)).foregroundStyle(.white),
-                at: CGPoint(x: badge.midX, y: badge.midY)
-            )
+            let badge = CGRect(x: centre.x + (isPeek ? 20 : 10), y: centre.y + (isPeek ? 4 : -21), width: 15, height: 15)
+            context.setFillColor(NSColor.systemOrange.cgColor)
+            context.fillEllipse(in: badge)
+            context.write(label("?", size: 10.5, weight: .heavy), centredAt: CGPoint(x: badge.midX, y: badge.midY))
         case .sleeping where time > 2.2:
-            rise(context, "z", from: CGPoint(x: centre.x + 22, y: centre.y + 20), size: 12, color: .white)
+            rise(context, "z", from: CGPoint(x: centre.x + 22, y: centre.y + (isPeek ? 20 : 2)), color: .white)
         default:
             break
         }
-        if isPetted { rise(context, "♥", from: CGPoint(x: centre.x + 22, y: centre.y + (isPeek ? 22 : -2)), size: 12, color: .pink) }
-        if mood == .hello, !tag.isEmpty {
-            let label = context.resolve(Text(verbatim: tag).font(.system(size: 9.5, weight: .semibold, design: .rounded)).foregroundStyle(.white))
-            let size = label.measure(in: CGSize(width: 96, height: 14))
-            let frame = CGRect(x: Self.middle - size.width / 2 - 6, y: 60, width: size.width + 12, height: 15)
-            var faded = context
-            faded.opacity = min(max((time - 0.4) * 4, 0), 1)
-            faded.fill(Path(roundedRect: frame, cornerRadius: 7.5), with: .color(.black.opacity(0.8)))
-            faded.draw(label, in: CGRect(x: frame.minX + 6, y: frame.midY - size.height / 2, width: size.width, height: size.height))
+        if isPetted { rise(context, "♥", from: CGPoint(x: centre.x + 22, y: centre.y + (isPeek ? 22 : -2)), color: .systemPink) }
+        if mood == .hello, !tag.isEmpty, stance != .inside {
+            let name = label(tag, size: 9.5, weight: .semibold)
+            let width = min(name.size().width, 96)
+            context.scoped { faded in
+                faded.setAlpha(min(max((time - 0.4) * 4, 0), 1))
+                faded.fillRounded(
+                    CGRect(x: Self.middle - width / 2 - 6, y: 60, width: width + 12, height: 15), radius: 7.5,
+                    with: CGColor(gray: 0, alpha: 0.8)
+                )
+                faded.write(name, centredAt: CGPoint(x: Self.middle, y: 67.5))
+            }
         }
     }
 
-    /// A piece of the island, so that small things read on any wallpaper.
-    private func pill(_ context: GraphicsContext, x: CGFloat) {
-        let frame = CGRect(x: x, y: Self.edge + CompanionFigure.drop - 8, width: 22, height: 16)
-        context.fill(Path(roundedRect: frame, cornerRadius: 8), with: .color(.black))
-    }
-
-    private func bar(_ context: GraphicsContext, x: CGFloat, middle: CGFloat, height: CGFloat) {
-        context.fill(Path(roundedRect: CGRect(x: x - 1.4, y: middle - height / 2, width: 2.8, height: height), cornerRadius: 1.4), with: .color(paint.accent))
-    }
-
-    private func rise(_ context: GraphicsContext, _ text: String, from start: CGPoint, size: CGFloat, color: Color) {
+    private func rise(_ context: CGContext, _ text: String, from start: CGPoint, color: NSColor) {
         for index in 0..<2 {
             let progress = (time / 2.6 + Double(index) / 2).truncatingRemainder(dividingBy: 1)
-            var piece = context
-            piece.opacity = min(progress * 5, (1 - progress) * 2.5, 1)
-            piece.addFilter(.shadow(color: .black.opacity(0.5), radius: 1.2))
-            piece.draw(
-                Text(verbatim: text).font(.system(size: size * (0.7 + 0.4 * progress), weight: .bold, design: .rounded)).foregroundStyle(color),
-                at: CGPoint(x: start.x + 3 * sin(progress * 2 * .pi) + 5 * progress, y: start.y - 18 * progress)
-            )
+            context.scoped { piece in
+                piece.setAlpha(min(progress * 5, (1 - progress) * 2.5, 1))
+                piece.setShadow(offset: .zero, blur: 2.4, color: CGColor(gray: 0, alpha: 0.5))
+                piece.write(
+                    label(text, size: 12 * (0.7 + 0.4 * progress), weight: .bold, color: color),
+                    centredAt: CGPoint(x: start.x + 3 * sin(progress * 2 * .pi) + 5 * progress, y: start.y - 18 * progress)
+                )
+            }
         }
     }
 }

@@ -28,6 +28,7 @@ public final class NowPlayingFeature: IslandFeature {
     public init() {}
 
     public func run(in context: IslandContext) async {
+        model.companion = context.companion
         guard let bridge = MediaRemoteBridge.locate() else {
             context.logger.error("libNesosMediaRemoteBridge.dylib not found: run `swift build` or scripts/build-app.sh")
             return
