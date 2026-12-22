@@ -13,6 +13,8 @@ final class UpdatesModel: NSObject {
         case preparing(Release?, Double)
         case installing(Release?)
         case failed(String)
+        /// The app on disk is not the one that runs. macOS lets no update through until it opens again.
+        case replaced
     }
 
     private(set) var status = Status.idle
@@ -23,6 +25,7 @@ final class UpdatesModel: NSObject {
     @ObservationIgnored private var cancelDownload: (() -> Void)?
     @ObservationIgnored private var expected: UInt64 = 0
     @ObservationIgnored private var received: UInt64 = 0
+    @ObservationIgnored private var stamp: FileStamp?
     private static let logger = Logger(subsystem: "app.nesos", category: "updates")
 
     static let currentVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
@@ -30,12 +33,13 @@ final class UpdatesModel: NSObject {
     var isBusy: Bool {
         switch status {
         case .checking, .downloading, .preparing, .installing: true
-        case .idle, .upToDate, .available, .failed: false
+        case .idle, .upToDate, .available, .failed, .replaced: false
         }
     }
 
     func start() {
         guard updater == nil, AppLocation.isBundled else { return }
+        stamp = FileStamp(Bundle.main.executableURL)
         let updater = SPUUpdater(hostBundle: .main, applicationBundle: .main, userDriver: self, delegate: self)
         do {
             try updater.start()
@@ -51,7 +55,9 @@ final class UpdatesModel: NSObject {
             if manual { status = .failed(String(localized: "Only the Nesos app can update itself.")) }
             return
         }
-        if manual, case .available = status {
+        if isReplaced {
+            if manual { showReplaced() }
+        } else if manual, case .available = status {
             present(opening: true)
         } else if manual {
             updater.checkForUpdates()
@@ -62,8 +68,21 @@ final class UpdatesModel: NSObject {
 
     func install() {
         if choose == nil { return check(manual: true) }
+        if isReplaced {
+            answer(.dismiss)
+            return showReplaced()
+        }
         present(opening: true)
         answer(.install)
+    }
+
+    func reopen() { AppLocation.reopen() }
+
+    private var isReplaced: Bool { FileStamp.isReplaced(Bundle.main.executableURL, since: stamp) }
+
+    private func showReplaced() {
+        status = .replaced
+        present(opening: true)
     }
 
     func later() { answer(.dismiss) }
@@ -105,6 +124,7 @@ final class UpdatesModel: NSObject {
         case .downloading, .preparing, .installing: true
         default: false
         }
+        if wasInstalling, isReplaced { return showReplaced() }
         status = .failed(error.localizedDescription)
         if wasInstalling { present(opening: true) }
     }
@@ -194,6 +214,7 @@ extension UpdatesModel: SPUUserDriver {
         choose = nil
         cancelDownload = nil
         if case .failed = status { return }
+        if status == .replaced { return }
         close()
         if isBusy { status = .idle }
     }

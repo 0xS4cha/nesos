@@ -3,6 +3,12 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
+# macOS refuses to update or trust an app whose files changed while it runs.
+running=$(ps -axo command=)
+if [[ "$running" == *"$PWD/build/Nesos.app/Contents/MacOS/Nesos"* ]]; then
+    echo "build/Nesos.app is open. Quit it first." >&2
+    exit 1
+fi
 swift build -c release
 bin="$(swift build -c release --show-bin-path)"
 

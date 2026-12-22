@@ -58,7 +58,7 @@ private struct UpdateProgress: View {
         case .available(let release): Text(verbatim: release.version)
         case .downloading(_, let progress?), .preparing(_, let progress):
             LevelRing(value: progress, tint: .blue, lineWidth: 2.5).frame(width: 16, height: 16)
-        case .failed: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+        case .failed, .replaced: Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
         case .checking, .downloading, .installing: ProgressView().controlSize(.mini)
         case .idle, .upToDate: EmptyView()
         }
@@ -98,6 +98,7 @@ private struct UpdateCard: View {
         case .preparing: Text("Checking the download…")
         case .installing: Text("Installing, Nesos will reopen…")
         case .failed: Text("The update did not install")
+        case .replaced: Text("Open Nesos again first")
         case .idle, .checking, .upToDate: Text("Checking…")
         }
     }
@@ -109,6 +110,7 @@ private struct UpdateCard: View {
         case .downloading(let release?, _), .preparing(let release?, _), .installing(let release?):
             Text(verbatim: "Nesos \(release.version)")
         case .failed(let reason): Text(verbatim: reason)
+        case .replaced: Text("Nesos was replaced on your disk while it was open.")
         default: EmptyView()
         }
     }
@@ -132,6 +134,11 @@ private struct UpdateCard: View {
                     model.close()
                 }
             }
+        case .replaced:
+            HStack(spacing: 8) {
+                AnswerButton("Later", isReady: true) { model.later() }
+                AnswerButton("Reopen", isProminent: true, isReady: true) { model.reopen() }
+            }
         case .downloading(_, let progress):
             HStack(spacing: 12) {
                 LevelGauge(value: progress ?? 0, tint: .blue)
@@ -154,6 +161,8 @@ private struct UpdatesSettings: View {
         LabeledContent {
             if case .available = model.status {
                 Button("Update") { model.install() }
+            } else if model.status == .replaced {
+                Button("Reopen") { model.reopen() }
             } else {
                 Button("Check Now") { model.check(manual: true) }
                     .disabled(model.isBusy)
@@ -177,6 +186,7 @@ private struct UpdatesSettings: View {
         case .preparing: String(localized: "Checking the download…")
         case .installing: String(localized: "Installing, Nesos will reopen…")
         case .failed(let reason): reason
+        case .replaced: String(localized: "Nesos was replaced on your disk while it was open.")
         }
     }
 }

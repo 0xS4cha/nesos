@@ -43,6 +43,20 @@ public enum AppLocation {
         NSApplication.shared.terminate(nil)
     }
 
+    /// Quits, and opens the app again from the same place once this copy is gone.
+    @MainActor
+    public static func reopen() {
+        let process = Process()
+        process.executableURL = URL(filePath: "/bin/sh")
+        process.arguments = [
+            "-c", "while kill -0 \"$1\" 2>/dev/null; do sleep 0.1; done; exec /usr/bin/open \"$2\"",
+            "sh", "\(ProcessInfo.processInfo.processIdentifier)", Bundle.main.bundlePath,
+        ]
+        guard (try? process.run()) != nil else { return }
+        logger.notice("Reopening")
+        NSApplication.shared.terminate(nil)
+    }
+
     @discardableResult
     static func run(_ tool: String, _ arguments: [String]) -> Int32 {
         let process = Process()
