@@ -5,9 +5,11 @@
 <p align="center"><em>νῆσος: island.</em> A live island in your Mac's notch.</p>
 
 <p align="center">
-  <img src="docs/screenshots/hero.webp" width="760" alt="The island opens on the player when the pointer reaches the notch, closes, then shows the volume">
+  <img src="docs/screenshots/hero.webp" width="760" alt="The island opens on the player when the pointer reaches the notch, closes, shows the volume, then the companion drops out from under it">
   <br>
-  <img src="docs/screenshots/activities.webp" width="760" alt="A timer, a message that opens into a card, then a call that gets muted, with the timer waiting in a bubble">
+  <img src="docs/screenshots/activities.webp" width="760" alt="A timer in its ring, a message on a line under the notch, an export that fills its ring, then a call that gets muted, with the timer waiting in a bubble">
+  <br>
+  <img src="docs/screenshots/lock.webp" width="760" alt="The lock screen: a glass card with a timer, and a click on the artwork beside it brings the player forward">
 </p>
 
 Nesos turns the MacBook notch into a live area for what is happening right now:

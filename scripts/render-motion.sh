@@ -6,6 +6,6 @@ frames=.build/motion
 mkdir -p "$frames"
 NESOS_MOTION="$PWD/$frames" swift test --filter MotionTests
 
-for clip in hero activities; do
+for clip in hero activities lock; do
     python3 scripts/encode-motion.py "$frames/$clip" "docs/screenshots/$clip.webp"
 done
