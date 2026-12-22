@@ -17,6 +17,16 @@ sets which feature wins the notch when several are live.
   timer, CPU, memory, stay awake and your widgets. A block takes a quarter,
   half or all of the width, on one or two rows; the island is only as tall as the rows
   in use.
+- **Companion** (off until you turn it on in Settings › Companion): a little blob that
+  drips out of the edge of the island for a few seconds when something happens, then
+  melts back into it. It bounces to music, jumps when a timer ends, hops when Claude Code
+  waits for you, cheers after a build and eats the files you drop. For small moments,
+  only its eyes open in the edge: Claude Code at work, a timer running, a failed build,
+  a nap late at night. Rest the pointer just under the notch to see it, and stroke it.
+  It can be black like the notch, keep its name to itself, or take the colour of the
+  artwork or of a build; each name has its own shape. It stays hidden while the screen is
+  locked, recorded or shared, and in the Presentation profile. Its look is inspired by
+  [blobatar](https://github.com/Alain00/blobatar).
 - **Pages**: the live activity, then each feature's page. Swipe with two
   fingers or click the dots.
 - **Hide**: the island follows your fingers, and a tick tells when letting go is

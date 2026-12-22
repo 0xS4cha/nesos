@@ -6,6 +6,7 @@ import FeatureCalendar
 import FeatureCalls
 import FeatureClaude
 import FeatureClipboard
+import FeatureCompanion
 import FeatureDrives
 import FeatureFocus
 import FeatureGitHub
@@ -57,6 +58,7 @@ enum FeatureCatalog {
             ClaudeFeature(),
             GitHubFeature(),
             WidgetsFeature(),
+            CompanionFeature(),
             LocalAPIFeature(),
             UpdatesFeature(),
         ]

@@ -58,6 +58,11 @@ public struct IslandRootView: View {
                 if mode != .expanded { controller.toggleExpanded() }
             }
             .background(alignment: .topTrailing) { bubble(mode: mode) }
+            .background(alignment: .top) {
+                // A floating island that is not there leaves the top of the screen.
+                CompanionView(companion: controller.companion, edge: size == .zero ? -geometry.topInset : size.height, isOpen: mode == .expanded)
+            }
+            .modifier(CompanionRecoil(companion: controller.companion))
             .shadow(color: .black.opacity(mode == .expanded ? 0.45 : 0), radius: 14, y: 6)
             .padding(.top, geometry.topInset)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -179,7 +184,7 @@ public struct IslandRootView: View {
                 host: host,
                 geometry: geometry,
                 isDraggingFiles: controller.isDraggingFiles,
-                finishDrop: controller.endFileDrag,
+                finishDrop: { controller.endFileDrag(dropped: true) },
                 contentHeight: $contentHeight,
                 pageMoves: controller.pageMoves,
                 isEditingHome: $isEditingHome

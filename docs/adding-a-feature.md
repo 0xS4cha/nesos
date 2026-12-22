@@ -80,6 +80,8 @@ Rules:
 - Driven by the user rather than a system stream? Store the context and
   `await untilCancelled()` at the end of `run(in:)`.
 - Need a system API another feature also uses? Put it in `NesosSystem`.
+- Good news, bad news, a question? `.mood(.cheering)`, `.mood(.hiding)` or `.mood(.asking)` on the activity
+  tells the companion. It decides on its own when to come out.
 - A form is not enough? `makeHub(host:)` gives the feature a page of its own in Settings (see `WidgetsFeature`).
 - Need a permission? Return it from `permissions`: it shows in the first-launch
   window and in Settings › Permissions (see `CalendarFeature`).

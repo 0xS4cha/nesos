@@ -111,6 +111,7 @@ private extension IslandActivity {
             .frame(maxHeight: .infinity)
         }
         .arriving(with: .wave)
+        .mood(.cheering)
     }
 }
 

@@ -35,6 +35,7 @@ public final class IslandController: ActivitySink {
     /// Keeps the island open a while when the pointer leaves, such as for a menu.
     @ObservationIgnored public var holdsOpen = false
     public let pull = IslandPull()
+    public let companion = Companion()
 
     public private(set) var hidden: Set<ActivityID> = []
     public var featureOrder: [FeatureID] = []
@@ -106,6 +107,11 @@ public final class IslandController: ActivitySink {
         }
         entries[id] = Entry(id: id, activity: activity, sequence: sequence, effectRun: effectRun)
         if case .transient = activity.lifetime { hidden.remove(id) }
+        if let mood = activity.mood {
+            if previous?.activity.mood != mood || activity.lifetime != .persistent { companion.feel(mood, about: id, tint: activity.accent) }
+        } else {
+            companion.forget(id)
+        }
         scheduleExpiration(for: id, lifetime: activity.lifetime)
     }
 
@@ -113,6 +119,7 @@ public final class IslandController: ActivitySink {
         expirations.removeValue(forKey: id)?.cancel()
         entries[id] = nil
         hidden.remove(id)
+        companion.forget(id)
     }
 
     public func dismissAll(from feature: FeatureID) {
@@ -195,12 +202,14 @@ public final class IslandController: ActivitySink {
     public func beginFileDrag() {
         hoverTask?.cancel()
         isDraggingFiles = true
+        companion.smellFile()
         isExpanded = true
     }
 
-    public func endFileDrag() {
+    public func endFileDrag(dropped: Bool = false) {
         guard isDraggingFiles else { return }
         isDraggingFiles = false
+        companion.fileLeft(eaten: dropped)
         if !isHovering { isExpanded = false }
     }
 

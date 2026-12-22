@@ -27,7 +27,7 @@ let features = [
     "NowPlaying", "Volume", "Brightness", "MediaKeys", "Battery", "Bluetooth", "Network",
     "Transfers", "Shelf", "Calendar", "Focus", "ScreenRecording", "Timer", "Drives",
     "Screenshots", "LockScreen", "Clipboard", "Calls", "Messages", "Updates", "Privacy", "Toolbox", "Stats", "AppVolume", "LocalAPI", "Claude",
-    "GitHub", "Widgets",
+    "GitHub", "Widgets", "Companion",
 ]
 
 let package = Package(

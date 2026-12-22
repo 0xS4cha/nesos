@@ -22,6 +22,7 @@ extension IslandActivity {
         .bubble { ScriptBubble(item: item) }
         .onStop { dismiss(key) }
         .fitted(to: item.isProgress ? 116 : 94)
+        .mood(item.mood)
     }
 
     static func question(_ request: APIRequest, key: String, answer: @escaping (APIDecision?) -> Void) -> Self {
@@ -39,7 +40,19 @@ extension IslandActivity {
                 .id(key)
         }
         .bubble { ScriptBubble(item: item) }
+        .mood(.asking)
         .hiddenOnLockScreen()
+    }
+}
+
+private extension ScriptItem {
+    var mood: CompanionMood? {
+        switch state {
+        case .waiting: .asking
+        case .succeeded: .cheering
+        case .failed: .hiding
+        case .message, .running, .progress: nil
+        }
     }
 }
 

@@ -1,0 +1,201 @@
+import CoreGraphics
+import Foundation
+@testable import NesosKit
+import SwiftUI
+import Testing
+
+@MainActor
+struct CompanionTests {
+    /// Time passes only when asked to.
+    @MainActor
+    final class Clock {
+        var now = Date(timeIntervalSince1970: 1_800_000_000)
+        private var sleepers: [(end: Date, wake: CheckedContinuation<Void, Never>)] = []
+
+        func sleep(_ seconds: TimeInterval) async {
+            await withCheckedContinuation { sleepers.append((now.addingTimeInterval(seconds), $0)) }
+        }
+
+        func pass(_ seconds: TimeInterval) async {
+            await settle()
+            let target = now.addingTimeInterval(seconds)
+            while let next = sleepers.map(\.end).min(), next <= target {
+                now = next
+                let due = sleepers.filter { $0.end <= next }
+                sleepers.removeAll { $0.end <= next }
+                due.forEach { $0.wake.resume() }
+                await settle()
+            }
+            now = target
+        }
+
+        func settle() async { for _ in 0..<30 { await Task.yield() } }
+        func finish() { sleepers.forEach { $0.wake.resume() }; sleepers = [] }
+    }
+
+    private let clock = Clock()
+    private let companion: Companion
+    private let song = ActivityID(feature: "nowplaying", key: "player")
+    private let question = ActivityID(feature: "claude", key: "question")
+
+    init() {
+        companion = Companion(now: { [clock] in clock.now }, sleep: { [clock] in await clock.sleep($0) })
+    }
+
+    private func wake() { companion.wake { false } }
+
+    @Test func staysInUntilWoken() async {
+        companion.feel(.cheering, about: song)
+        #expect(!companion.isOut)
+        wake()
+        #expect(companion.isOut)
+        companion.rest()
+        #expect(!companion.isOut && !companion.react(.hello))
+        clock.finish()
+    }
+
+    @Test func comesOutThenGoesBackIn() async {
+        wake()
+        companion.feel(.listening, about: song)
+        #expect(companion.isOut && companion.mood == .listening)
+        await clock.pass(9)
+        #expect(companion.isOut)
+        await clock.pass(2)
+        #expect(!companion.isOut)
+        companion.feel(.listening, about: song)
+        #expect(!companion.isOut, "not at every song")
+        await clock.pass(200)
+        companion.feel(.listening, about: song)
+        #expect(companion.isOut)
+        clock.finish()
+    }
+
+    @Test func aWaitingQuestionComesBackAfterOtherNews() async {
+        wake()
+        companion.feel(.asking, about: question)
+        #expect(!companion.react(.cheering), "a question goes first")
+        companion.smellFile()
+        #expect(companion.mood == .eating)
+        companion.fileLeft(eaten: true)
+        #expect(companion.mood == .gulping)
+        await clock.pass(2)
+        #expect(companion.isOut && companion.mood == .asking)
+        companion.forget(question)
+        #expect(!companion.isOut)
+        clock.finish()
+    }
+
+    @Test func aForgottenQuestionDoesNotHangForEver() async {
+        wake()
+        companion.feel(.asking, about: question)
+        await clock.pass(60)
+        #expect(!companion.isOut)
+        clock.finish()
+    }
+
+    @Test func returnsForTheLastSeconds() async {
+        wake()
+        companion.feel(.watching(until: clock.now.addingTimeInterval(60)), about: song)
+        await clock.pass(10)
+        #expect(!companion.isOut)
+        await clock.pass(41)
+        #expect(companion.isOut)
+        companion.forget(song)
+        #expect(!companion.isOut)
+        clock.finish()
+    }
+
+    @Test func aStoppedTimerCallsNobody() async {
+        wake()
+        companion.feel(.watching(until: clock.now.addingTimeInterval(60)), about: song)
+        await clock.pass(10)
+        companion.forget(song)
+        await clock.pass(60)
+        #expect(!companion.isOut)
+        clock.finish()
+    }
+
+    @Test func hidesFromOthers() async {
+        var isShared = false
+        companion.wake { isShared }
+        companion.react(.hello)
+        isShared = true
+        companion.check()
+        #expect(!companion.isOut)
+        #expect(!companion.react(.cheering))
+        clock.finish()
+    }
+
+    @Test func nodsOffOnceANight() async throws {
+        let calendar = Calendar.current
+        let evening = try #require(calendar.date(bySettingHour: 23, minute: 10, second: 0, of: clock.now))
+        clock.now = evening.addingTimeInterval(-7200)
+        wake()
+        companion.check()
+        #expect(!companion.isOut)
+        clock.now = evening
+        companion.check()
+        #expect(companion.isOut && companion.mood == .sleeping)
+        await clock.pass(3600)
+        companion.check()
+        #expect(!companion.isOut)
+        clock.finish()
+    }
+
+    @Test func looksOutForThePointerAndLikesStrokes() async {
+        wake()
+        companion.origin = CGPoint(x: 500, y: 1000)
+        let under = CGPoint(x: 480, y: 945)
+        companion.pointerMoved(to: under, bottom: 968, isOpen: false)
+        await clock.pass(0.3)
+        companion.pointerMoved(to: CGPoint(x: 480, y: 500), bottom: 968, isOpen: false)
+        await clock.pass(2)
+        #expect(!companion.isOut, "only passing by")
+        companion.pointerMoved(to: under, bottom: 968, isOpen: false)
+        await clock.pass(1)
+        #expect(companion.isOut && companion.mood == .curious)
+        for step in 0..<6 {
+            companion.pointerMoved(to: CGPoint(x: step.isMultiple(of: 2) ? 485 : 515, y: 945), bottom: 968, isOpen: false)
+        }
+        #expect(companion.isPetted)
+        await clock.pass(1)
+        #expect(companion.isPetted)
+        await clock.pass(8)
+        #expect(!companion.isPetted && !companion.isOut)
+        clock.finish()
+    }
+
+    @Test func smallMomentsStayInTheIsland() {
+        let now = Date(timeIntervalSince1970: 0)
+        #expect(CompanionMood.typing.isPeek(at: now) && CompanionMood.typing.kick == 0)
+        #expect(!CompanionMood.cheering.isPeek(at: now) && CompanionMood.cheering.kick > 0)
+        #expect(CompanionMood.watching(until: now.addingTimeInterval(60)).isPeek(at: now))
+        #expect(!CompanionMood.watching(until: now.addingTimeInterval(9)).isPeek(at: now))
+    }
+
+    @Test func eachNameHasItsShape() {
+        #expect(CompanionShape(name: "Ploc") == CompanionShape(name: "Ploc"))
+        #expect(CompanionShape(name: "Ploc") != CompanionShape(name: "Plop"))
+        for name in ["", "Ploc", "Zoé", "🫧"] {
+            let bounds = CompanionShape(name: name).path(radius: 10, sway: 0).boundingRect
+            #expect(bounds.width > 17 && bounds.width < 26 && bounds.height > 17 && bounds.height < 23)
+        }
+    }
+
+    @Test func activitiesTellTheirMood() async {
+        let controller = IslandController()
+        controller.companion.wake { false }
+        func build(_ mood: CompanionMood?) -> IslandActivity {
+            IslandActivity(key: "build", lifetime: .persistent) { Color.clear } trailing: { Color.clear }.mood(mood)
+        }
+        controller.present(build(nil), from: "github")
+        #expect(!controller.companion.isOut)
+        controller.present(build(.hiding), from: "github")
+        #expect(controller.companion.mood == .hiding && controller.companion.isOut)
+        controller.beginFileDrag()
+        #expect(controller.companion.mood == .eating)
+        controller.endFileDrag(dropped: true)
+        #expect(controller.companion.mood == .gulping)
+        controller.companion.rest()
+    }
+}

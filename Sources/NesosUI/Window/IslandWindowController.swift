@@ -90,6 +90,7 @@ public final class IslandWindowController {
         self.panel = panel
         self.screen = screen
         self.geometry = geometry
+        controller.companion.origin = CGPoint(x: screen.frame.midX, y: screen.frame.maxY - geometry.topInset)
     }
 
     private func trackPointer() {
@@ -206,6 +207,7 @@ public final class IslandWindowController {
             ).insetBy(dx: -4, dy: -4).contains(NSEvent.mouseLocation)
         } ?? false
         panel.ignoresMouseEvents = !(inside || onBubble)
+        controller.companion.pointerMoved(to: NSEvent.mouseLocation, bottom: island.minY, isOpen: controller.isExpanded)
         controller.setHoveringBubble(onBubble)
         controller.setHovering(inside)
     }

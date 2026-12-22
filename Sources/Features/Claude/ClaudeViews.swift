@@ -13,6 +13,7 @@ extension IslandActivity {
             ClaudePage(model: model)
         }
         .bubble { ClaudeBurst(isActive: true).frame(width: 17, height: 17) }
+        .mood(model.sessions.contains { $0.state == .working } ? .typing : nil)
         .hiddenOnLockScreen()
         .fitted(to: count < 2 ? 94 : min(24 + CGFloat(count) * 44, 176))
     }
@@ -32,6 +33,7 @@ extension IslandActivity {
             ClaudePage(model: model)
         }
         .bubble { ClaudeBurst(tint: tint).frame(width: 17, height: 17) }
+        .mood(session.state.mood)
         .hiddenOnLockScreen()
     }
 
@@ -48,11 +50,22 @@ extension IslandActivity {
             ClaudeQuestionCard(question: question, folder: folder, model: model).id(question.id)
         }
         .bubble { ClaudeBurst().frame(width: 17, height: 17) }
+        .mood(.asking)
         .hiddenOnLockScreen()
     }
 }
 
 extension ClaudeSession.State {
+    var mood: CompanionMood? {
+        switch self {
+        case .waiting: .asking
+        case .working: .typing
+        case .failed: .hiding
+        case .done: .cheering
+        case .idle: nil
+        }
+    }
+
     var tint: Color {
         switch self {
         case .waiting, .working: ClaudePalette.tint

@@ -1,5 +1,5 @@
-import Darwin
 import NesosKit
+import NesosSystem
 import os
 import SwiftUI
 
@@ -13,25 +13,16 @@ public final class ScreenRecordingFeature: IslandFeature {
         tint: .red
     )
 
-    private typealias IsWatched = @convention(c) () -> Bool
-
-    private static let isScreenWatched: IsWatched? = {
-        guard let skyLight = dlopen("/System/Library/PrivateFrameworks/SkyLight.framework/SkyLight", RTLD_NOW),
-              let symbol = dlsym(skyLight, "SLSIsScreenWatcherPresent") ?? dlsym(skyLight, "CGSIsScreenWatcherPresent")
-        else { return nil }
-        return unsafeBitCast(symbol, to: IsWatched.self)
-    }()
-
     public init() {}
 
     public func run(in context: IslandContext) async {
-        guard let isScreenWatched = Self.isScreenWatched else {
+        guard ScreenWatch.isWatched != nil else {
             context.logger.error("Screen capture state is not available on this macOS")
             return
         }
         var watchedChecks = 0
         while !Task.isCancelled {
-            watchedChecks = isScreenWatched() ? watchedChecks + 1 : 0
+            watchedChecks = ScreenWatch.isWatched == true ? watchedChecks + 1 : 0
             if watchedChecks == 2 {
                 context.present(.recording(since: .now.addingTimeInterval(-1)))
             } else if watchedChecks == 0 {

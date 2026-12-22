@@ -41,6 +41,7 @@ extension IslandActivity {
         .fitted(to: 94)
         .peek { Text(verbatim: model.steps[build.id]?.name ?? build.title) }
         .arriving(with: build.state == .failed ? .shake : build.state == .passed ? .wave : nil)
+        .mood(build.state == .failed ? .hiding : build.state == .passed ? .cheering : nil)
         .hiddenOnLockScreen()
     }
 }

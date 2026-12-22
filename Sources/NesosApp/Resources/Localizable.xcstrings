@@ -350,6 +350,22 @@
         }
       }
     },
+    "A little blob that lives in the island and comes out when something happens.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una bolita que vive en la isla y sale cuando pasa algo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une petite boule qui vit dans l’île et sort quand il se passe quelque chose."
+          }
+        }
+      }
+    },
     "A live island in your Mac's notch.": {
       "localizations": {
         "es": {
@@ -1161,6 +1177,22 @@
         }
       }
     },
+    "Black": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Negro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noir"
+          }
+        }
+      }
+    },
     "Block in At a Glance": {
       "localizations": {
         "es": {
@@ -1173,6 +1205,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bloc dans « En un coup d’œil »"
+          }
+        }
+      }
+    },
+    "Blue": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Azul"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bleu"
           }
         }
       }
@@ -1604,6 +1652,22 @@
         }
       }
     },
+    "Claude works": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude trabaja"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude travaille"
+          }
+        }
+      }
+    },
     "Clean": {
       "localizations": {
         "es": {
@@ -1748,6 +1812,22 @@
         }
       }
     },
+    "Colour": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couleur"
+          }
+        }
+      }
+    },
     "Colour picker": {
       "localizations": {
         "es": {
@@ -1792,6 +1872,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Communication"
+          }
+        }
+      }
+    },
+    "Companion": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compañero"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compagnon"
           }
         }
       }
@@ -3012,6 +3108,22 @@
         }
       }
     },
+    "Good news": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buena noticia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bonne nouvelle"
+          }
+        }
+      }
+    },
     "Grant Access": {
       "localizations": {
         "es": {
@@ -3024,6 +3136,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Donner l'accès"
+          }
+        }
+      }
+    },
+    "Green": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verde"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vert"
           }
         }
       }
@@ -3088,6 +3216,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hauteur"
+          }
+        }
+      }
+    },
+    "Hello": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hola"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bonjour"
           }
         }
       }
@@ -3519,6 +3663,22 @@
         }
       }
     },
+    "It comes out for a few seconds, then goes back in. It hides while your screen is locked, recorded or shared.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sale unos segundos y vuelve a entrar. Se esconde cuando tu pantalla está bloqueada, se graba o se comparte."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il sort quelques secondes, puis rentre. Il se cache quand ton écran est verrouillé, enregistré ou partagé."
+          }
+        }
+      }
+    },
     "Its feature is off.": {
       "localizations": {
         "es": {
@@ -3547,6 +3707,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Son script part à la corbeille et ses réglages sont oubliés."
+          }
+        }
+      }
+    },
+    "Its shape comes from its name.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su forma viene de su nombre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa forme vient de son nom."
           }
         }
       }
@@ -3695,6 +3871,22 @@
         }
       }
     },
+    "Late at night": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tarde por la noche"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tard le soir"
+          }
+        }
+      }
+    },
     "Later": {
       "localizations": {
         "es": {
@@ -3707,6 +3899,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plus tard"
+          }
+        }
+      }
+    },
+    "Let it live in the island": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dejarlo vivir en la isla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le laisser vivre dans l’île"
           }
         }
       }
@@ -5157,6 +5365,22 @@
         }
       }
     },
+    "Orange": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naranja"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orange"
+          }
+        }
+      }
+    },
     "Other": {
       "localizations": {
         "es": {
@@ -5361,6 +5585,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Épingler"
+          }
+        }
+      }
+    },
+    "Pink": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rosa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rose"
           }
         }
       }
@@ -5909,6 +6149,22 @@
         }
       }
     },
+    "Rest the pointer just under the notch to make it look out, and stroke it to please it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja el puntero justo debajo del notch para que se asome, y acarícialo para alegrarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laisse le pointeur juste sous l’encoche pour qu’il vienne voir, et caresse-le pour lui faire plaisir."
+          }
+        }
+      }
+    },
     "Ring": {
       "localizations": {
         "es": {
@@ -5937,6 +6193,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tourne avec ton compte, comme dans le Terminal, mais sans les autorisations données à Nesos."
+          }
+        }
+      }
+    },
+    "Say Hello": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saludar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dire bonjour"
           }
         }
       }
@@ -6049,6 +6321,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voir ce qui change"
+          }
+        }
+      }
+    },
+    "See it in the island": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlo en la isla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le voir dans l’île"
           }
         }
       }
@@ -6241,6 +6529,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher dans la barre des menus"
+          }
+        }
+      }
+    },
+    "Show its name when it says hello": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar su nombre cuando saluda"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher son nom quand il dit bonjour"
           }
         }
       }
@@ -6805,6 +7109,22 @@
         }
       }
     },
+    "Take the colour of the moment": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prendre la couleur du moment"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tomar el color del momento"
+          }
+        }
+      }
+    },
     "Tell me when fully charged": {
       "localizations": {
         "es": {
@@ -6817,6 +7137,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prévenir quand la charge est complète"
+          }
+        }
+      }
+    },
+    "The artwork while music plays, green or red after a build.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Celle de la pochette pendant la musique, vert ou rouge après un build."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El de la carátula mientras suena música, verde o rojo tras un build."
           }
         }
       }
@@ -7121,6 +7457,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Heure"
+          }
+        }
+      }
+    },
+    "Time's up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se acabó el tiempo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temps écoulé"
           }
         }
       }
@@ -7644,6 +7996,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "La version %@ est disponible"
+          }
+        }
+      }
+    },
+    "Violet": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Violeta"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Violet"
           }
         }
       }

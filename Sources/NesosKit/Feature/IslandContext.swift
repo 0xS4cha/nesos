@@ -7,6 +7,7 @@ public protocol ActivitySink: AnyObject {
     func dismissAll(from feature: FeatureID)
     func expand(on id: ActivityID)
     func collapseIfIdle()
+    var companion: Companion { get }
 }
 
 @MainActor
@@ -38,6 +39,8 @@ public struct IslandContext {
     public func collapseIfIdle() {
         sink.collapseIfIdle()
     }
+
+    public var companion: Companion { sink.companion }
 
     public func dismissAll() {
         sink.dismissAll(from: featureID)

@@ -16,6 +16,7 @@ public struct IslandActivity {
     public private(set) var heroes: [IslandHero] = []
     public private(set) var peek: AnyView?
     public private(set) var effect: IslandEffect?
+    public private(set) var mood: CompanionMood?
 
     public init<Leading: View, Trailing: View, Expanded: View>(
         key: String,
@@ -95,6 +96,13 @@ public struct IslandActivity {
     public func arriving(with effect: IslandEffect?) -> Self {
         var copy = self
         copy.effect = effect
+        return copy
+    }
+
+    /// How the companion takes it, when it is on.
+    public func mood(_ mood: CompanionMood?) -> Self {
+        var copy = self
+        copy.mood = mood
         return copy
     }
 

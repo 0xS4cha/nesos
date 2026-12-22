@@ -117,7 +117,8 @@ public final class NowPlayingFeature: IslandFeature {
         .hero("player.bars") { [model] phase in
             Equalizer(isPlaying: model.isPlaying, tint: tint, height: phase.mix(16, 22))
         }
-        .peek { [model] in TrackLine(model: model) })
+        .peek { [model] in TrackLine(model: model) }
+        .mood(.listening))
     }
 
     private func hide(_ context: IslandContext) {

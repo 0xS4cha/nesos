@@ -132,6 +132,7 @@ public final class TimerFeature: IslandFeature {
         .peek { Text("Ends at \(end.formatted(date: .omitted, time: .shortened))") }
         .bubble { TimerBubble(start: .now, end: end) }
         .onStop { [send] in send.yield(.cancel) }
+        .mood(.watching(until: end))
     }
 
     private func finished() -> IslandActivity {
@@ -147,6 +148,7 @@ public final class TimerFeature: IslandFeature {
             Text("Done").foregroundStyle(Self.tint)
         }
         .arriving(with: .wave)
+        .mood(.startled)
     }
 }
 
