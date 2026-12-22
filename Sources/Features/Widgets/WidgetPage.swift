@@ -18,6 +18,8 @@ struct WidgetPage: View {
                 if let url = button.url?.url { NSWorkspace.shared.open(url) }
                 if let action = button.action { model.run(script, action: action) }
             },
+            choose: { model.run(script, action: $0) },
+            submit: { action, text in model.run(script, action: action, text: text) },
             refresh: { model.run(script) },
             settings: canSet ? host.map { host in { host.openSettings(of: "widgets", item: script.id) } } : nil
         )
@@ -31,6 +33,9 @@ struct WidgetFace: View {
     var isRunning = false
     let name: String
     var press: (WidgetContent.Action) -> Void = { _ in }
+    var choose: (String) -> Void = { _ in }
+    /// Without it, the field is only drawn.
+    var submit: ((String, String) -> Void)?
     var refresh: (() -> Void)?
     var settings: (() -> Void)?
 
@@ -49,13 +54,16 @@ struct WidgetFace: View {
                     .background(.white.opacity(0.06), in: .rect(cornerRadius: 12, style: .continuous))
             } else if let content {
                 HStack(spacing: 12) {
-                    if content.hasSummary { Summary(content: content, tint: tint, isAlone: content.rows?.isEmpty ?? true) }
-                    if let rows = content.rows, !rows.isEmpty { RowList(rows: rows, tint: tint) }
+                    if content.hasSummary { Summary(content: content, tint: tint, isAlone: content.text == nil && content.rows?.isEmpty ?? true) }
+                    if content.text != nil || content.rows?.isEmpty == false {
+                        RowList(text: content.text?.text, rows: content.rows ?? [], tint: tint, choose: choose)
+                    }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            if let input = content?.input { InputLine(input: input, tint: tint, isRunning: isRunning, submit: submit) }
         }
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -144,16 +152,63 @@ private struct Summary: View {
     }
 }
 
+private struct InputLine: View {
+    let input: WidgetContent.Input
+    let tint: Color
+    let isRunning: Bool
+    let submit: ((String, String) -> Void)?
+
+    @State private var text = ""
+
+    private var placeholder: String { input.placeholder?.text ?? String(localized: "Type here") }
+
+    var body: some View {
+        HStack(spacing: 8) {
+            if let submit {
+                IslandTextField(placeholder, text: $text) { typed in
+                    Feedback.play(.tick)
+                    submit(input.action, typed)
+                    text = ""
+                }
+            } else {
+                Text(verbatim: placeholder).font(.system(size: 12, weight: .medium)).foregroundStyle(.white.opacity(0.4)).lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            if isRunning, submit != nil {
+                ProgressView().controlSize(.mini)
+            } else {
+                Image(systemName: "return").font(.system(size: 10, weight: .bold)).foregroundStyle(text.isEmpty ? .white.opacity(0.3) : tint)
+            }
+        }
+        .padding(.horizontal, 10)
+        .frame(height: 28)
+        .background(.white.opacity(0.1), in: .rect(cornerRadius: 9, style: .continuous))
+    }
+}
+
 private struct RowList: View {
+    let text: String?
     let rows: [WidgetContent.Row]
     let tint: Color
+    let choose: (String) -> Void
 
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
+                if let text {
+                    Text(verbatim: text).font(.system(size: 13)).foregroundStyle(.white.opacity(0.9))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     if let url = row.url?.url {
                         Button { NSWorkspace.shared.open(url) } label: { line(row, isLink: true) }
+                            .buttonStyle(PressStyle())
+                    } else if let action = row.action {
+                        Button {
+                            Feedback.play(.tick)
+                            choose(action)
+                        } label: { line(row, isLink: false) }
                             .buttonStyle(PressStyle())
                     } else {
                         line(row, isLink: false)

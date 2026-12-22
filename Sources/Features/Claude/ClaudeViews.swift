@@ -13,6 +13,7 @@ extension IslandActivity {
             ClaudePage(model: model)
         }
         .bubble { ClaudeBurst(isActive: true).frame(width: 17, height: 17) }
+        .peek { Text(verbatim: model.ordered.filter(\.state.isLive).map(\.folder).joined(separator: ", ")) }
         .mood(model.sessions.contains { $0.state == .working } ? .typing : nil)
         .hiddenOnLockScreen()
         .fitted(to: count < 2 ? 94 : min(24 + CGFloat(count) * 44, 176))
@@ -23,16 +24,15 @@ extension IslandActivity {
         return IslandActivity(
             key: "notice-\(session.id)", priority: .critical, lifetime: .transient(.seconds(5)), accent: tint, compactWidth: 110
         ) {
-            HStack(spacing: 7) {
-                ClaudeBurst(tint: tint).frame(width: 17, height: 17)
-                Text(verbatim: session.folder).truncationMode(.tail)
-            }
+            ClaudeBurst(tint: tint).frame(width: 18, height: 18)
         } trailing: {
-            session.state.label.foregroundStyle(tint)
+            session.state.label
         } expanded: {
             ClaudePage(model: model)
         }
         .bubble { ClaudeBurst(tint: tint).frame(width: 17, height: 17) }
+        .peek { Text(verbatim: session.folder) }
+        .announcing()
         .mood(session.state.mood)
         .hiddenOnLockScreen()
     }
@@ -40,16 +40,15 @@ extension IslandActivity {
     static func claudeQuestion(_ question: ClaudeQuestion, model: ClaudeModel) -> Self {
         let folder = model.session(question.session)?.folder ?? "Claude"
         return IslandActivity(key: "question-\(question.id)", priority: .critical, accent: ClaudePalette.tint, compactWidth: 110) {
-            HStack(spacing: 7) {
-                ClaudeBurst().frame(width: 17, height: 17)
-                Text(verbatim: folder).truncationMode(.tail)
-            }
+            ClaudeBurst().frame(width: 18, height: 18)
         } trailing: {
-            Text("Needs you").foregroundStyle(ClaudePalette.tint)
+            Text("Needs you")
         } expanded: {
             ClaudeQuestionCard(question: question, folder: folder, model: model).id(question.id)
         }
         .bubble { ClaudeBurst().frame(width: 17, height: 17) }
+        .peek { Text(verbatim: folder) }
+        .announcing()
         .mood(.asking)
         .hiddenOnLockScreen()
     }
@@ -92,12 +91,8 @@ private struct ClaudeLeading: View {
     var body: some View {
         let live = model.ordered.filter(\.state.isLive)
         HStack(spacing: 7) {
-            ClaudeBurst(isActive: live.contains { $0.state == .working }).frame(width: 17, height: 17)
-            if live.count > 1 {
-                Text("\(live.count) sessions")
-            } else {
-                Text(verbatim: live.first?.folder ?? "Claude").truncationMode(.tail)
-            }
+            ClaudeBurst(isActive: live.contains { $0.state == .working }).frame(width: 18, height: 18)
+            if live.count > 1 { Text(verbatim: "\(live.count)") }
         }
     }
 }
@@ -107,7 +102,7 @@ private struct ClaudeTrailing: View {
 
     var body: some View {
         if model.sessions.contains(where: { $0.state == .waiting }) {
-            Text("Needs you").foregroundStyle(ClaudePalette.tint)
+            Text("Needs you")
         } else {
             TwinklingStars().frame(width: 34, height: 18)
         }

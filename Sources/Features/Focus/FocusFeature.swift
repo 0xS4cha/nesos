@@ -60,13 +60,12 @@ private extension IslandActivity {
             accent: on ? .indigo : nil,
             compactWidth: 110
         ) {
-            HStack(spacing: 6) {
-                Image(systemName: systemImage).foregroundStyle(tint)
-                Text(name)
-            }
+            Image(systemName: systemImage).foregroundStyle(tint)
         } trailing: {
-            Text(on ? "On" : "Off").foregroundStyle(tint)
+            Text(on ? "On" : "Off")
         }
+        .peek { Text(verbatim: name) }
+        .announcing()
     }
 }
 

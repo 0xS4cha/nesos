@@ -13,6 +13,54 @@ struct Artwork: View {
     }
 }
 
+/// The artwork in the closed island, with how far the track is around it.
+struct RingedArtwork: View {
+    let model: NowPlayingModel
+    let tint: Color
+
+    var body: some View {
+        if model.duration > 0 {
+            Artwork(model: model, size: 17).islandHero("player.artwork")
+                .frame(width: 24, height: 24)
+                .background { ProgressOutline(progress, tint: tint, lineWidth: 1.75, cornerRadius: 7) }
+        } else {
+            Artwork(model: model, size: 22).islandHero("player.artwork")
+        }
+    }
+
+    private var progress: ProgressOutline.Progress {
+        let done = min(max(model.anchorElapsed / model.duration, 0), 1)
+        guard model.isPlaying else { return .level(done) }
+        return .moving(from: done, to: 1, start: model.anchorDate, end: model.anchorDate.addingTimeInterval(model.duration * (1 - done)))
+    }
+}
+
+struct LockPlayer: View {
+    let model: NowPlayingModel
+    let tint: Color
+    let send: (MediaCommand) -> Void
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Artwork(model: model, size: 68)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: model.title ?? "").font(.system(size: 15, weight: .semibold))
+                Text(verbatim: model.artist ?? "").font(.system(size: 13)).foregroundStyle(.white.opacity(0.65))
+                if model.duration > 0 {
+                    TimelineView(.animation(minimumInterval: 1, paused: !model.isPlaying)) { timeline in
+                        LevelGauge(value: model.elapsed(at: timeline.date) / model.duration, tint: .white)
+                    }
+                    .frame(height: 4).clipShape(.capsule)
+                    .padding(.top, 8)
+                }
+            }
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            TransportControls(model: model, send: send, size: 15)
+        }
+    }
+}
+
 /// The artwork at whatever size it is given.
 struct ArtworkImage: View {
     let model: NowPlayingModel

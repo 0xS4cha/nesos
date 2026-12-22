@@ -5,6 +5,7 @@ public struct IslandActivity {
     public var priority: ActivityPriority
     public var lifetime: ActivityLifetime
     public var accent: Color?
+    /// The most each side of the notch can take. They take what their content needs, and stay equal.
     public var compactWidth: CGFloat?
     public let leading: AnyView
     public let trailing: AnyView
@@ -19,6 +20,8 @@ public struct IslandActivity {
     public private(set) var mood: CompanionMood?
     public private(set) var banner: IslandBanner?
     public private(set) var isHiddenFromCapture = false
+    public private(set) var page: FeatureID?
+    public private(set) var announces = false
 
     public init<Leading: View, Trailing: View, Expanded: View>(
         key: String,
@@ -94,6 +97,14 @@ public struct IslandActivity {
         return copy
     }
 
+    /// Shows the peek by itself when the activity arrives: as long as it lives when it is transient, else for a moment.
+    /// For what does not fit beside the notch.
+    public func announcing(_ announces: Bool = true) -> Self {
+        var copy = self
+        copy.announces = announces
+        return copy
+    }
+
     /// Plays on the whole island when the activity arrives.
     public func arriving(with effect: IslandEffect?) -> Self {
         var copy = self
@@ -123,6 +134,14 @@ public struct IslandActivity {
         return copy
     }
 
+    /// The page the island opens on, for an activity without a view of its own.
+    public func opening(page: FeatureID) -> Self {
+        var copy = self
+        copy.page = page
+        return copy
+    }
+
+    /// For what others must not see. While the Mac is locked, the island does as if the activity was not there.
     public func hiddenOnLockScreen() -> Self {
         var copy = self
         copy.showsOnLockScreen = false

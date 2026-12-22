@@ -124,14 +124,13 @@ private extension IslandActivity {
         ) {
             Thumbnail(shot: shot)
                 .frame(width: 30, height: 20)
-                .frame(maxWidth: .infinity, alignment: .leading)
         } trailing: {
             Text(shot.isVideo ? "Recording" : "Screenshot")
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+                .foregroundStyle(.white.opacity(0.85))
         } expanded: {
             ScreenshotsPage(model: model)
         }
+        .hiddenOnLockScreen()
     }
 }
 

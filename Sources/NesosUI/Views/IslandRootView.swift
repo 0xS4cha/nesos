@@ -33,19 +33,16 @@ public struct IslandRootView: View {
         self.geometry = geometry
     }
 
-    private var peek: IslandLayout.Peek {
-        controller.current?.activity.peek == nil ? .swell(hasActivity: controller.current != nil) : .line
-    }
-
     public var body: some View {
         let mode = controller.mode
         let current = controller.current
-        let slotWidth = current?.activity.compactWidth ?? IslandLayout.compactSlotWidth
+        let slotWidth = controller.slotWidth
+        let peek = controller.peekShape
         let size = IslandLayout.size(for: mode, in: geometry, slotWidth: slotWidth, contentHeight: contentHeight, peek: peek, banner: current?.activity.banner?.size)
         let appearance = appearance
         let accent = mode == .idle || !showsAccentOutline || !appearance.showsOutline ? nil : current?.activity.accent
 
-        content(for: mode, current: current, slotWidth: slotWidth)
+        content(for: mode, current: current)
             .environment(\.heroStage, stage)
             .environment(\.featureHost, host)
             .colouring(appearance.colouring)
@@ -78,6 +75,7 @@ public struct IslandRootView: View {
             .animation(IslandAnimation.resize(to: mode, reduced: reduceMotion), value: mode)
             .animation(IslandAnimation.content, value: current?.id)
             .animation(IslandAnimation.content, value: slotWidth)
+            .animation(IslandAnimation.content, value: peek)
             .animation(IslandAnimation.content, value: contentHeight)
             .animation(IslandAnimation.content, value: current?.activity.banner?.size)
             .animation(IslandAnimation.content, value: accent)
@@ -157,23 +155,25 @@ public struct IslandRootView: View {
     }
 
     @ViewBuilder
-    private func content(for mode: IslandMode, current: IslandController.Entry?, slotWidth: CGFloat) -> some View {
+    private func content(for mode: IslandMode, current: IslandController.Entry?) -> some View {
         switch mode {
         case .idle:
             Color.clear
         case .compact, .peek:
             if let current {
                 VStack(spacing: 0) {
-                    CompactView(activity: current.activity, geometry: geometry, slotWidth: slotWidth)
+                    CompactView(activity: current.activity, geometry: geometry) { controller.measured(slot: $0, of: current.id) }
                     if let banner = current.activity.banner {
                         banner.view.frame(width: banner.size.width, height: banner.size.height)
                     }
                     if mode == .peek, let peek = current.activity.peek {
-                        peek
-                            .font(.system(size: 12, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.75))
-                            .lineLimit(1)
-                            .padding(.horizontal, 22)
+                        CappedLayout(widths: IslandLayout.peekLineWidths) {
+                            peek
+                                .font(.system(size: 12, weight: .medium))
+                                .foregroundStyle(.white.opacity(0.85))
+                                .lineLimit(1)
+                        }
+                            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { controller.measured(line: $0, of: current.id) }
                             .frame(height: IslandLayout.peekLineHeight - 6, alignment: .center)
                             .padding(.bottom, 6)
                             .transition(.blurReplace.combined(with: .offset(y: -8)))
@@ -203,16 +203,16 @@ public struct IslandRootView: View {
 private struct CompactView: View {
     let activity: IslandActivity
     let geometry: NotchGeometry
-    let slotWidth: CGFloat
+    let measured: (CGFloat) -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            activity.leading
-                .frame(width: slotWidth, alignment: .leading)
-            Spacer(minLength: geometry.centerGap)
-            activity.trailing
-                .frame(width: slotWidth, alignment: .trailing)
+        SlotLayout(gap: geometry.centerGap, maximum: activity.compactWidth ?? IslandLayout.slotWidths.upperBound) {
+            // Each in a stack: an activity can give nothing, or several views.
+            HStack(spacing: 0) { activity.leading }
+            HStack(spacing: 0) { activity.trailing }
         }
+        .onGeometryChange(for: CGFloat.self) { [gap = geometry.centerGap] in ($0.size.width - gap) / 2 } action: { measured($0) }
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, IslandLayout.compactInset(geometry))
         .frame(height: geometry.barHeight)
         .font(.system(size: 13, weight: .semibold))

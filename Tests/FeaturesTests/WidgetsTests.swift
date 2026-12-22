@@ -54,7 +54,7 @@ struct WidgetsTests {
         let folder = try folder()
         defer { try? FileManager.default.removeItem(at: folder) }
         let script = try script(#"echo "{\"value\":\"$1\",\"caption\":\"$NESOS_WIDGET $(basename "$PWD")\"}""#, in: folder)
-        let content = try await WidgetsModel.execute(script, action: "a b; $(id)").get()
+        let content = try await WidgetsModel.execute(script, ["a b; $(id)"]).get()
         #expect(content.value?.text == "a b; $(id)")
         #expect(content.caption?.text == "test.sh \(folder.lastPathComponent)")
     }
@@ -76,6 +76,48 @@ struct WidgetsTests {
         let content = try await WidgetsModel.execute(try #require(model.pages.first)).get()
         #expect(content.rows?.count == 3)
         #expect(content.progress != nil)
+    }
+
+    @Test func theClosedIslandGetsAShortText() throws {
+        #expect(try read(#"{"value":"41 h 56","compact":"42 h"}"#).glance == "42 h")
+        #expect(try read(#"{"value":612}"#).glance == "612")
+        #expect(try read(#"{"rows":[{"label":"A","value":"OK"}]}"#).glance == "OK")
+        #expect(try read("{}").glance == nil)
+        let long = WidgetPin(file: "a.sh", name: "A", content: try read(#"{"value":"a very long value indeed"}"#), hasFailed: false)
+        #expect(long.text == "a very long valu")
+        #expect(WidgetPin(file: "a.sh", name: "A", content: nil, hasFailed: true).color == .orange)
+    }
+
+    @Test func onlyAWidgetThatIsOnCanBePinned() throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        _ = try script("echo {}", in: folder)
+        var saved: [String?] = []
+        let model = WidgetsModel(folder: folder, active: ["test.sh"], savePinned: { saved.append($0) }) { _ in }
+        model.scan()
+        #expect(model.pin == nil)
+        model.setPinned("test.sh")
+        #expect(model.pin?.file == "test.sh")
+        model.setActive("test.sh", false)
+        #expect(model.pin == nil)
+        try model.remove("test.sh").map { try FileManager.default.removeItem(at: $0) }
+        #expect(model.pinned == nil)
+        #expect(saved == ["test.sh", nil])
+    }
+
+    @Test func whatIsTypedWaitsForTheScript() async throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let script = try script(#"sleep 0.2; [ -n "$1" ] && echo "$1:$2" >> log; echo "{\"input\":{\"action\":\"add\"}}""#, in: folder)
+        let model = WidgetsModel(folder: folder, active: ["test.sh"]) { _ in }
+        model.scan()
+        model.run(script)
+        model.run(script, action: "add", text: "one; $(id)")
+        model.run(script, action: "add", text: "-n two")
+        let log = folder.appending(path: "log")
+        for _ in 0..<60 where (try? String(contentsOf: log, encoding: .utf8))?.contains("two") != true { try await Task.sleep(for: .milliseconds(50)) }
+        #expect(try String(contentsOf: log, encoding: .utf8) == "add:one; $(id)\nadd:-n two\n")
+        #expect(model.states["test.sh"]?.content?.input?.action == "add")
     }
 
     @Test func newScriptsWaitForPermission() throws {

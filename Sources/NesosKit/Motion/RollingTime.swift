@@ -1,5 +1,18 @@
 import SwiftUI
 
+/// Time since a date. Takes only the room it needs, unlike `Text(_:style: .timer)`.
+public struct ElapsedText: View {
+    let start: Date
+
+    public init(since start: Date) { self.start = start }
+
+    public var body: some View {
+        TimelineView(.periodic(from: start, by: 1)) { timeline in
+            Text(verbatim: CountdownText.format(max(Int(timeline.date.timeIntervalSince(start) + 0.05), 0))).monospacedDigit()
+        }
+    }
+}
+
 /// A countdown whose digits roll. Takes only the room it needs, unlike `Text(timerInterval:)`.
 public struct CountdownText: View {
     let end: Date

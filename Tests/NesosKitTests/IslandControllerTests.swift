@@ -167,6 +167,65 @@ struct IslandRankingTests {
         IslandActivity(key: key, priority: priority, lifetime: lifetime) { EmptyView() } trailing: { EmptyView() }
     }
 
+    @Test func ambientStaysBehindEverythingAndOutOfTheBubble() {
+        let controller = IslandController(hoverInDelay: .zero, hoverOutDelay: .zero)
+        controller.featureOrder = ["widgets", "music"]
+        controller.present(activity("pin", .ambient), from: "widgets")
+        #expect(controller.current?.id.key == "pin")
+        controller.present(activity("song", .low), from: "music")
+        #expect(controller.current?.id.key == "song")
+        #expect(controller.secondary == nil)
+    }
+
+    @Test func anAnnouncementShowsItsLineThenSettles() {
+        let controller = IslandController(hoverInDelay: .zero, hoverOutDelay: .zero)
+        let alert = IslandActivity(key: "a", priority: .critical, lifetime: .transient(.seconds(60))) { Text("L") } trailing: { Text("R") }
+            .peek { Text("Line") }.announcing()
+        controller.present(activity("song", .low), from: "music")
+        controller.present(alert, from: "wifi")
+        #expect(controller.mode == .peek)
+        controller.isLocked = true
+        #expect(controller.mode == .compact, "no text while the Mac is locked")
+        controller.isLocked = false
+        controller.dismiss(ActivityID(feature: "wifi", key: "a"))
+        #expect(controller.mode == .compact)
+        #expect(controller.announced == nil)
+    }
+
+    @Test func updatesDoNotAnnounceAgain() {
+        let controller = IslandController(hoverInDelay: .zero, hoverOutDelay: .zero)
+        func export() -> IslandActivity { activity("export", .normal).peek { Text("Export") }.announcing() }
+        controller.present(export(), from: "api")
+        #expect(controller.announced != nil)
+        controller.present(activity("other", .normal), from: "api")
+        controller.dismiss(ActivityID(feature: "api", key: "export"))
+        controller.present(activity("export", .normal), from: "api")
+        controller.present(export(), from: "api")
+        #expect(controller.announced == nil)
+    }
+
+    @Test func privateActivitiesHideWhileLocked() {
+        let controller = IslandController(hoverInDelay: .zero, hoverOutDelay: .zero)
+        controller.present(activity("message", .critical).hiddenOnLockScreen(), from: "messages")
+        controller.present(activity("song", .low), from: "music")
+        #expect(controller.current?.id.key == "message")
+        controller.isLocked = true
+        #expect(controller.current?.id.key == "song")
+    }
+
+    @Test func staysOpenWhileSomeoneTypes() async throws {
+        let controller = IslandController(hoverInDelay: .zero, hoverOutDelay: .zero)
+        controller.setHovering(true)
+        try await waitUntil { controller.isExpanded }
+        controller.isTyping = true
+        controller.setHovering(false)
+        try await Task.sleep(for: .milliseconds(80))
+        #expect(controller.isExpanded)
+        controller.isTyping = false
+        try await waitUntil { !controller.isExpanded }
+        #expect(!controller.isExpanded)
+    }
+
     @Test func swipeUpHidesAndSwipeDownRestores() {
         let controller = IslandController()
         controller.present(activity("song", .normal), from: "music")

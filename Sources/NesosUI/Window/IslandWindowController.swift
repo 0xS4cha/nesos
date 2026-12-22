@@ -8,7 +8,7 @@ public final class IslandWindowController {
     private let host: FeatureHost
     private var panel: IslandPanel?
     private let notchSpace = NotchSpace()
-    private lazy var lockPanel = LockScreenPanel(controller: controller, space: notchSpace)
+    private lazy var lockPanel = LockScreenPanel(controller: controller, host: host, space: notchSpace)
     private var screen: NSScreen?
     private var geometry: NotchGeometry?
     private var style: IslandStyle = .automatic
@@ -17,6 +17,7 @@ public final class IslandWindowController {
     private var armed: IslandSwipe.Outcome?
     private var eventMonitors: [Any] = []
     private var isPointerNear = true
+    private var isFollowingKeyboard = false
     private var dragChangeCount = NSPasteboard(name: .drag).changeCount
     private var observers: [any NSObjectProtocol] = []
 
@@ -81,6 +82,7 @@ public final class IslandWindowController {
             height: canvas.height
         )
         let panel = self.panel ?? IslandPanel(contentRect: frame)
+        panel.typingChanged = { [controller] in controller.isTyping = $0 }
         panel.setFrame(frame, display: true)
         panel.contentView = IslandHostingView(
             rootView: IslandRootView(controller: controller, host: host, geometry: geometry)
@@ -90,9 +92,20 @@ public final class IslandWindowController {
 
         self.panel = panel
         hideFromCapture()
+        if !isFollowingKeyboard {
+            isFollowingKeyboard = true
+            returnKeyboardOnClose()
+        }
         self.screen = screen
         self.geometry = geometry
         controller.companion.origin = CGPoint(x: screen.frame.midX, y: screen.frame.maxY - geometry.topInset)
+    }
+
+    private func returnKeyboardOnClose() {
+        let isExpanded = withObservationTracking { controller.isExpanded } onChange: { [weak self] in
+            Task { @MainActor in self?.returnKeyboardOnClose() }
+        }
+        if !isExpanded { panel?.returnKeyboard() }
     }
 
     /// Follows what the activities ask for.
@@ -208,12 +221,11 @@ public final class IslandWindowController {
         let isNear = panel.frame.insetBy(dx: -20, dy: -20).contains(NSEvent.mouseLocation)
         defer { isPointerNear = isNear }
         guard isNear || isPointerNear else { return }
-        let slotWidth = controller.current?.activity.compactWidth ?? IslandLayout.compactSlotWidth
+        let slotWidth = controller.slotWidth
         let banner = controller.current?.activity.banner?.size
         let isBare = controller.current == nil && (controller.mode == .idle || controller.mode == .peek)
         let mode = (geometry.isFloating || !controller.hidden.isEmpty) && isBare ? .compact : controller.mode
-        let peek: IslandLayout.Peek = controller.current?.activity.peek == nil
-            ? .swell(hasActivity: controller.current != nil) : .line
+        let peek = controller.peekShape
         let island = IslandLayout.frame(for: mode, in: geometry, slotWidth: slotWidth, peek: peek, banner: banner, screen: screen.frame)
         let inside = island.insetBy(dx: -2, dy: -2).contains(NSEvent.mouseLocation)
         let onBubble = !inside && (controller.mode == .compact || controller.mode == .peek) && controller.secondary.map { secondary in

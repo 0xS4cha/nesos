@@ -1,3 +1,4 @@
+import CoreGraphics
 import Observation
 
 @MainActor
@@ -30,10 +31,34 @@ public final class IslandController: ActivitySink {
     }
 
     public private(set) var isPeeking = false
+    /// The activity whose line shows by itself.
+    public private(set) var announced: ActivityID?
+    @ObservationIgnored private var announcement: Task<Void, Never>?
+    public static let announcementTime = Duration.seconds(4)
+
+    /// Only what others may see shows, and no line of text.
+    public var isLocked = false
+
+    /// What the content of the closed island needs, once it has been laid out.
+    public private(set) var slotWidths: [ActivityID: CGFloat] = [:]
+    public private(set) var lineWidths: [ActivityID: CGFloat] = [:]
+
+    public func measured(slot width: CGFloat, of id: ActivityID) {
+        if entries[id] != nil, abs((slotWidths[id] ?? 0) - width) > 0.5 { slotWidths[id] = width }
+    }
+
+    public func measured(line width: CGFloat, of id: ActivityID) {
+        if entries[id] != nil, abs((lineWidths[id] ?? 0) - width) > 0.5 { lineWidths[id] = width }
+    }
+
     /// How long the peek lasts before the island opens. Nil opens it at once.
     @ObservationIgnored public var peekTime: Duration?
     /// Keeps the island open a while when the pointer leaves, such as for a menu.
     @ObservationIgnored public var holdsOpen = false
+    /// Someone types in the open island: it waits for them, wherever the pointer is.
+    @ObservationIgnored public var isTyping = false {
+        didSet { if oldValue, !isTyping, !isHovering { scheduleHover() } }
+    }
     public let pull = IslandPull()
     public let companion = Companion()
 
@@ -77,7 +102,7 @@ public final class IslandController: ActivitySink {
 
     public var ranked: [Entry] {
         entries.values
-            .filter { !hidden.contains($0.id) }
+            .filter { !hidden.contains($0.id) && (!isLocked || $0.activity.showsOnLockScreen) }
             .sorted { rank($0) > rank($1) }
     }
 
@@ -85,18 +110,20 @@ public final class IslandController: ActivitySink {
 
     public var hidesFromCapture: Bool { entries.values.contains { $0.activity.isHiddenFromCapture } }
 
-    public var secondary: Entry? { ranked.dropFirst().first }
+    public var secondary: Entry? { ranked.dropFirst().first { $0.activity.priority > .ambient } }
 
     private func rank(_ entry: Entry) -> (Int, Int, ActivityPriority, Int) {
-        let isAlert = entry.id == focused ? 3 : entry.activity.banner != nil ? 2 : entry.activity.priority >= .critical ? 1 : 0
+        let isAlert = entry.id == focused ? 3 : entry.activity.banner != nil ? 2 : entry.activity.priority >= .critical ? 1
+            : entry.activity.priority <= .ambient ? -1 : 0
         let userRank = featureOrder.firstIndex(of: entry.id.feature).map { featureOrder.count - $0 } ?? 0
         return (isAlert, userRank, entry.activity.priority, entry.sequence)
     }
 
     public var mode: IslandMode {
         if isExpanded { return .expanded }
-        if isPeeking { return .peek }
-        return current == nil ? .idle : .compact
+        guard let current else { return isPeeking ? .peek : .idle }
+        if isLocked { return .compact }
+        return isPeeking || (announced == current.id && current.activity.peek != nil) ? .peek : .compact
     }
 
     public func present(_ activity: IslandActivity, from feature: FeatureID) {
@@ -114,12 +141,27 @@ public final class IslandController: ActivitySink {
         } else {
             companion.forget(id)
         }
+        if activity.announces, previous == nil || activity.lifetime != .persistent { announce(id, lifetime: activity.lifetime) }
         scheduleExpiration(for: id, lifetime: activity.lifetime)
+    }
+
+    private func announce(_ id: ActivityID, lifetime: ActivityLifetime) {
+        announcement?.cancel()
+        announced = id
+        guard lifetime == .persistent else { return }
+        announcement = Task { [weak self] in
+            try? await Task.sleep(for: Self.announcementTime)
+            guard !Task.isCancelled else { return }
+            self?.announced = nil
+        }
     }
 
     public func dismiss(_ id: ActivityID) {
         expirations.removeValue(forKey: id)?.cancel()
         entries[id] = nil
+        slotWidths[id] = nil
+        lineWidths[id] = nil
+        if announced == id { announced = nil }
         hidden.remove(id)
         companion.forget(id)
     }
@@ -157,6 +199,7 @@ public final class IslandController: ActivitySink {
     }
 
     private func leave() {
+        guard !isTyping else { return }
         let delay = isPeeking ? min(hoverOutDelay, .milliseconds(120)) : holdsOpen ? .seconds(4) : hoverOutDelay
         hoverTask = Task { [weak self] in
             try? await Task.sleep(for: delay)
@@ -192,7 +235,7 @@ public final class IslandController: ActivitySink {
     }
 
     public func collapseIfIdle() {
-        guard !isHovering, !isDraggingFiles else { return }
+        guard !isHovering, !isDraggingFiles, !isTyping else { return }
         hoverTask?.cancel()
         isExpanded = false
     }

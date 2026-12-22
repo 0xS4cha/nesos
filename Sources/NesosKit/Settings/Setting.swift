@@ -93,6 +93,9 @@ public enum IslandSettings {
     public static let widgetStyle = Setting(key: "island.widgetStyle", default: WidgetStyle.followSystem.rawValue)
     public static let showsMenuBarIcon = Setting(key: "app.menuBarIcon", default: true)
     public static let showsOnLockScreen = Setting(key: "island.lockScreen", default: true)
+    /// The features the user took off the lock screen, separated by commas.
+    public static let hiddenOnLockScreen = Setting(key: "island.lockScreenHidden", default: "")
+    public static let showsEventTitlesWhenLocked = Setting(key: "island.lockScreenEventTitles", default: false)
     public static let opensOnLockScreen = Setting(key: "island.opensWhenLocked", default: false)
     public static let onboardingRevision = Setting(key: "app.onboardingRevision", default: 0)
 }

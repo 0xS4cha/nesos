@@ -63,15 +63,12 @@ private extension IslandActivity {
             accent: tint,
             compactWidth: 110
         ) {
-            HStack(spacing: 6) {
-                Image(systemName: symbol).foregroundStyle(tint)
-                Text(title).truncationMode(.tail)
-            }
+            Image(systemName: symbol).foregroundStyle(tint)
         } trailing: {
-            Text(state.link == .offline ? "Disconnected" : "Connected")
-                .foregroundStyle(tint)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            Text(state.link == .offline ? "Offline" : "Connected")
         }
+        .peek { Text(verbatim: title) }
+        .announcing(state.link != .offline && title != String(localized: "Connected"))
     }
 
     static func vpn(on: Bool) -> Self {
@@ -87,7 +84,7 @@ private extension IslandActivity {
                 Text("VPN")
             }
         } trailing: {
-            Text(on ? "Connected" : "Off").foregroundStyle(on ? .blue : .secondary)
+            Text(on ? "Connected" : "Off")
         }
     }
 }

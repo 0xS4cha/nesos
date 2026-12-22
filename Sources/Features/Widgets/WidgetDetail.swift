@@ -110,7 +110,13 @@ struct WidgetDetail: View {
                 Button("See What Changes") { Task { await openCode(of: listed, isUpdate: true) } }
             }
         }
-        if script != nil, isActive, host.isEnabled(feature) { homeRow }
+        if script != nil, isActive, host.isEnabled(feature) {
+            homeRow
+            Toggle(isOn: Binding { model.pinned == file } set: { model.setPinned($0 ? file : nil) }) {
+                Text("In the closed island")
+                Text("Its value stays beside the notch when nothing else is going on. One widget at a time.")
+            }
+        }
         if let failure { Text(verbatim: failure).foregroundStyle(.red) }
     }
 

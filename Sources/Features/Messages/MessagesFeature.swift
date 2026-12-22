@@ -71,21 +71,24 @@ private extension IslandActivity {
         return IslandActivity(
             key: "message",
             priority: .critical,
-            lifetime: .transient(.seconds(6)),
-            compactWidth: 130
+            lifetime: .transient(.seconds(6))
         ) {
-            HStack(spacing: 6) {
-                AppIcon(bundleID: notice.bundleID).frame(width: 18, height: 18).islandHero("message.icon")
-                Text(notice.title).lineLimit(1).truncationMode(.tail)
-            }
+            AppIcon(bundleID: notice.bundleID).frame(width: 20, height: 20).islandHero("message.icon")
         } trailing: {
             Image(systemName: "message.fill")
                 .foregroundStyle(.green)
-                .frame(maxWidth: .infinity, alignment: .trailing)
         } expanded: {
             MessageCard(notice: notice, showsPreview: preview)
         }
         .hero("message.icon") { _ in AppIcon(bundleID: notice.bundleID) }
+        .peek {
+            HStack(spacing: 6) {
+                Text(verbatim: notice.title).fontWeight(.semibold).foregroundStyle(.white)
+                if preview { Text(verbatim: notice.body.replacingOccurrences(of: "\n", with: " ")) }
+            }
+        }
+        .announcing()
+        .hiddenOnLockScreen()
     }
 }
 

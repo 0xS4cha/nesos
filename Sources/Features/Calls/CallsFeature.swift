@@ -48,6 +48,27 @@ public final class CallsFeature: IslandFeature {
         )]
     }
 
+    public func makeLockItems() -> [LockItem] {
+        guard let since = model.shownSince else { return [] }
+        return [LockItem(id: descriptor.id, rank: .call, title: model.appName) {
+            CallIcon(model: model).frame(width: 34, height: 34)
+        } card: { [model] in
+            HStack(spacing: 14) {
+                CallIcon(model: model).frame(width: 54, height: 54)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: model.appName).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                    ElapsedText(since: since).font(.system(size: 13, weight: .medium)).foregroundStyle(.green)
+                }
+                Spacer(minLength: 0)
+                LockButton(
+                    systemImage: model.isMuted ? "mic.slash.fill" : "mic.fill", help: model.isMuted ? "Unmute" : "Mute",
+                    tint: model.isMuted ? .red : nil, action: model.toggleMute
+                )
+                .disabled(!model.canMute)
+            }
+        }]
+    }
+
     public func run(in context: IslandContext) async {
         self.context = context
         var activeSince: Date?
@@ -83,6 +104,8 @@ final class CallModel {
     private(set) var state = CallMonitor.State(microphoneInUse: false, cameraInUse: false, isMuted: false)
     private(set) var app: NSRunningApplication?
     private(set) var since = Date.now
+    /// Nil outside a call.
+    private(set) var shownSince: Date?
     private(set) var canMute = true
     private(set) var isMutedInApp = false
 
@@ -93,6 +116,7 @@ final class CallModel {
         if self.state != state { self.state = state }
         self.app = app
         self.since = since
+        if shownSince != since { shownSince = since }
         return isNew
     }
 
@@ -102,6 +126,7 @@ final class CallModel {
     }
 
     func end() {
+        shownSince = nil
         app = nil
         isMutedInApp = false
     }
@@ -134,8 +159,6 @@ private extension IslandActivity {
             Image(systemName: isMuted ? "mic.slash.fill" : "mic.fill").foregroundStyle(tint)
         } trailing: {
             Text(!worked ? "Can't mute" : isMuted ? "Muted" : "Unmuted")
-                .foregroundStyle(tint)
-                .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 
@@ -143,9 +166,7 @@ private extension IslandActivity {
         IslandActivity(key: "call", priority: .high, accent: .green, compactWidth: 64) {
             CallBadge(model: model)
         } trailing: {
-            Text(model.since, style: .timer)
-                .foregroundStyle(.green)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            ElapsedText(since: model.since)
         } expanded: {
             CallPage(model: model)
         }

@@ -9,17 +9,15 @@ extension IslandActivity {
     ) -> Self {
         let priority: ActivityPriority = lifetime == .persistent ? .normal : .critical
         return IslandActivity(key: key, priority: priority, lifetime: lifetime, accent: item.tint, compactWidth: 120) {
-            HStack(spacing: 7) {
-                ScriptGlyph(item: item).frame(width: 17, height: 17)
-                Text(verbatim: item.title).lineLimit(1).truncationMode(.tail)
-            }
+            ScriptBadge(item: item)
         } trailing: {
             ScriptStatus(item: item)
-                .frame(maxWidth: .infinity, alignment: .trailing)
         } expanded: {
             ScriptCard(item: item) { dismiss(key) }
         }
         .bubble { ScriptBubble(item: item) }
+        .peek { Text(verbatim: item.title) }
+        .announcing()
         .onStop { dismiss(key) }
         .fitted(to: item.isProgress ? 116 : 94)
         .mood(item.mood)
@@ -28,18 +26,16 @@ extension IslandActivity {
     static func question(_ request: APIRequest, key: String, answer: @escaping (APIDecision?) -> Void) -> Self {
         let item = ScriptItem(title: request.title ?? "", icon: request.icon ?? "questionmark", color: request.color, state: .waiting)
         return IslandActivity(key: key, priority: .critical, accent: item.tint, compactWidth: 120) {
-            HStack(spacing: 7) {
-                ScriptGlyph(item: item).frame(width: 17, height: 17)
-                Text(verbatim: item.title).lineLimit(1).truncationMode(.tail)
-            }
+            ScriptBadge(item: item)
         } trailing: {
             ScriptStatus(item: item)
-                .frame(maxWidth: .infinity, alignment: .trailing)
         } expanded: {
             QuestionCard(item: item, details: Invisibles.reveal(request.body ?? ""), answer: answer)
                 .id(key)
         }
         .bubble { ScriptBubble(item: item) }
+        .peek { Text(verbatim: item.title) }
+        .announcing()
         .mood(.asking)
         .hiddenOnLockScreen()
     }
@@ -67,6 +63,18 @@ private struct ScriptGlyph: View {
     }
 }
 
+private struct ScriptBadge: View {
+    let item: ScriptItem
+
+    var body: some View {
+        if case .progress(let value) = item.state {
+            RingIcon(systemImage: item.icon, progress: .level(value), tint: item.tint)
+        } else {
+            ScriptGlyph(item: item).frame(width: 17, height: 17)
+        }
+    }
+}
+
 private struct ScriptBubble: View {
     let item: ScriptItem
 
@@ -87,18 +95,15 @@ private struct ScriptStatus: View {
         case .message:
             EmptyView()
         case .waiting:
-            Text("Needs you").foregroundStyle(item.tint)
+            Text("Needs you")
         case .running:
             ProgressView().controlSize(.mini).tint(item.tint)
         case .progress(let value):
-            HStack(spacing: 6) {
-                Text(value, format: .percent.precision(.fractionLength(0))).foregroundStyle(item.tint)
-                LevelRing(value: value, tint: item.tint, lineWidth: 2.5).frame(width: 16, height: 16)
-            }
+            Text(value, format: .percent.precision(.fractionLength(0)))
         case .succeeded:
-            Text("Done").foregroundStyle(.green)
+            Text("Done")
         case .failed:
-            Text("Failed").foregroundStyle(.red)
+            Text("Failed")
         }
     }
 }

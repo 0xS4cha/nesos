@@ -37,6 +37,13 @@ struct ExpandedView: View {
             guard let page = home.first(where: { $0.id == id }) else { continue }
             pages.append(Page(id: page.id, systemImage: page.systemImage, view: page.view))
         }
+        if let first = current?.activity.page {
+            if let index = pages.firstIndex(where: { $0.id == first }) {
+                pages.insert(pages.remove(at: index), at: 0)
+            } else if let page = home.first(where: { $0.id == first }) {
+                pages.insert(Page(id: page.id, systemImage: page.systemImage, view: page.view), at: 0)
+            }
+        }
         return pages
     }
 

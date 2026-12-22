@@ -129,22 +129,6 @@
         }
       }
     },
-    "%lld sessions": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld sesiones"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld sessions"
-          }
-        }
-      }
-    },
     "%lld words, about %@": {
       "localizations": {
         "en": {
@@ -452,22 +436,6 @@
         }
       }
     },
-    "A lock that opens in the notch when you unlock your Mac.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un candado que se abre en el notch al desbloquear el Mac."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un cadenas qui s'ouvre dans l'encoche quand tu déverrouilles ton Mac."
-          }
-        }
-      }
-    },
     "A new version is available.": {
       "localizations": {
         "es": {
@@ -528,6 +496,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "À propos"
+          }
+        }
+      }
+    },
+    "Above your password. Anyone in front of your Mac can see it. Messages, Claude Code and builds never show.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au-dessus de ton mot de passe. Toute personne devant ton Mac peut la voir. Les messages, Claude Code et les builds n’y apparaissent jamais."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encima de tu contraseña. Cualquiera que esté delante de tu Mac puede verla. Los mensajes, Claude Code y las compilaciones nunca aparecen."
           }
         }
       }
@@ -3701,6 +3685,22 @@
         }
       }
     },
+    "In the closed island": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans l’île fermée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En la isla cerrada"
+          }
+        }
+      }
+    },
     "In the island": {
       "localizations": {
         "es": {
@@ -3941,6 +3941,22 @@
         }
       }
     },
+    "Its value stays beside the notch when nothing else is going on. One widget at a time.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sa valeur reste à côté de l’encoche quand il ne se passe rien d’autre. Un seul widget à la fois."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Su valor se queda junto al notch cuando no pasa nada más. Un solo widget a la vez."
+          }
+        }
+      }
+    },
     "Join": {
       "localizations": {
         "es": {
@@ -4023,16 +4039,16 @@
     },
     "Kept in your keychain": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rangé dans ton trousseau"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Se guarda en tu llavero"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rangé dans ton trousseau"
           }
         }
       }
@@ -4225,6 +4241,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Localisation"
+          }
+        }
+      }
+    },
+    "Lock Screen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écran verrouillé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pantalla bloqueada"
           }
         }
       }
@@ -5467,6 +5499,22 @@
         }
       }
     },
+    "One more minute": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une minute de plus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un minuto más"
+          }
+        }
+      }
+    },
     "Only features that are on have a page. What is live, such as a call or a timer, always comes first. At a Glance is a page of blocks to choose in the island, with its pencil.": {
       "localizations": {
         "es": {
@@ -6107,6 +6155,22 @@
         }
       }
     },
+    "Pinned widget": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget épinglé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widget fijado"
+          }
+        }
+      }
+    },
     "Plan to approve": {
       "localizations": {
         "es": {
@@ -6139,18 +6203,18 @@
         }
       }
     },
-    "Play a sound": {
+    "Play a sound when unlocking": {
       "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reproducir un sonido"
-          }
-        },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jouer un son"
+            "value": "Jouer un son au déverrouillage"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproducir un sonido al desbloquear"
           }
         }
       }
@@ -7083,6 +7147,22 @@
         }
       }
     },
+    "Show a card on the lock screen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher une carte sur l’écran verrouillé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar una tarjeta en la pantalla bloqueada"
+          }
+        }
+      }
+    },
     "Show in Finder": {
       "localizations": {
         "es": {
@@ -7211,22 +7291,6 @@
         }
       }
     },
-    "Show the live activity on the lock screen": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mostrar la actividad en curso en la pantalla bloqueada"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher l'activité en cours sur l'écran verrouillé"
-          }
-        }
-      }
-    },
     "Show the message text": {
       "localizations": {
         "es": {
@@ -7255,6 +7319,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher le prochain événement"
+          }
+        }
+      }
+    },
+    "Show the title of the event": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher le titre de l’événement"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar el título del evento"
           }
         }
       }
@@ -8011,22 +8091,6 @@
         }
       }
     },
-    "The player, a timer or a call stay within reach while the Mac is locked.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El reproductor, un temporizador o una llamada siguen a mano con el Mac bloqueado."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le lecteur, un minuteur ou un appel restent accessibles quand le Mac est verrouillé."
-          }
-        }
-      }
-    },
     "The pointer shows one line, such as the track or the time left. The island opens if it stays, or on click.": {
       "localizations": {
         "es": {
@@ -8502,6 +8566,22 @@
         }
       }
     },
+    "Type here": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écris ici"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Escribe aquí"
+          }
+        }
+      }
+    },
     "Type it…": {
       "localizations": {
         "es": {
@@ -8530,22 +8610,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sous l’encoche"
-          }
-        }
-      }
-    },
-    "Unlock": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Desbloqueo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déverrouillage"
           }
         }
       }
@@ -9426,6 +9490,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tes dernières captures et enregistrements, à copier, partager ou glisser ailleurs."
+          }
+        }
+      }
+    },
+    "Your music, timer or next event while the Mac is locked, and a lock that opens in the notch.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta musique, ton minuteur ou ton prochain événement quand le Mac est verrouillé, et un cadenas qui s’ouvre dans l’encoche."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu música, temporizador o próximo evento con el Mac bloqueado, y un candado que se abre en el notch."
           }
         }
       }

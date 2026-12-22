@@ -50,7 +50,7 @@ public final class ShelfFeature: IslandFeature {
         ) {
             Image(systemName: "tray.and.arrow.down.fill").foregroundStyle(.blue)
         } trailing: {
-            Text("+\(count)").foregroundStyle(.blue)
+            Text("+\(count)")
         })
     }
 }

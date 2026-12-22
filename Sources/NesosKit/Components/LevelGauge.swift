@@ -37,7 +37,7 @@ public extension IslandActivity {
         } trailing: {
             switch LevelStyle(rawValue: IslandSettings.levelStyle.value) ?? .bar {
             case .bar:
-                LevelGauge(value: value, tint: tint)
+                LevelGauge(value: value, tint: tint).frame(width: 56)
             case .ring:
                 LevelRing(value: value, tint: tint, lineWidth: 2.5)
                     .frame(width: 18, height: 18)

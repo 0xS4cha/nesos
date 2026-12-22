@@ -40,9 +40,7 @@ private extension IslandActivity {
                 .foregroundStyle(.red)
                 .symbolEffect(.pulse, options: .repeating)
         } trailing: {
-            Text(start, style: .timer)
-                .foregroundStyle(.red)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            ElapsedText(since: start)
         } expanded: {
             HStack(spacing: 16) {
                 Image(systemName: "record.circle")

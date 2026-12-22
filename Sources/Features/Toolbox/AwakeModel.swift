@@ -68,16 +68,10 @@ private extension IslandActivity {
         IslandActivity(key: "awake", priority: .low, accent: AwakeModel.tint, compactWidth: 54) {
             Image(systemName: "cup.and.saucer.fill").foregroundStyle(AwakeModel.tint)
         } trailing: {
-            Group {
-                switch model.mode {
-                case .until(let end):
-                    Text(timerInterval: Date.now...max(end, .now), countsDown: true)
-                default:
-                    Image(systemName: "infinity")
-                }
+            switch model.mode {
+            case .until(let end): CountdownText(until: end, isQuiet: true)
+            default: Image(systemName: "infinity")
             }
-            .foregroundStyle(AwakeModel.tint)
-            .frame(maxWidth: .infinity, alignment: .trailing)
         } expanded: {
             model.page
         }

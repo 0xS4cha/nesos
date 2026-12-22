@@ -10,6 +10,15 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
         var color: WidgetColor?
         var progress: Double?
         var url: WidgetLink?
+        var action: String?
+    }
+
+    /// A line to type in. The script runs again with the action, then the text, as its arguments.
+    struct Input: Decodable, Equatable, Sendable {
+        var placeholder: WidgetText?
+        var action: String
+
+        static let maximumLength = 1000
     }
 
     struct Action: Decodable, Equatable, Sendable {
@@ -28,6 +37,11 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
     var color: WidgetColor?
     var value: WidgetText?
     var caption: WidgetText?
+    /// What the closed island shows, when the value is too long for it.
+    var compact: WidgetText?
+    /// A paragraph, above the rows.
+    var text: WidgetText?
+    var input: Input?
     var progress: Double?
     var chart: [Double]?
     var rows: [Row]?
@@ -36,6 +50,11 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
 
     var interval: Duration {
         .seconds(min(max(refresh ?? 60, Self.refreshRange.lowerBound), Self.refreshRange.upperBound))
+    }
+
+    /// The few characters that fit beside the notch.
+    var glance: String? {
+        (compact ?? value ?? rows?.first?.value).map { String($0.text.prefix(16)) }
     }
 
     var hasSummary: Bool { value != nil || caption != nil || progress != nil || chart != nil }
@@ -105,7 +124,7 @@ nonisolated struct WidgetText: Decodable, Equatable, Sendable {
     init(from decoder: any Decoder) throws {
         let container = try decoder.singleValueContainer()
         if let text = try? container.decode(String.self) {
-            self.text = String(text.prefix(500))
+            self.text = String(text.prefix(4000))
         } else if let number = try? container.decode(Int.self) {
             text = number.formatted()
         } else {

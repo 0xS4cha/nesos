@@ -59,6 +59,10 @@ final class WidgetsModel {
     /// The fingerprint of each script installed from the gallery, by file name.
     private(set) var installed: [String: String]
 
+    /// The widget whose value stays in the closed island.
+    private(set) var pinned: String?
+    @ObservationIgnored private let savePinned: (String?) -> Void
+
     /// Read once from the keychain, by account.
     private var secrets: [String: String] = [:]
     /// Filled while views are drawn, so it must not make them draw again.
@@ -68,17 +72,22 @@ final class WidgetsModel {
     @ObservationIgnored private let save: ([String]) -> Void
     @ObservationIgnored private var due: [String: ContinuousClock.Instant] = [:]
     @ObservationIgnored private var tasks: [String: Task<Void, Never>] = [:]
+    /// What the user asked for while the script was running, in order.
+    @ObservationIgnored private var waiting: [String: [[String]]] = [:]
 
     @ObservationIgnored private var reruns: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private let saveInstalled: ([String: String]) -> Void
     @ObservationIgnored private let saveLibrary: (Library) -> Void
 
     init(
-        folder: URL, active: [String], installed: [String: String] = [:], library: Library = Library(),
+        folder: URL, active: [String], pinned: String? = nil, installed: [String: String] = [:], library: Library = Library(),
         secretStore: any SecretStore = KeychainStore(),
+        savePinned: @escaping (String?) -> Void = { _ in },
         saveInstalled: @escaping ([String: String]) -> Void = { _ in }, saveLibrary: @escaping (Library) -> Void = { _ in },
         save: @escaping ([String]) -> Void
     ) {
+        self.pinned = pinned
+        self.savePinned = savePinned
         self.installed = installed
         self.library = library
         self.secretStore = secretStore
@@ -94,6 +103,23 @@ final class WidgetsModel {
     }
 
     var canTurnOnMore: Bool { pages.count < Self.maximumActive }
+
+    /// Only one at a time: there is no room for more beside the notch.
+    func setPinned(_ id: String?) {
+        guard id != pinned else { return }
+        pinned = id
+        savePinned(id)
+    }
+
+    /// Nil when the pinned widget is off.
+    var pin: WidgetPin? {
+        guard let pinned, let script = pages.first(where: { $0.id == pinned }) else { return nil }
+        let state = states[pinned]
+        return WidgetPin(
+            file: pinned, name: library.cards[pinned]?.card().name ?? script.name,
+            content: state?.content, hasFailed: state?.failure != nil
+        )
+    }
 
     func setActive(_ id: String, _ isActive: Bool) {
         if isActive {
@@ -118,11 +144,19 @@ final class WidgetsModel {
         for script in pages where due[script.id].map({ $0 <= .now }) ?? true { run(script) }
     }
 
-    func run(_ script: WidgetScript, action: String? = nil) {
-        guard tasks[script.id] == nil else { return }
+    func run(_ script: WidgetScript, action: String, text: String? = nil) {
+        run(script, [action] + (text.map { [String($0.prefix(WidgetContent.Input.maximumLength))] } ?? []))
+    }
+
+    func run(_ script: WidgetScript, _ arguments: [String] = []) {
+        guard tasks[script.id] == nil else {
+            // A refresh can be skipped, not what the user did.
+            if !arguments.isEmpty { waiting[script.id, default: []].append(arguments) }
+            return
+        }
         states[script.id, default: State()].isRunning = true
         tasks[script.id] = Task {
-            let result = await Self.execute(script, action: action, options: environment(of: script.id))
+            let result = await Self.execute(script, arguments, options: environment(of: script.id))
             guard !Task.isCancelled else { return }
             tasks[script.id] = nil
             var state = State(content: states[script.id]?.content)
@@ -132,6 +166,10 @@ final class WidgetsModel {
             }
             if states[script.id] != state { states[script.id] = state }
             due[script.id] = .now + (state.content?.interval ?? .seconds(60))
+            if let next = waiting[script.id]?.first {
+                waiting[script.id]?.removeFirst()
+                run(script, next)
+            }
         }
     }
 
@@ -221,6 +259,7 @@ final class WidgetsModel {
         var trashed: NSURL?
         try FileManager.default.trashItem(at: folder.appending(path: file), resultingItemURL: &trashed)
         setActive(file, false)
+        if pinned == file { setPinned(nil) }
         for option in options(of: file) where option.type == .secret {
             let account = Self.account(option, of: file)
             secrets[account] = nil
@@ -266,15 +305,16 @@ final class WidgetsModel {
     private func forget(_ id: String) {
         tasks.removeValue(forKey: id)?.cancel()
         states[id] = nil
+        waiting[id] = nil
         due[id] = nil
     }
 
     nonisolated static func execute(
-        _ script: WidgetScript, action: String? = nil, options: [String: String] = [:]
+        _ script: WidgetScript, _ arguments: [String] = [], options: [String: String] = [:]
     ) async -> Result<WidgetContent, WidgetFailure> {
         do {
             let output = try await CommandRunner.run(
-                script.url, action.map { [$0] } ?? [],
+                script.url, arguments,
                 environment: CommandRunner.environment(
                     adding: options.merging(["NESOS_WIDGET": script.id, "NESOS_LANGUAGE": GalleryWidget.language]) { $1 }
                 ),

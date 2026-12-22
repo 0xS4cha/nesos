@@ -56,13 +56,15 @@ private extension IslandActivity {
             accent: status.isPluggedIn ? .green : nil,
             compactWidth: textSlot
         ) {
-            Text(status.isPluggedIn ? "Charging" : "On Battery")
+            Image(systemName: status.isPluggedIn ? "bolt.fill" : "powerplug").foregroundStyle(tint)
         } trailing: {
             BatteryLevel(status: status, tint: tint)
         } expanded: {
             BatteryDetails(status: status, tint: tint)
         }
         .batteryHero(status, tint: tint)
+        .peek { Text(status.isPluggedIn ? "Charging" : "On Battery") }
+        .announcing()
         .arriving(with: status.isPluggedIn ? .wave : nil)
     }
 
@@ -74,22 +76,26 @@ private extension IslandActivity {
             accent: .green,
             compactWidth: textSlot
         ) {
-            Text("Fully Charged")
+            Image(systemName: "bolt.fill").foregroundStyle(.green)
         } trailing: {
             BatteryLevel(status: status, tint: .green)
         }
+        .peek { Text("Fully Charged") }
+        .announcing()
         .arriving(with: .wave)
     }
 
     static func lowBattery(_ status: BatteryStatus) -> Self {
         IslandActivity(key: lowBatteryKey, priority: .high, accent: .red, compactWidth: textSlot) {
-            Text("Low Battery")
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
         } trailing: {
             BatteryLevel(status: status, tint: .red)
         } expanded: {
             BatteryDetails(status: status, tint: .red)
         }
         .batteryHero(status, tint: .red)
+        .peek { Text("Low Battery") }
+        .announcing()
         .bubble { BatteryGlyph(level: Double(status.level) / 100, tint: .red).frame(width: 20, height: 10) }
         .arriving(with: .shake)
     }
@@ -120,7 +126,7 @@ private struct BatteryLevel: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Text("\(status.level)%").foregroundStyle(tint)
+            Text("\(status.level)%")
             FillingBattery(status: status, tint: tint)
                 .frame(width: 30, height: 15)
                 .islandHero("battery.glyph")

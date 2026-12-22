@@ -119,29 +119,24 @@ private extension IslandActivity {
             accent: .orange,
             compactWidth: 110
         ) {
-            HStack(spacing: 6) {
-                Image(systemName: "externaldrive.fill").foregroundStyle(.orange)
-                Text(drive.name).truncationMode(.middle)
-            }
+            Image(systemName: "externaldrive.fill").foregroundStyle(.orange)
         } trailing: {
             Text(drive.available, format: .byteCount(style: .file))
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .trailing)
         } expanded: {
             DrivesPage(model: model)
         }
+        .peek { Text(verbatim: drive.name).truncationMode(.middle) }
+        .announcing()
     }
 
     static func ejected(_ drive: Drive) -> Self {
         IslandActivity(key: "drive", priority: .critical, lifetime: .transient(.seconds(3)), compactWidth: 110) {
-            HStack(spacing: 6) {
-                Image(systemName: "eject.fill")
-                Text(drive.name).truncationMode(.middle)
-            }
+            Image(systemName: "eject.fill")
         } trailing: {
-            Text("Ejected").foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            Text("Ejected")
         }
+        .peek { Text(verbatim: drive.name).truncationMode(.middle) }
+        .announcing()
     }
 }
 

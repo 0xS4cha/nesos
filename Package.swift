@@ -70,6 +70,6 @@ let package = Package(
         ),
 
         .testTarget(name: "NesosKitTests", dependencies: ["NesosKit", "NesosSystem", "NesosUI"], swiftSettings: strictSwift),
-        .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "FeatureClipboard", "FeatureTimer", "FeatureUpdates", "FeatureToolbox", "FeatureStats", "FeaturePrivacy", "FeatureAppVolume", "FeatureLocalAPI", "FeatureClaude", "FeatureGitHub", "FeatureWidgets", "FeatureTeleprompter", "FeatureMirror", "NesosAPI", "NesosKit", "NesosUI", "NesosSystem"], swiftSettings: strictSwift),
+        .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "FeatureClipboard", "FeatureTimer", "FeatureUpdates", "FeatureToolbox", "FeatureStats", "FeaturePrivacy", "FeatureAppVolume", "FeatureLocalAPI", "FeatureClaude", "FeatureGitHub", "FeatureWidgets", "FeatureTeleprompter", "FeatureMirror", "FeatureCalendar", "NesosAPI", "NesosKit", "NesosUI", "NesosSystem"], swiftSettings: strictSwift),
     ] + features.map(feature)
 )

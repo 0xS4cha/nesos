@@ -7,6 +7,8 @@ import SwiftUI
 
 @Observable
 final class NowPlayingModel {
+    /// While its activity is in the island.
+    var isShown = false
     private(set) var title: String?
     private(set) var artist: String?
     private(set) var duration: Double = 0

@@ -41,8 +41,6 @@ extension IslandActivity {
             Image(systemName: "arrow.down.circle.fill").foregroundStyle(.blue)
         } trailing: {
             UpdateProgress(model: model)
-                .foregroundStyle(.blue)
-                .frame(maxWidth: .infinity, alignment: .trailing)
         } expanded: {
             UpdateCard(model: model)
         }

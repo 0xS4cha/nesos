@@ -5,16 +5,19 @@ import SwiftUI
 
 @MainActor
 final class LockScreenPanel {
-    static let size = CGSize(width: 460, height: 200)
+    /// Room for the card, two columns of glyphs and their shadows.
+    static let size = CGSize(width: 580, height: 170)
 
     private let controller: IslandController
+    private let host: FeatureHost
     private let space: NotchSpace?
     private var panel: IslandPanel?
     private var observers: [any NSObjectProtocol] = []
     private static let logger = Logger(subsystem: "app.nesos", category: "lockScreen")
 
-    init(controller: IslandController, space: NotchSpace?) {
+    init(controller: IslandController, host: FeatureHost, space: NotchSpace?) {
         self.controller = controller
+        self.host = host
         self.space = space
     }
 
@@ -28,6 +31,8 @@ final class LockScreenPanel {
                 MainActor.assumeIsolated { self?.unlocked() }
             },
         ]
+        // To look at it without locking the Mac.
+        if ProcessInfo.processInfo.environment["NESOS_LOCKED"] != nil { locked() }
     }
 
     func stop() {
@@ -37,22 +42,24 @@ final class LockScreenPanel {
     }
 
     private func locked() {
+        controller.isLocked = true
         controller.blocksExpansion = !IslandSettings.opensOnLockScreen.value
         show()
     }
 
     private func unlocked() {
+        controller.isLocked = false
         controller.blocksExpansion = false
         hide()
     }
 
     private func show() {
-        guard IslandSettings.showsOnLockScreen.value, let activity = controller.current?.activity,
-              activity.showsOnLockScreen, activity.expanded != nil, let screen = NSScreen.main ?? NSScreen.screens.first else { return }
+        guard host.isEnabled("lockScreen"), IslandSettings.showsOnLockScreen.value, let screen = NSScreen.main ?? NSScreen.screens.first else { return }
         let size = Self.size
+        // Above the name and the password field, wherever macOS puts them on this screen.
         let frame = NSRect(
             x: screen.frame.midX - size.width / 2,
-            y: screen.frame.minY + screen.frame.height * 0.42,
+            y: screen.frame.minY + max(screen.frame.height * 0.24, 210),
             width: size.width,
             height: size.height
         )
@@ -61,11 +68,11 @@ final class LockScreenPanel {
         panel.canBecomeVisibleWithoutLogin = true
         panel.ignoresMouseEvents = false
         panel.setFrame(frame, display: true)
-        panel.contentView = IslandHostingView(rootView: LockScreenCard(controller: controller))
+        panel.contentView = IslandHostingView(rootView: LockScreenView(host: host))
         panel.orderFrontRegardless()
         if self.panel == nil { space?.adopt(panel) }
         self.panel = panel
-        Self.logger.notice("Lock screen card shown, space \(self.space == nil ? "missing" : "ready", privacy: .public), activity \(self.controller.current?.id.feature.rawValue ?? "none", privacy: .public)")
+        Self.logger.notice("Lock screen shown, space \(self.space == nil ? "missing" : "ready", privacy: .public), \(self.host.lockItems.count) items")
     }
 
     private func hide() {
@@ -73,28 +80,72 @@ final class LockScreenPanel {
     }
 }
 
-private struct LockScreenCard: View {
-    let controller: IslandController
+/// One card, and the others as glyphs beside it. A click on a glyph gives it the card.
+struct LockScreenView: View {
+    let host: FeatureHost
+
+    @AppStorage(IslandSettings.hiddenOnLockScreen.key) private var hidden = IslandSettings.hiddenOnLockScreen.defaultValue
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var chosen: FeatureID?
+
+    private static let gap: CGFloat = 8
 
     var body: some View {
-        let shape = IslandShape(topRadius: 0, bottomRadius: 30, isFloating: true)
-        Group {
-            if let entry = controller.current, entry.activity.showsOnLockScreen, let expanded = entry.activity.expanded {
-                expanded
-                    .id(entry.id)
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 18)
-                    .frame(width: LockScreenPanel.size.width, height: LockScreenPanel.size.height)
-                    .foregroundStyle(.white)
-                    .background(shape.fill(.black.opacity(0.78)))
-                    .overlay(shape.strokeBorder(.white.opacity(0.12), lineWidth: 1))
-                    .clipShape(shape)
-                    .shadow(color: .black.opacity(0.4), radius: 20, y: 8)
-                    .transition(.blurReplace.combined(with: .scale(0.96)))
+        let off = Set(hidden.split(separator: ",").map { FeatureID(String($0)) })
+        let items = host.lockItems.filter { !off.contains($0.id) }
+        let front = items.first { $0.id == chosen } ?? items.first
+        let others = items.filter { $0.id != front?.id }
+        HStack(spacing: Self.gap) {
+            if let front {
+                front.card
+                    .padding(.horizontal, 18)
+                    .frame(width: LockItem.cardSize.width, height: LockItem.cardSize.height)
+                    .lockGlass(cornerRadius: 28)
+                    .id(front.id)
+                    .transition(reduceMotion ? .opacity : AnyTransition(.blurReplace.combined(with: .scale(0.95))))
             }
+            if !others.isEmpty { column(Array(others.prefix(2))) }
+            if others.count > 2 { column(Array(others.dropFirst(2).prefix(2))) }
         }
+        .foregroundStyle(.white)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .environment(\.colorScheme, .dark)
-        .animation(IslandAnimation.content, value: controller.current?.id)
+        .animation(IslandAnimation.content, value: items.map(\.id))
+        .animation(IslandAnimation.content, value: front?.id)
+    }
+
+    private func column(_ items: [LockItem]) -> some View {
+        VStack(spacing: Self.gap) {
+            ForEach(items) { glyph($0) }
+        }
+    }
+
+    private func glyph(_ item: LockItem) -> some View {
+        Button {
+            Feedback.play(.tick)
+            chosen = item.id
+        } label: {
+            item.glyph
+                .frame(width: LockItem.glyphSize, height: LockItem.glyphSize)
+                .lockGlass(cornerRadius: LockItem.glyphSize / 2)
+                .contentShape(.circle)
+        }
+        .buttonStyle(PressStyle())
+        .help(Text(verbatim: item.title))
+        .accessibilityLabel(Text(verbatim: item.title))
+        .transition(reduceMotion ? .opacity : .scale(scale: 0.6).combined(with: .opacity))
+    }
+}
+
+private extension View {
+    /// Dark enough for white text on a bright wallpaper.
+    @ViewBuilder
+    func lockGlass(cornerRadius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        if #available(macOS 26, *) {
+            glassEffect(.regular.tint(.black.opacity(0.4)), in: shape)
+        } else {
+            background(.ultraThinMaterial, in: shape).overlay(shape.strokeBorder(.white.opacity(0.14), lineWidth: 0.5))
+        }
     }
 }

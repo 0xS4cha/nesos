@@ -71,7 +71,7 @@ private extension IslandActivity {
         IslandActivity(key: "active", priority: .normal, accent: .blue) {
             TransferGlyph(model: model)
         } trailing: {
-            OverallRing(model: model)
+            Text(model.overall, format: .percent.precision(.fractionLength(0)))
         } expanded: {
             TransferList(model: model)
         }
@@ -88,9 +88,7 @@ private extension IslandActivity {
         ) {
             DrawnCheck(tint: transfer.tint).frame(width: 17, height: 17)
         } trailing: {
-            Text(transfer.name)
-                .truncationMode(.middle)
-                .foregroundStyle(.white.opacity(0.85))
+            Text("Done")
         } expanded: {
             HStack(spacing: 14) {
                 if let url = transfer.url {
@@ -110,6 +108,8 @@ private extension IslandActivity {
             }
             .frame(maxHeight: .infinity)
         }
+        .peek { Text(verbatim: transfer.name).truncationMode(.middle) }
+        .announcing()
         .arriving(with: .wave)
         .mood(.cheering)
     }
@@ -119,10 +119,7 @@ private struct TransferLine: View {
     let model: TransfersModel
 
     var body: some View {
-        HStack(spacing: 6) {
-            Text(verbatim: model.transfers.first?.name ?? "").truncationMode(.middle)
-            Text(model.overall, format: .percent.precision(.fractionLength(0))).monospacedDigit()
-        }
+        Text(verbatim: model.transfers.first?.name ?? "").truncationMode(.middle)
     }
 }
 
@@ -130,18 +127,7 @@ private struct TransferGlyph: View {
     let model: TransfersModel
 
     var body: some View {
-        Image(systemName: model.transfers.first?.systemImage ?? "arrow.down")
-            .foregroundStyle(model.tint)
-            .symbolEffect(.pulse, options: .repeating)
-    }
-}
-
-private struct OverallRing: View {
-    let model: TransfersModel
-
-    var body: some View {
-        LevelRing(value: model.overall, tint: model.tint, lineWidth: 2.5)
-            .frame(width: 18, height: 18)
+        RingIcon(systemImage: model.transfers.first?.systemImage ?? "arrow.down", progress: .level(model.overall), tint: model.tint)
     }
 }
 

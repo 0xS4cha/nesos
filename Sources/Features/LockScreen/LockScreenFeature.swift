@@ -5,9 +5,9 @@ import SwiftUI
 public final class LockScreenFeature: IslandFeature {
     public let descriptor = FeatureDescriptor(
         id: "lockScreen",
-        name: "Unlock",
-        systemImage: "lock.open.fill",
-        summary: "A lock that opens in the notch when you unlock your Mac.",
+        name: "Lock Screen",
+        systemImage: "lock.fill",
+        summary: "Your music, timer or next event while the Mac is locked, and a lock that opens in the notch.",
         category: .system,
         tint: .gray,
         enabledByDefault: true
@@ -74,13 +74,32 @@ private struct UnlockingLock: View {
 
 private struct LockSettings: View {
     @AppStorage(LockScreenFeature.playsSound.key) private var sound = LockScreenFeature.playsSound.defaultValue
-    @AppStorage(IslandSettings.showsOnLockScreen.key) private var onLockScreen = IslandSettings.showsOnLockScreen.defaultValue
+    @AppStorage(IslandSettings.showsOnLockScreen.key) private var isOn = IslandSettings.showsOnLockScreen.defaultValue
+    @AppStorage(IslandSettings.hiddenOnLockScreen.key) private var hidden = IslandSettings.hiddenOnLockScreen.defaultValue
+    @AppStorage(IslandSettings.showsEventTitlesWhenLocked.key) private var titles = IslandSettings.showsEventTitlesWhenLocked.defaultValue
 
     var body: some View {
-        Toggle("Play a sound", isOn: $sound)
-        Toggle(isOn: $onLockScreen) {
-            Text("Show the live activity on the lock screen")
-            Text("The player, a timer or a call stay within reach while the Mac is locked.")
+        Toggle("Play a sound when unlocking", isOn: $sound)
+        Toggle(isOn: $isOn) {
+            Text("Show a card on the lock screen")
+            Text("Above your password. Anyone in front of your Mac can see it. Messages, Claude Code and builds never show.")
+        }
+        if isOn {
+            Toggle("Music", isOn: shows("nowplaying"))
+            Toggle("Timer", isOn: shows("timer"))
+            Toggle("Calls", isOn: shows("calls"))
+            Toggle("Next event", isOn: shows("calendar"))
+            if shows("calendar").wrappedValue {
+                Toggle("Show the title of the event", isOn: $titles)
+            }
+            Toggle("Pinned widget", isOn: shows("widgets"))
+        }
+    }
+
+    private func shows(_ feature: String) -> Binding<Bool> {
+        let off = hidden.split(separator: ",").map(String.init)
+        return Binding { !off.contains(feature) } set: { isOn in
+            hidden = (off.filter { $0 != feature } + (isOn ? [] : [feature])).joined(separator: ",")
         }
     }
 }

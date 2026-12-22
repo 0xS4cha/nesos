@@ -27,19 +27,22 @@ extension IslandActivity {
             key: build.id, priority: lifetime == .persistent ? .normal : .critical, lifetime: lifetime,
             accent: build.state.tint, compactWidth: 110
         ) {
-            HStack(spacing: 7) {
-                BuildGlyph(state: build.state).frame(width: 16, height: 16)
-                Text(verbatim: build.name).lineLimit(1).truncationMode(.tail)
-            }
+            BuildGlyph(state: build.state).frame(width: 17, height: 17)
         } trailing: {
-            BuildStatus(build: build).frame(maxWidth: .infinity, alignment: .trailing)
+            BuildStatus(build: build)
         } expanded: {
             BuildCard(build: build, model: model)
         }
         .bubble { BuildGlyph(state: build.state).frame(width: 16, height: 16) }
         .onStop { model.hide(build) }
         .fitted(to: 94)
-        .peek { Text(verbatim: model.steps[build.id]?.name ?? build.title) }
+        .peek {
+            HStack(spacing: 6) {
+                Text(verbatim: build.name).fontWeight(.semibold).foregroundStyle(.white)
+                Text(verbatim: model.steps[build.id]?.name ?? build.title)
+            }
+        }
+        .announcing()
         .arriving(with: build.state == .failed ? .shake : build.state == .passed ? .wave : nil)
         .mood(build.state == .failed ? .hiding : build.state == .passed ? .cheering : nil)
         .hiddenOnLockScreen()
@@ -67,10 +70,10 @@ private struct BuildStatus: View {
 
     var body: some View {
         switch build.state {
-        case .running: Text(build.started, style: .timer).monospacedDigit().multilineTextAlignment(.trailing).foregroundStyle(.yellow)
-        case .passed: Text("Passed").foregroundStyle(.green)
-        case .failed: Text("Failed").foregroundStyle(.red)
-        case .stopped: Text("Cancelled").foregroundStyle(.secondary)
+        case .running: ElapsedText(since: build.started)
+        case .passed: Text("Passed")
+        case .failed: Text("Failed")
+        case .stopped: Text("Cancelled")
         }
     }
 }

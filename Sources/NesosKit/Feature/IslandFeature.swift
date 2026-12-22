@@ -14,6 +14,9 @@ public protocol IslandFeature: AnyObject {
     /// Blocks for the home page, where the user picks a few and places them.
     func makeHomeTiles() -> [HomeTile]
 
+    /// What to show while the Mac is locked. Anyone can see it: nothing private, unless the user asked for it.
+    func makeLockItems() -> [LockItem]
+
     func makeSettingsView() -> AnyView?
 
     /// A page of its own in Settings, listed with those of the island, instead of a switch and a form.
@@ -36,6 +39,7 @@ public extension IslandFeature {
         makeHomeWidget().map { [HomePage(id: descriptor.id, title: descriptor.name, systemImage: descriptor.systemImage, view: $0)] } ?? []
     }
     func makeHomeTiles() -> [HomeTile] { [] }
+    func makeLockItems() -> [LockItem] { [] }
     func makeSettingsView() -> AnyView? { nil }
     func makeHub(host: FeatureHost) -> AnyView? { nil }
     func makeDropTargets() -> [DropTarget] { [] }

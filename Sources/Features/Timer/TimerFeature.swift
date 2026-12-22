@@ -70,6 +70,7 @@ public final class TimerFeature: IslandFeature {
         context.dismiss(Keys.finished)
         Self.lastMinutes.value = minutes
 
+        state.start = .now
         schedule(until: Date.now.addingTimeInterval(TimeInterval(minutes * 60)), context: context)
     }
 
@@ -82,7 +83,7 @@ public final class TimerFeature: IslandFeature {
     private func schedule(until end: Date, context: IslandContext) {
         countdown?.cancel()
         state.end = end
-        context.present(running(until: end))
+        context.present(running(from: state.start, until: end))
         countdown = Task { [weak self] in
             try? await Task.sleep(for: .seconds(end.timeIntervalSinceNow))
             guard !Task.isCancelled else { return }
@@ -106,20 +107,42 @@ public final class TimerFeature: IslandFeature {
         NSSound(named: Self.sound.value)?.play()
     }
 
+    /// From white to the tint.
+    private static func blend(_ progress: Double) -> Color {
+        let part = min(max(progress, 0), 1)
+        let tint = NSColor(tint).usingColorSpace(.sRGB) ?? .orange
+        return Color(red: 1 + (tint.redComponent - 1) * part, green: 1 + (tint.greenComponent - 1) * part, blue: 1 + (tint.blueComponent - 1) * part)
+    }
+
+    public func makeLockItems() -> [LockItem] {
+        guard let end = state.end else { return [] }
+        let ring = RingIcon(systemImage: "timer", progress: .countdown(from: state.start, to: end), tint: Self.tint, size: 54)
+        return [LockItem(id: descriptor.id, rank: .timer, title: String(localized: "Timer")) {
+            TimerBubble(start: state.start, end: end).frame(width: 40, height: 40)
+        } card: { [send] in
+            HStack(spacing: 14) {
+                ring
+                VStack(alignment: .leading, spacing: 0) {
+                    CountdownText(until: end).font(.system(size: 36, weight: .light)).fixedSize()
+                    Text("Ends at \(end.formatted(date: .omitted, time: .shortened))").font(.system(size: 12)).foregroundStyle(.white.opacity(0.65))
+                }
+                Spacer(minLength: 0)
+                LockButton(systemImage: "plus", help: "One more minute") { send.yield(.adjust(seconds: 60)) }
+                LockButton(systemImage: "stop.fill", help: "Stop", tint: .red) { send.yield(.cancel) }
+            }
+        }]
+    }
+
     private enum Keys {
         static let running = "running"
         static let finished = "finished"
     }
 
-    private func running(until end: Date) -> IslandActivity {
+    private func running(from start: Date, until end: Date) -> IslandActivity {
         IslandActivity(key: Keys.running, priority: .normal, accent: Self.tint, compactWidth: 58) {
-            Image(systemName: "timer").foregroundStyle(Self.tint)
+            RingIcon(systemImage: "timer", progress: .countdown(from: start, to: end), tint: Self.tint)
         } trailing: {
-            CountdownText(until: end, isQuiet: true)
-                .fixedSize()
-                .islandHero("timer.digits")
-                .foregroundStyle(Self.tint)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            CountdownText(until: end, isQuiet: true).fixedSize().islandHero("timer.digits")
         } expanded: { [send] in
             RunningTimerView(end: end) { send.yield($0) }
         }
@@ -127,10 +150,12 @@ public final class TimerFeature: IslandFeature {
             CountdownText(until: end)
                 .font(.system(size: phase.mix(13, 52), weight: phase.progress < 0.35 ? .semibold : phase.progress < 0.7 ? .regular : .light))
                 .fixedSize()
-                .foregroundStyle(Self.tint)
+                // White when closed, like every figure there.
+                .foregroundStyle(.white)
+                .colorMultiply(Self.blend(phase.progress))
         }
         .peek { Text("Ends at \(end.formatted(date: .omitted, time: .shortened))") }
-        .bubble { TimerBubble(start: .now, end: end) }
+        .bubble { TimerBubble(start: start, end: end) }
         .onStop { [send] in send.yield(.cancel) }
         .mood(.watching(until: end))
     }
@@ -145,7 +170,7 @@ public final class TimerFeature: IslandFeature {
         ) {
             RingingBell(tint: Self.tint)
         } trailing: {
-            Text("Done").foregroundStyle(Self.tint)
+            Text("Done")
         }
         .arriving(with: .wave)
         .mood(.startled)
@@ -155,6 +180,7 @@ public final class TimerFeature: IslandFeature {
 @MainActor
 @Observable
 final class TimerState {
+    var start = Date.now
     var end: Date?
 }
 

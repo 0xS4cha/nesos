@@ -134,6 +134,13 @@ public final class FeatureHost {
             .flatMap { $0.makeHomeTiles() }
     }
 
+    public var lockItems: [LockItem] {
+        features
+            .filter { running.contains($0.descriptor.id) }
+            .flatMap { $0.makeLockItems() }
+            .sorted { $0.rank.rawValue < $1.rank.rawValue }
+    }
+
     /// The blocks that can be on the home page.
     public var availableTiles: Set<String> { Set(homeTiles.map(\.id)) }
 

@@ -5,6 +5,8 @@ import SwiftUI
 public enum IslandLayout {
     public static let flare: CGFloat = 8
     public static let compactSlotWidth: CGFloat = 44
+    /// Each side takes what its content needs, up to what the activity allows.
+    nonisolated public static let slotWidths: ClosedRange<CGFloat> = 22...96
     public static let canvasMargin = CGSize(width: 110, height: CompanionFigure.size.height)
     /// What the island adds on its left for the companion.
     public static let companionWidth: CGFloat = 38
@@ -12,11 +14,13 @@ public enum IslandLayout {
     public static let bubbleStopWidth: CGFloat = 32
     public static let bubbleGap: CGFloat = 6
     public static let peekLineHeight: CGFloat = 26
-    public static let peekLineWidth: CGFloat = 300
+    public static let peekLineWidths: ClosedRange<CGFloat> = 120...400
+    public static let peekLineMargin: CGFloat = 24
 
     /// What the peek shows: a line, or nothing but a slight swell of the closed island.
     public enum Peek: Hashable, Sendable {
-        case line
+        /// With the width of its text.
+        case line(CGFloat)
         case swell(hasActivity: Bool)
     }
 
@@ -25,7 +29,7 @@ public enum IslandLayout {
     }
 
     public static func size(
-        for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat = compactSlotWidth, contentHeight: CGFloat? = nil, peek: Peek = .line,
+        for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat = compactSlotWidth, contentHeight: CGFloat? = nil, peek: Peek = .line(peekLineWidths.lowerBound),
         banner: CGSize? = nil
     ) -> CGSize {
         let slots = geometry.centerGap + 2 * (slotWidth + compactInset(geometry))
@@ -39,8 +43,8 @@ public enum IslandLayout {
             return CGSize(width: compactWidth, height: geometry.barHeight + (banner?.height ?? 0))
         case .peek:
             switch peek {
-            case .line:
-                return CGSize(width: max(compactWidth, peekLineWidth), height: geometry.barHeight + peekLineHeight)
+            case .line(let width):
+                return CGSize(width: max(compactWidth, width + 2 * (peekLineMargin + flare)), height: geometry.barHeight + peekLineHeight)
             case .swell(let hasActivity):
                 let closed = size(for: hasActivity ? .compact : .idle, in: geometry, slotWidth: slotWidth, banner: banner)
                 return closed == .zero ? .zero : CGSize(width: closed.width + 10, height: closed.height + 5)
@@ -64,7 +68,7 @@ public enum IslandLayout {
     }
 
     public static func frame(
-        for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat, peek: Peek = .line, banner: CGSize? = nil, screen: CGRect
+        for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat, peek: Peek = .line(peekLineWidths.lowerBound), banner: CGSize? = nil, screen: CGRect
     ) -> CGRect {
         let size = size(for: mode, in: geometry, slotWidth: slotWidth, peek: peek, banner: banner)
         return CGRect(

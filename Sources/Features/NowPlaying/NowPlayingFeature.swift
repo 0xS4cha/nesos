@@ -103,12 +103,22 @@ public final class NowPlayingFeature: IslandFeature {
         Self.usesArtworkColor.value ? model.artworkColor ?? .white : .white
     }
 
+    public func makeLockItems() -> [LockItem] {
+        guard model.isShown, model.hasTrack else { return [] }
+        return [LockItem(id: descriptor.id, rank: .music, title: String(localized: "Now Playing")) {
+            Artwork(model: model, size: 34)
+        } card: {
+            LockPlayer(model: model, tint: tint, send: send)
+        }]
+    }
+
     private func show(_ context: IslandContext) {
         let tint = tint
         guard tint != presentedTint else { return }
         presentedTint = tint
+        model.isShown = true
         context.present(IslandActivity(key: "player", priority: .low, accent: tint) { [model] in
-            Artwork(model: model, size: 22).islandHero("player.artwork")
+            RingedArtwork(model: model, tint: tint)
         } trailing: { [model] in
             Equalizer(isPlaying: model.isPlaying, tint: tint).islandHero("player.bars")
         } expanded: { [model, send, seek] in
@@ -124,6 +134,7 @@ public final class NowPlayingFeature: IslandFeature {
 
     private func hide(_ context: IslandContext) {
         presentedTint = nil
+        model.isShown = false
         context.dismiss("player")
     }
 

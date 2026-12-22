@@ -17,14 +17,17 @@ public final class WidgetsFeature: IslandFeature {
 
     private static let library = Setting.feature("widgets", "library", default: Data())
 
+    private static let pinned = Setting.feature("widgets", "pinned", default: "")
+
     private let model: WidgetsModel
 
     public init() {
         let folder = ProcessInfo.processInfo.environment["NESOS_WIDGETS"].map { URL(filePath: $0) }
             ?? URL.applicationSupportDirectory.appending(path: "Nesos/Widgets")
         model = WidgetsModel(
-            folder: folder, active: Self.active.value, installed: Self.installed.value,
+            folder: folder, active: Self.active.value, pinned: Self.pinned.value.isEmpty ? nil : Self.pinned.value, installed: Self.installed.value,
             library: (try? JSONDecoder().decode(WidgetsModel.Library.self, from: Self.library.value)) ?? .init(),
+            savePinned: { Self.pinned.value = $0 ?? "" },
             saveInstalled: { Self.installed.value = $0 },
             saveLibrary: { Self.library.value = (try? JSONEncoder().encode($0)) ?? Data() },
             save: { Self.active.value = $0 }
@@ -53,14 +56,29 @@ public final class WidgetsFeature: IslandFeature {
         }
     }
 
+    public func makeLockItems() -> [LockItem] {
+        guard let pin = model.pin else { return [] }
+        return [LockItem(id: descriptor.id, rank: .widget, title: pin.title) {
+            Image(systemName: pin.icon).font(.system(size: 18, weight: .medium)).foregroundStyle(pin.color.tint)
+        } card: { [model] in
+            PinCard(pin: pin, content: model.states[pin.file]?.content)
+        }]
+    }
+
     public func makeHub(host: FeatureHost) -> AnyView? {
         AnyView(HubView(model: model, host: host, feature: descriptor.id))
     }
 
     public func run(in context: IslandContext) async {
+        var shown: WidgetPin?
         while !Task.isCancelled {
             model.scan()
             if !ScreenLock.isLocked { model.tick() }
+            let pin = model.pin
+            if pin != shown {
+                if let pin { context.present(pin.activity) } else { context.dismiss(WidgetPin.key) }
+                shown = pin
+            }
             try? await Task.sleep(for: .seconds(1))
         }
         model.stop()

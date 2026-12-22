@@ -58,17 +58,19 @@ private extension IslandActivity {
             compactWidth: 64
         ) {
             Image(systemName: device.systemImage)
-                .foregroundStyle(connected ? .white : .secondary)
+                .foregroundStyle(connected ? .blue : .secondary)
         } trailing: {
             if connected, let level = device.lowest {
                 LevelRing(value: level, tint: .batteryTint(level), lineWidth: 2.5, label: "\(Int(level * 100))")
                     .frame(width: 22, height: 22)
             } else {
-                Text(connected ? "On" : "Off").foregroundStyle(.secondary)
+                Text(connected ? "On" : "Off")
             }
         } expanded: {
             DeviceDetails(device: device, connected: connected)
         }
+        .peek { Text(verbatim: device.name) }
+        .announcing()
     }
 }
 

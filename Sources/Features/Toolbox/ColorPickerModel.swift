@@ -89,18 +89,14 @@ extension NSColor {
 private extension IslandActivity {
     static func picked(hex: String, text: String) -> Self {
         IslandActivity(key: "color", priority: .critical, lifetime: .transient(.seconds(2)), compactWidth: 120) {
-            HStack(spacing: 6) {
-                RoundedRectangle(cornerRadius: 5)
-                    .fill(ColorPickerModel.color(hex))
-                    .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.white.opacity(0.3)))
-                    .frame(width: 18, height: 18)
-                Text(text).lineLimit(1).minimumScaleFactor(0.7)
-            }
+            RoundedRectangle(cornerRadius: 5)
+                .fill(ColorPickerModel.color(hex))
+                .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.white.opacity(0.3)))
+                .frame(width: 18, height: 18)
         } trailing: {
-            Label("Copied", systemImage: "checkmark")
-                .labelStyle(.iconOnly)
-                .foregroundStyle(.green)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            Text("Copied")
         }
+        .peek { Text(verbatim: text).monospaced() }
+        .announcing()
     }
 }

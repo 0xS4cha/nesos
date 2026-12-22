@@ -18,7 +18,7 @@ public final class CalendarFeature: IslandFeature {
     static let leadMinutes = Setting.feature("calendar", "leadMinutes", default: 10)
 
     private let store = EKEventStore()
-    private let model = CalendarModel()
+    let model = CalendarModel()
     private var context: IslandContext?
 
     public init() {}
@@ -73,6 +73,34 @@ public final class CalendarFeature: IslandFeature {
         guard model.access == .fullAccess else { return [] }
         return [HomeTile(id: "calendar", title: String(localized: "Next event"), systemImage: "calendar") { [model] size in
             EventTile(model: model, size: size)
+        }]
+    }
+
+    /// The first that has not started, or that starts now: a long meeting must not hide what follows.
+    static func next(in events: [CalendarEvent], at now: Date) -> CalendarEvent? {
+        events.first { now.timeIntervalSince($0.start) < 300 }
+    }
+
+    public func makeLockItems() -> [LockItem] {
+        guard model.access == .fullAccess, let event = Self.next(in: model.today, at: .now) else { return [] }
+        let showsTitle = IslandSettings.showsEventTitlesWhenLocked.value
+        return [LockItem(id: descriptor.id, rank: .event, title: String(localized: "Next event")) {
+            Image(systemName: "calendar").font(.system(size: 19, weight: .medium)).foregroundStyle(event.color)
+        } card: {
+            HStack(spacing: 14) {
+                Capsule().fill(event.color).frame(width: 4, height: 56)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: showsTitle ? event.title : String(localized: "Next event")).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                    Text(verbatim: event.start.formatted(date: .omitted, time: .shortened) + " – " + event.end.formatted(date: .omitted, time: .shortened))
+                        .font(.system(size: 13)).foregroundStyle(.white.opacity(0.65))
+                }
+                Spacer(minLength: 8)
+                if event.start.timeIntervalSinceNow < 3600 {
+                    StartsIn(date: event.start).font(.system(size: 20, weight: .light)).fixedSize()
+                } else {
+                    Text(event.start, style: .time).font(.system(size: 28, weight: .light)).fixedSize()
+                }
+            }
         }]
     }
 
@@ -143,11 +171,11 @@ private extension IslandActivity {
                 .foregroundStyle(event.color)
         } trailing: {
             StartsIn(date: event.start)
-                .foregroundStyle(event.color)
         } expanded: {
             UpcomingEvent(event: event)
         }
         .peek { Text(verbatim: event.title) }
+        .announcing()
     }
 }
 
