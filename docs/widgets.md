@@ -1,11 +1,11 @@
 # Script widgets
 
 A widget is a script that prints JSON. Nesos runs it from time to time and draws
-the result as a page of the open island. Any language works.
+the result as a page of the open island, and as a block for At a Glance. Any language works.
 
 ## Set up
 
-1. Turn on Settings › Tools › Script Widgets.
+1. Open Settings › Widgets › **Installed**.
 2. Click **Add the Example**, then **Open Folder**.
 3. Edit `example.sh` and save: the page follows.
 
@@ -15,11 +15,19 @@ Up to 8 can be on at once.
 
 ## Widgets from the community
 
-**Discover…** lists the widgets of [nesos-widgets](https://github.com/0xS4cha/nesos-widgets).
-Nesos shows the code before it installs one, checks that it is the version that
-was reviewed, and leaves it off until you turn it on. Updates are never
-installed on their own: **Update…** shows what changes in your copy first.
-The list and the code come from GitHub, and only when you open this window.
+Settings › Widgets › **Discover** lists the widgets of [nesos-widgets](https://github.com/0xS4cha/nesos-widgets).
+Each has a preview drawn from example data, the commands it needs and the sites
+it calls, as declared by its author and read by someone before publication. **See the
+Code** shows the script itself.
+
+**Install** checks that the script is the one that was reviewed, then turns it on.
+Its options (a city, a currency, dates…) appear under the preview, which follows
+your changes; so does a button to add its block to At a Glance. The gear on a
+widget's page leads back there, and updates keep your answers.
+
+Updates are never installed on their own: **See What Changes** compares the new
+version with your copy first. The list and the code come from GitHub, only when you
+open this page. **Remove…** puts the script in the Trash and forgets its options.
 
 To share yours, open a pull request there.
 
@@ -65,7 +73,7 @@ fi
 
 - In the widgets folder, with `NESOS_WIDGET` set to the file's name, `NESOS_LANGUAGE`
   to the language of the app (`en`, `es` or `fr`), and a `PATH`
-  that includes Homebrew and `~/.local/bin`. Your shell's own settings are not loaded.
+  that includes Homebrew and `~/.local/bin`. The options of a community widget come in `NESOS_OPTION_<id>`. Your shell's own settings are not loaded.
 - For 10 seconds and 64 KB of output at most.
 - Not while the Mac is locked.
 - When a script fails, the page shows the last line it wrote to its error output.

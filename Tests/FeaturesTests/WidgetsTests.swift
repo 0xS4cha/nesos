@@ -108,13 +108,88 @@ struct GalleryTests {
         try body(WidgetsModel(folder: folder, active: ["clock.sh"]) { _ in }, folder)
     }
 
-    @Test func installedWidgetsStayOff() throws {
+    @Test func installedWidgetsAreOnAtOnce() throws {
         try withModel { model, folder in
             try model.install(widget(code), script: Data(code.utf8))
             #expect(model.standing(of: widget(code)) == .current)
             #expect(model.scripts.first?.isExecutable == true)
-            #expect(model.pages.isEmpty)
+            #expect(model.pages.map(\.id) == ["clock.sh"])
         }
+    }
+
+    @Test func tooManyWidgetsLeaveTheNewOneOff() throws {
+        try withModel { model, folder in
+            for index in 0..<WidgetsModel.maximumActive {
+                let other = widget(code, file: "w\(index).sh")
+                try model.install(other, script: Data(code.utf8))
+            }
+            #expect(!model.canTurnOnMore)
+            try model.install(widget(code), script: Data(code.utf8))
+            #expect(!model.active.contains("clock.sh"))
+        }
+    }
+
+    @Test func answersSurviveUpdatesAndReachTheScript() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "nesos-options-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var saved = WidgetsModel.Library()
+        let model = WidgetsModel(folder: folder, active: [], saveLibrary: { saved = $0 }) { _ in }
+        let code = "#!/bin/bash\necho \"{\\\"value\\\":\\\"$NESOS_OPTION_CITY\\\",\\\"caption\\\":\\\"$NESOS_WIDGET\\\"}\"\n"
+        var clock = widget(code)
+        let city = WidgetOption(id: "CITY", type: .text, title: LocalText("City"), default: "Paris")
+        clock.options = [city]
+        try model.install(clock, script: Data(code.utf8))
+        #expect(model.answer(city, of: "clock.sh") == "Paris")
+        model.setAnswer("Lyon; $(id)\nx", to: city, of: "clock.sh")
+        #expect(saved.answers["clock.sh"] == ["CITY": "Lyon; $(id)x"], "one line, kept as text")
+
+        var newer = widget(code + "# more\n")
+        newer.options = [city]
+        try model.install(newer, script: Data((code + "# more\n").utf8))
+        #expect(model.answer(city, of: "clock.sh") == "Lyon; $(id)x")
+
+        model.run(try #require(model.pages.first))
+        for _ in 0..<200 where model.states["clock.sh"]?.content == nil { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(model.states["clock.sh"]?.content?.value?.text == "Lyon; $(id)x")
+        #expect(model.states["clock.sh"]?.content?.caption?.text == "clock.sh")
+
+        let copy = try JSONDecoder().decode(WidgetsModel.Library.self, from: JSONEncoder().encode(saved))
+        #expect(copy == saved)
+        model.setAnswer("Paris", to: city, of: "clock.sh")
+        #expect(saved.answers["clock.sh"]?.isEmpty == true, "a default is not an answer")
+        for _ in 0..<200 where model.states["clock.sh"]?.content?.value?.text != "Paris" { try await Task.sleep(for: .milliseconds(20)) }
+        #expect(model.states["clock.sh"]?.content?.value?.text == "Paris", "the page follows by itself")
+
+        let trashed = try #require(try model.remove("clock.sh"))
+        try FileManager.default.removeItem(at: trashed)
+        #expect(model.scripts.isEmpty && model.active.isEmpty && model.installed.isEmpty)
+        #expect(saved == WidgetsModel.Library())
+    }
+
+    @Test func unknownOptionsAndBrokenExamplesAreLeftOut() throws {
+        let hash = String(repeating: "a", count: 64)
+        let entry = #"""
+        {"id":"a","name":"A","author":"x","description":"d","category":"Other","requires":[],"file":"a.sh","sha256":"\#(hash)",
+         "contacts":["api.example.com"],"examples":{"en":{"value":3},"fr":{"color":"beige"}},
+         "options":[{"id":"CITY","type":"text","title":{"en":"City","fr":"Ville"},"default":"Paris"},
+                    {"id":"X","type":"hologram","title":"X","default":""},{"id":"PATH=x","type":"text","title":"P","default":""}]}
+        """#
+        let read = try #require(WidgetGallery.read(Data(#"{"widgets":[\#(entry)]}"#.utf8))?.first)
+        #expect(read.options?.map(\.id) == ["CITY"])
+        #expect(read.options?.first?.title.text(in: "fr") == "Ville")
+        #expect(read.options?.first?.title.text(in: "es") == "City")
+        #expect(read.example(in: "fr")?.value?.text == "3")
+        #expect(read.contacts == ["api.example.com"])
+    }
+
+    @Test func daysKeepTheirNames() {
+        #expect(NamedDay("2027-06-21 Summer at last")?.line == "2027-06-21 Summer at last")
+        #expect(NamedDay("2027-06-21")?.name == "")
+        #expect(NamedDay("soon") == nil)
+    }
+
+    @Test func citiesAreFoundInTheirZone() {
+        #expect(ZoneCity.all.first { $0.matches("new york") }?.id == "America/New_York")
     }
 
     @Test func anotherScriptThanTheReviewedOneIsRefused() throws {

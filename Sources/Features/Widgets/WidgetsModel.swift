@@ -45,7 +45,17 @@ final class WidgetsModel {
     private(set) var states: [String: State] = [:]
     private(set) var active: Set<String>
 
+    /// What is remembered about widgets from the gallery, by file name.
+    struct Library: Codable, Equatable {
+        /// The card of the version installed, for its options.
+        var cards: [String: GalleryWidget] = [:]
+        /// The user's answers, by option. Those left at their default are not kept.
+        var answers: [String: [String: String]] = [:]
+    }
+
     let gallery = WidgetGallery()
+    private(set) var listed: [GalleryWidget]?
+    private(set) var library: Library
     /// The fingerprint of each script installed from the gallery, by file name.
     private(set) var installed: [String: String]
 
@@ -53,13 +63,18 @@ final class WidgetsModel {
     @ObservationIgnored private var due: [String: ContinuousClock.Instant] = [:]
     @ObservationIgnored private var tasks: [String: Task<Void, Never>] = [:]
 
+    @ObservationIgnored private var reruns: [String: Task<Void, Never>] = [:]
     @ObservationIgnored private let saveInstalled: ([String: String]) -> Void
+    @ObservationIgnored private let saveLibrary: (Library) -> Void
 
     init(
-        folder: URL, active: [String], installed: [String: String] = [:],
-        saveInstalled: @escaping ([String: String]) -> Void = { _ in }, save: @escaping ([String]) -> Void
+        folder: URL, active: [String], installed: [String: String] = [:], library: Library = Library(),
+        saveInstalled: @escaping ([String: String]) -> Void = { _ in }, saveLibrary: @escaping (Library) -> Void = { _ in },
+        save: @escaping ([String]) -> Void
     ) {
         self.installed = installed
+        self.library = library
+        self.saveLibrary = saveLibrary
         self.saveInstalled = saveInstalled
         self.folder = folder
         self.active = Set(active)
@@ -69,6 +84,8 @@ final class WidgetsModel {
     var pages: [WidgetScript] {
         Array(scripts.filter { active.contains($0.id) && $0.isExecutable }.prefix(Self.maximumActive))
     }
+
+    var canTurnOnMore: Bool { pages.count < Self.maximumActive }
 
     func setActive(_ id: String, _ isActive: Bool) {
         if isActive {
@@ -97,7 +114,7 @@ final class WidgetsModel {
         guard tasks[script.id] == nil else { return }
         states[script.id, default: State()].isRunning = true
         tasks[script.id] = Task {
-            let result = await Self.execute(script, action: action)
+            let result = await Self.execute(script, action: action, options: environment(of: script.id))
             guard !Task.isCancelled else { return }
             tasks[script.id] = nil
             var state = State(content: states[script.id]?.content)
@@ -142,20 +159,73 @@ final class WidgetsModel {
         try? String(contentsOf: folder.appending(path: file), encoding: .utf8)
     }
 
-    /// A new widget stays off until it is turned on in Settings.
+    // MARK: Gallery
+
+    func loadGallery() async throws(GalleryFailure) {
+        let widgets = try await gallery.list()
+        listed = widgets
+        // Installed before Nesos kept the cards, or its texts were corrected since.
+        for widget in widgets where installed[widget.file] == widget.sha256 { library.cards[widget.file] = widget }
+        saveLibrary(library)
+    }
+
+    func options(of file: String) -> [WidgetOption] { library.cards[file]?.options ?? [] }
+
+    func answer(_ option: WidgetOption, of file: String) -> String { library.answers[file]?[option.id] ?? option.default }
+
+    /// Saves at once, and shows the result as soon as the typing stops.
+    func setAnswer(_ value: String?, to option: WidgetOption, of file: String) {
+        let clean = value.map(option.clean)
+        guard clean ?? option.default != answer(option, of: file) else { return }
+        library.answers[file, default: [:]][option.id] = clean == option.default ? nil : clean
+        saveLibrary(library)
+        reruns[file]?.cancel()
+        reruns[file] = Task {
+            try? await Task.sleep(for: .milliseconds(700))
+            guard !Task.isCancelled, let script = pages.first(where: { $0.id == file }) else { return }
+            tasks.removeValue(forKey: file)?.cancel()
+            run(script)
+        }
+    }
+
+    private func environment(of file: String) -> [String: String] {
+        Dictionary(options(of: file).map { ($0.variable, answer($0, of: file)) }) { first, _ in first }
+    }
+
+    /// Moves the script to the Trash and forgets everything about it.
+    @discardableResult
+    func remove(_ file: String) throws -> URL? {
+        var trashed: NSURL?
+        try FileManager.default.trashItem(at: folder.appending(path: file), resultingItemURL: &trashed)
+        setActive(file, false)
+        reruns.removeValue(forKey: file)?.cancel()
+        installed[file] = nil
+        library.cards[file] = nil
+        library.answers[file] = nil
+        saveInstalled(installed)
+        saveLibrary(library)
+        scan()
+        return trashed as URL?
+    }
+
+    /// A new widget is on at once, unless too many already are. An update leaves it as it was.
     func install(_ widget: GalleryWidget, script: Data) throws {
         guard widget.isSafe, WidgetGallery.hash(script) == widget.sha256 else { throw GalleryFailure.changed }
         let files = FileManager.default
         let file = folder.appending(path: widget.file)
-        if standing(of: widget) == .none {
-            if files.fileExists(atPath: file.path) { throw GalleryFailure.nameTaken(widget.file) }
-            setActive(widget.file, false)
-        }
+        let isNew = standing(of: widget) == .none
+        if isNew, files.fileExists(atPath: file.path) { throw GalleryFailure.nameTaken(widget.file) }
         try files.createDirectory(at: folder, withIntermediateDirectories: true)
         try script.write(to: file, options: .atomic)
         try files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: file.path)
         installed[widget.file] = widget.sha256
+        library.cards[widget.file] = widget
         saveInstalled(installed)
+        saveLibrary(library)
+        if isNew {
+            setActive(widget.file, false)
+            if canTurnOnMore { setActive(widget.file, true) }
+        }
         scan()
     }
 
@@ -170,11 +240,15 @@ final class WidgetsModel {
         due[id] = nil
     }
 
-    nonisolated static func execute(_ script: WidgetScript, action: String? = nil) async -> Result<WidgetContent, WidgetFailure> {
+    nonisolated static func execute(
+        _ script: WidgetScript, action: String? = nil, options: [String: String] = [:]
+    ) async -> Result<WidgetContent, WidgetFailure> {
         do {
             let output = try await CommandRunner.run(
                 script.url, action.map { [$0] } ?? [],
-                environment: CommandRunner.environment(adding: ["NESOS_WIDGET": script.id, "NESOS_LANGUAGE": GalleryWidget.language]),
+                environment: CommandRunner.environment(
+                    adding: options.merging(["NESOS_WIDGET": script.id, "NESOS_LANGUAGE": GalleryWidget.language]) { $1 }
+                ),
                 folder: script.url.deletingLastPathComponent()
             )
             guard output.status == 0 else { return .failure(.failed(output.status, output.errors)) }

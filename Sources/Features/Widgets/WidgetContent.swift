@@ -127,7 +127,7 @@ nonisolated struct WidgetLink: Decodable, Equatable, Sendable {
     }
 }
 
-nonisolated enum WidgetColor: String, Decodable, Sendable {
+nonisolated enum WidgetColor: String, Codable, Sendable {
     case white, red, orange, yellow, green, mint, teal, cyan, blue, indigo, purple, pink
 
     var tint: Color {

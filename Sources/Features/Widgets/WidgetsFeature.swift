@@ -5,15 +5,17 @@ import SwiftUI
 public final class WidgetsFeature: IslandFeature {
     public let descriptor = FeatureDescriptor(
         id: "widgets",
-        name: "Script Widgets",
-        systemImage: "curlybraces",
-        summary: "Your own pages in the island: a script prints JSON, Nesos draws it.",
+        name: "Widgets",
+        systemImage: "puzzlepiece.extension.fill",
+        summary: "Pages and blocks for the island, made by the community or by you.",
         category: .tools,
         tint: .mint
     )
 
     private static let active = Setting.feature("widgets", "active", default: [String]())
     private static let installed = Setting.feature("widgets", "installed", default: [String: String]())
+
+    private static let library = Setting.feature("widgets", "library", default: Data())
 
     private let model: WidgetsModel
 
@@ -22,7 +24,10 @@ public final class WidgetsFeature: IslandFeature {
             ?? URL.applicationSupportDirectory.appending(path: "Nesos/Widgets")
         model = WidgetsModel(
             folder: folder, active: Self.active.value, installed: Self.installed.value,
-            saveInstalled: { Self.installed.value = $0 }, save: { Self.active.value = $0 }
+            library: (try? JSONDecoder().decode(WidgetsModel.Library.self, from: Self.library.value)) ?? .init(),
+            saveInstalled: { Self.installed.value = $0 },
+            saveLibrary: { Self.library.value = (try? JSONEncoder().encode($0)) ?? Data() },
+            save: { Self.active.value = $0 }
         )
     }
 
@@ -37,8 +42,19 @@ public final class WidgetsFeature: IslandFeature {
         }
     }
 
-    public func makeSettingsView() -> AnyView? {
-        AnyView(WidgetsSettings(model: model))
+    public func makeHomeTiles() -> [HomeTile] {
+        model.pages.map { script in
+            HomeTile(
+                id: "widgets/\(script.id)", title: model.states[script.id]?.content?.title?.text ?? script.name,
+                systemImage: descriptor.systemImage
+            ) { [model] size in
+                ScriptTile(model: model, script: script, size: size)
+            }
+        }
+    }
+
+    public func makeHub(host: FeatureHost) -> AnyView? {
+        AnyView(HubView(model: model, host: host, feature: descriptor.id))
     }
 
     public func run(in context: IslandContext) async {
@@ -48,60 +64,5 @@ public final class WidgetsFeature: IslandFeature {
             try? await Task.sleep(for: .seconds(1))
         }
         model.stop()
-    }
-}
-
-private struct WidgetsSettings: View {
-    let model: WidgetsModel
-
-    @State private var failure: String?
-    @State private var showsGallery = false
-
-    var body: some View {
-        if model.scripts.isEmpty {
-            Text("No script yet. Discover some, or start from the example.")
-                .foregroundStyle(.secondary)
-        }
-        ForEach(model.scripts) { script in
-            Toggle(isOn: Binding { model.active.contains(script.id) } set: { model.setActive(script.id, $0) }) {
-                Text(verbatim: script.id)
-                if !script.isExecutable {
-                    Text("Not executable. In Terminal: chmod +x, then this file.")
-                } else if let failure = model.states[script.id]?.failure {
-                    Text(verbatim: failure.message).foregroundStyle(.red)
-                }
-            }
-            .disabled(!script.isExecutable)
-        }
-        LabeledContent("From the community") {
-            Button("Discover…") { showsGallery = true }
-        }
-        .sheet(isPresented: $showsGallery) { GalleryView(model: model) { showsGallery = false } }
-        LabeledContent {
-            Button("Open Folder") { model.openFolder() }
-            Button("Add the Example") {
-                do {
-                    try model.addExample()
-                    failure = nil
-                } catch {
-                    failure = error.localizedDescription
-                }
-            }
-        } label: {
-            Text("Scripts")
-            if let failure { Text(verbatim: failure).foregroundStyle(.red) }
-        }
-        LabeledContent("Guide") {
-            Link("Keys and examples", destination: URL(string: "https://github.com/0xS4cha/nesos/blob/main/docs/widgets.md")!)
-        }
-        Text("A script runs under your account, like in Terminal, but without the permissions you gave Nesos. Turn on only the ones you trust.")
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .task {
-                while !Task.isCancelled {
-                    model.scan()
-                    try? await Task.sleep(for: .seconds(1))
-                }
-            }
     }
 }

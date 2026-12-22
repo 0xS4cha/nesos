@@ -3,7 +3,7 @@ import Foundation
 import NesosSystem
 
 /// One widget of the community, as listed in the index of the gallery's repository.
-nonisolated struct GalleryWidget: Decodable, Identifiable, Equatable, Sendable {
+nonisolated struct GalleryWidget: Codable, Identifiable, Equatable, Sendable {
     let id: String
     let name: String
     let author: String
@@ -15,8 +15,13 @@ nonisolated struct GalleryWidget: Decodable, Identifiable, Equatable, Sendable {
     let file: String
     let sha256: String
     var translations: [String: Card]?
+    /// The sites the script calls. Nil when its author did not say.
+    var contacts: [String]?
+    var options: [WidgetOption]?
+    /// What the script prints, with invented data, by language.
+    var examples: [String: WidgetContent]?
 
-    struct Card: Decodable, Equatable, Sendable {
+    struct Card: Codable, Equatable, Sendable {
         let name: String
         let description: String
     }
@@ -29,6 +34,8 @@ nonisolated struct GalleryWidget: Decodable, Identifiable, Equatable, Sendable {
     func card(in language: String = Self.language) -> Card {
         translations?[language] ?? Card(name: name, description: description)
     }
+
+    func example(in language: String = Self.language) -> WidgetContent? { examples?[language] ?? examples?["en"] }
 
     /// The file is written to disk under this name: nothing that could leave the folder.
     var isSafe: Bool {
@@ -61,6 +68,56 @@ nonisolated struct GalleryWidget: Decodable, Identifiable, Equatable, Sendable {
     func matches(_ search: String) -> Bool {
         let card = card()
         return search.isEmpty || [name, description, card.name, card.description, author, category].contains { $0.localizedStandardContains(search) }
+    }
+}
+
+nonisolated extension GalleryWidget {
+    private enum Key: String, CodingKey {
+        case id, name, author, description, icon, color, category, requires, file, sha256, translations, contacts, options, examples
+    }
+
+    private struct Lossy<Value: Decodable>: Decodable {
+        let value: Value?
+        init(from decoder: any Decoder) { value = try? Value(from: decoder) }
+    }
+
+    /// An option or an example this version cannot read is left out, not the widget.
+    init(from decoder: any Decoder) throws {
+        let values = try decoder.container(keyedBy: Key.self)
+        self.init(
+            id: try values.decode(String.self, forKey: .id),
+            name: try values.decode(String.self, forKey: .name),
+            author: try values.decode(String.self, forKey: .author),
+            description: try values.decode(String.self, forKey: .description),
+            icon: try values.decodeIfPresent(String.self, forKey: .icon),
+            color: try values.decodeIfPresent(WidgetColor.self, forKey: .color),
+            category: try values.decode(String.self, forKey: .category),
+            requires: try values.decode([String].self, forKey: .requires),
+            file: try values.decode(String.self, forKey: .file),
+            sha256: try values.decode(String.self, forKey: .sha256),
+            translations: try values.decodeIfPresent([String: Card].self, forKey: .translations),
+            contacts: try? values.decodeIfPresent([String].self, forKey: .contacts),
+            options: (try? values.decodeIfPresent([Lossy<WidgetOption>].self, forKey: .options))?.compactMap(\.value).filter(\.isSafe),
+            examples: (try? values.decodeIfPresent([String: Lossy<WidgetContent>].self, forKey: .examples))?.compactMapValues(\.value)
+        )
+    }
+
+    /// Kept with an installed widget: everything but the examples.
+    func encode(to encoder: any Encoder) throws {
+        var values = encoder.container(keyedBy: Key.self)
+        try values.encode(id, forKey: .id)
+        try values.encode(name, forKey: .name)
+        try values.encode(author, forKey: .author)
+        try values.encode(description, forKey: .description)
+        try values.encodeIfPresent(icon, forKey: .icon)
+        try values.encodeIfPresent(color, forKey: .color)
+        try values.encode(category, forKey: .category)
+        try values.encode(requires, forKey: .requires)
+        try values.encode(file, forKey: .file)
+        try values.encode(sha256, forKey: .sha256)
+        try values.encodeIfPresent(translations, forKey: .translations)
+        try values.encodeIfPresent(contacts, forKey: .contacts)
+        try values.encodeIfPresent(options, forKey: .options)
     }
 }
 

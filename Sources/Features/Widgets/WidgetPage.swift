@@ -6,13 +6,40 @@ struct WidgetPage: View {
     let model: WidgetsModel
     let script: WidgetScript
 
-    private var state: WidgetsModel.State { model.states[script.id] ?? .init() }
-    private var tint: Color { state.content?.color?.tint ?? .white }
+    @Environment(\.featureHost) private var host
+
+    var body: some View {
+        let state = model.states[script.id] ?? .init()
+        let canSet = !model.options(of: script.id).isEmpty || state.failure != nil
+        WidgetFace(
+            content: state.content, failure: state.failure, isRunning: state.isRunning,
+            name: model.library.cards[script.id]?.card().name ?? script.name,
+            press: { button in
+                if let url = button.url?.url { NSWorkspace.shared.open(url) }
+                if let action = button.action { model.run(script, action: action) }
+            },
+            refresh: { model.run(script) },
+            settings: canSet ? host.map { host in { host.openSettings(of: "widgets", item: script.id) } } : nil
+        )
+    }
+}
+
+/// The page of a widget, live or with the example of its author.
+struct WidgetFace: View {
+    let content: WidgetContent?
+    var failure: WidgetFailure?
+    var isRunning = false
+    let name: String
+    var press: (WidgetContent.Action) -> Void = { _ in }
+    var refresh: (() -> Void)?
+    var settings: (() -> Void)?
+
+    private var tint: Color { content?.color?.tint ?? .white }
 
     var body: some View {
         VStack(spacing: 8) {
             header
-            if let failure = state.failure {
+            if let failure {
                 Text(verbatim: failure.message)
                     .font(.system(size: 12, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.7))
@@ -20,7 +47,7 @@ struct WidgetPage: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .padding(10)
                     .background(.white.opacity(0.06), in: .rect(cornerRadius: 12, style: .continuous))
-            } else if let content = state.content {
+            } else if let content {
                 HStack(spacing: 12) {
                     if content.hasSummary { Summary(content: content, tint: tint, isAlone: content.rows?.isEmpty ?? true) }
                     if let rows = content.rows, !rows.isEmpty { RowList(rows: rows, tint: tint) }
@@ -36,21 +63,21 @@ struct WidgetPage: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            Image(systemName: state.failure == nil ? Symbol.valid(state.content?.icon) ?? "curlybraces" : "exclamationmark.triangle.fill")
-                .foregroundStyle(state.failure == nil ? tint : .orange)
+            Image(systemName: failure == nil ? Symbol.valid(content?.icon) ?? "curlybraces" : "exclamationmark.triangle.fill")
+                .foregroundStyle(failure == nil ? tint : .orange)
                 .frame(width: 18)
-            Text(verbatim: state.content?.title?.text ?? script.name).lineLimit(1)
+            Text(verbatim: content?.title?.text ?? name).lineLimit(1)
             Spacer(minLength: 8)
-            if state.failure == nil {
-                ForEach(Array((state.content?.buttons ?? []).enumerated()), id: \.offset) { _, button in
-                    PillButton(title: button.title.text) {
-                        if let url = button.url?.url { NSWorkspace.shared.open(url) }
-                        if let action = button.action { model.run(script, action: action) }
-                    }
+            if failure == nil {
+                ForEach(Array((content?.buttons ?? []).enumerated()), id: \.offset) { _, button in
+                    PillButton(title: button.title.text) { press(button) }
                 }
             }
-            RoundButton(systemImage: "arrow.clockwise", help: "Refresh", size: 22) { model.run(script) }
-                .opacity(state.isRunning ? 0.4 : 1)
+            if let settings { RoundButton(systemImage: "gearshape.fill", help: "Widget settings", size: 22, action: settings) }
+            if let refresh {
+                RoundButton(systemImage: "arrow.clockwise", help: "Refresh", size: 22, action: refresh)
+                    .opacity(isRunning ? 0.4 : 1)
+            }
         }
         .font(.system(size: 14, weight: .semibold))
         .frame(height: 24)
@@ -177,5 +204,41 @@ private struct Line: View {
             .stroke(tint, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
         }
         .frame(minHeight: 20)
+    }
+}
+
+struct ScriptTile: View {
+    let model: WidgetsModel
+    let script: WidgetScript
+    let size: HomeTile.Size
+
+    var body: some View {
+        let state = model.states[script.id] ?? .init()
+        WidgetTile(content: state.content, failure: state.failure, name: script.name, size: size)
+    }
+}
+
+/// The value of a widget, or its first line.
+struct WidgetTile: View {
+    let content: WidgetContent?
+    var failure: WidgetFailure?
+    let name: String
+    let size: HomeTile.Size
+
+    var body: some View {
+        let row = content?.rows?.first
+        let tint = content?.color?.tint ?? .white
+        let detail = content?.value == nil ? row?.label : content?.caption
+        TileFace(
+            systemImage: failure == nil ? Symbol.valid(content?.icon) ?? "curlybraces" : "exclamationmark.triangle.fill",
+            tint: failure == nil ? tint : .orange,
+            title: Text(verbatim: content?.title?.text ?? name),
+            detail: detail.map { Text(verbatim: $0.text) }
+        ) {
+            HStack(spacing: 8) {
+                Text(verbatim: content?.value?.text ?? row?.value?.text ?? "–").foregroundStyle(tint)
+                if size == .wide, let content, !content.points.isEmpty { Line(points: content.points, tint: tint) }
+            }
+        }
     }
 }
