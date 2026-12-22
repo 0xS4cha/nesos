@@ -7,7 +7,9 @@ public final class DrivesFeature: IslandFeature {
         id: "drives",
         name: "External Drives",
         systemImage: "externaldrive.fill",
-        summary: "When a drive or memory card is plugged in or ejected, with free space and Eject."
+        summary: "When a drive or memory card is plugged in or ejected, with free space and Eject.",
+        category: .files,
+        tint: .gray
     )
 
     private let model = DrivesModel()

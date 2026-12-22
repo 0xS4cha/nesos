@@ -38,7 +38,7 @@ struct GeneralSettingsView: View {
                 .pickerStyle(.segmented)
                 LabeledContent("Hover delay") {
                     HStack {
-                        Slider(value: $hoverDelay, in: 0...500, step: 20)
+                        SteppedSlider(value: $hoverDelay, in: 0...500, step: 20)
                             .disabled(!opensOnHover)
                         Text("\(Int(hoverDelay)) ms")
                             .monospacedDigit()
@@ -53,6 +53,8 @@ struct GeneralSettingsView: View {
                 Text("The hover delay is how long the pointer rests on the island before it opens. Swipe up on the island with two fingers to hide an activity, and down to bring it back.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             Section {
                 Toggle(isOn: $haptics) {

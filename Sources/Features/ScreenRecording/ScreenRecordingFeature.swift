@@ -8,7 +8,9 @@ public final class ScreenRecordingFeature: IslandFeature {
         id: "screenrecording",
         name: "Screen Recording",
         systemImage: "record.circle",
-        summary: "A red indicator while your screen is recorded or shared."
+        summary: "A red indicator while your screen is recorded or shared.",
+        category: .system,
+        tint: .red
     )
 
     private typealias IsWatched = @convention(c) () -> Bool

@@ -21,11 +21,53 @@ struct AppearanceSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("Style", selection: $style) {
-                    Text("Automatic").tag(IslandStyle.automatic.rawValue)
-                    Text("Attached to the notch").tag(IslandStyle.notch.rawValue)
-                    Text("Floating island").tag(IslandStyle.floating.rawValue)
+                TilePicker(selection: $look, options: [
+                    TileOption(IslandLook.minimal.rawValue, "Minimal black") {
+                        WallpaperPreview { MiniIsland() }
+                    },
+                    TileOption(IslandLook.glass.rawValue, "Glass") {
+                        WallpaperPreview { MiniIsland(fill: AnyShapeStyle(.ultraThinMaterial), stroke: .white.opacity(0.35)) }
+                    },
+                    TileOption(IslandLook.classic.rawValue, "Classic") {
+                        WallpaperPreview { MiniIsland(stroke: .pink) }
+                    },
+                ])
+                if look == IslandLook.classic.rawValue {
+                    Toggle("Outline with the activity's colour", isOn: $showsAccentOutline)
                 }
+                Picker("Widget style", selection: $widgetStyle) {
+                    Text("Follow macOS").tag(WidgetStyle.followSystem.rawValue)
+                    Divider()
+                    Text("Default").tag(WidgetStyle.standard.rawValue)
+                    Text("Dark").tag(WidgetStyle.dark.rawValue)
+                    Text("Clear").tag(WidgetStyle.clear.rawValue)
+                    Text("Tinted").tag(WidgetStyle.tinted.rawValue)
+                }
+            } header: {
+                Text("Look")
+            } footer: {
+                Text("The widget style is the one in System Settings › Appearance: Clear turns the open island into glass, Tinted colours it with your accent colour.")
+                    .font(.caption).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Section {
+                TilePicker(selection: $style, options: [
+                    TileOption(IslandStyle.automatic.rawValue, "Automatic") {
+                        WallpaperPreview {
+                            HStack(spacing: 6) {
+                                MiniIsland(width: 34, height: 14)
+                                MiniIsland(width: 34, height: 12, attached: false).padding(.top, 5)
+                            }
+                        }
+                    },
+                    TileOption(IslandStyle.notch.rawValue, "In the notch") {
+                        WallpaperPreview { MiniIsland() }
+                    },
+                    TileOption(IslandStyle.floating.rawValue, "Floating") {
+                        WallpaperPreview { MiniIsland(height: 18, attached: false).padding(.top, 7) }
+                    },
+                ])
                 Picker("Display", selection: $display) {
                     Text("Automatic").tag("automatic")
                     Text("With the menu bar").tag("main")
@@ -35,44 +77,32 @@ struct AppearanceSettingsView: View {
                         }
                     }
                 }
-            } footer: {
-                Text("Automatic attaches the island to the notch, and floats it on screens without one.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Section {
-                Picker("Look", selection: $look) {
-                    Text("Minimal black").tag(IslandLook.minimal.rawValue)
-                    Text("Glass").tag(IslandLook.glass.rawValue)
-                    Text("Classic").tag(IslandLook.classic.rawValue)
-                }
-                .pickerStyle(.segmented)
-                Picker("Widget style", selection: $widgetStyle) {
-                    Text("Follow macOS").tag(WidgetStyle.followSystem.rawValue)
-                    Divider()
-                    Text("Default").tag(WidgetStyle.standard.rawValue)
-                    Text("Dark").tag(WidgetStyle.dark.rawValue)
-                    Text("Clear").tag(WidgetStyle.clear.rawValue)
-                    Text("Tinted").tag(WidgetStyle.tinted.rawValue)
-                }
-                if look == IslandLook.classic.rawValue {
-                    Toggle("Outline with the activity's colour", isOn: $showsAccentOutline)
-                }
                 Picker("Top-left corner", selection: $headerClock) {
                     Text("Nothing").tag(HeaderClock.hidden.rawValue)
                     Text("Date").tag(HeaderClock.date.rawValue)
                     Text("Time").tag(HeaderClock.time.rawValue)
                     Text("Date and time").tag(HeaderClock.dateAndTime.rawValue)
                 }
-                Picker("Volume and brightness", selection: $levelStyle) {
-                    Text("Bar").tag(LevelStyle.bar.rawValue)
-                    Text("Ring").tag(LevelStyle.ring.rawValue)
-                    Text("Percentage").tag(LevelStyle.percent.rawValue)
-                }
             } header: {
-                Text("Look")
+                Text("Position")
             } footer: {
-                Text("The widget style is the one in System Settings › Appearance: Clear turns the open island into glass, Tinted colours it with your accent colour.")
+                Text("Automatic attaches the island to the notch, and floats it on screens without one.")
                     .font(.caption).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Section("Volume and brightness") {
+                TilePicker(selection: $levelStyle, options: [
+                    TileOption(LevelStyle.bar.rawValue, "Bar") {
+                        LevelPreview { LevelGauge(value: 0.62).frame(width: 30) }
+                    },
+                    TileOption(LevelStyle.ring.rawValue, "Ring") {
+                        LevelPreview { LevelRing(value: 0.62, tint: .white, lineWidth: 2.5).frame(width: 14, height: 14) }
+                    },
+                    TileOption(LevelStyle.percent.rawValue, "Percentage") {
+                        LevelPreview { Text(verbatim: "62%").font(.system(size: 10, weight: .semibold)).foregroundStyle(.white) }
+                    },
+                ])
             }
             Section("Open island size") {
                 SizeSlider(title: "Width", value: $width, range: 420...640)
@@ -90,9 +120,31 @@ struct AppearanceSettingsView: View {
             } footer: {
                 Text("If the closed island looks taller, shorter, wider or narrower than your notch, nudge it here, point by point.")
                     .font(.caption).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .formStyle(.grouped)
+    }
+}
+
+private struct LevelPreview<Trailing: View>: View {
+    @ViewBuilder let trailing: Trailing
+
+    var body: some View {
+        WallpaperPreview {
+            MiniIsland(width: 96, height: 22)
+                .overlay {
+                    HStack {
+                        Image(systemName: "speaker.wave.2.fill")
+                            .font(.system(size: 9))
+                            .foregroundStyle(.white)
+                        Spacer()
+                        trailing
+                    }
+                    .padding(.horizontal, 10)
+                }
+        }
     }
 }
 
@@ -105,7 +157,7 @@ private struct SizeSlider: View {
     var body: some View {
         LabeledContent(title) {
             HStack {
-                Slider(value: $value, in: range, step: 1)
+                SteppedSlider(value: $value, in: range)
                 Text(label)
                     .monospacedDigit()
                     .frame(width: 52, alignment: .trailing)

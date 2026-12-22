@@ -25,6 +25,8 @@ public struct PermissionsView: View {
             } footer: {
                 Text("All are optional: a feature without its permission simply stays quiet.")
                     .font(.caption).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .formStyle(.grouped)
@@ -37,7 +39,7 @@ public struct PermissionsView: View {
     }
 }
 
-private struct PermissionRow: View {
+struct PermissionRow: View {
     let permission: Permission
     let isGranted: Bool
 
@@ -50,6 +52,8 @@ private struct PermissionRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(permission.title).font(.headline)
                 Text(permission.reason).font(.caption).foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             Spacer()
             if isGranted {

@@ -8,7 +8,9 @@ public final class PrivacyFeature: IslandFeature {
         id: "privacy",
         name: "Microphone & Camera",
         systemImage: "mic.fill",
-        summary: "Shows when an app uses the microphone or the camera, and which app is listening."
+        summary: "Shows when an app uses the microphone or the camera, and which app is listening.",
+        category: .communication,
+        tint: .orange
     )
 
     private let model = PrivacyModel()

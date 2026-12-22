@@ -7,7 +7,10 @@ public final class BrightnessFeature: IslandFeature {
         id: "brightness",
         name: "Brightness",
         systemImage: "sun.max.fill",
-        summary: "Shows the built-in display brightness when it changes."
+        summary: "Shows the built-in display brightness when it changes.",
+        category: .system,
+        tint: .yellow,
+        enabledByDefault: true
     )
 
     static let minimumStep = 0.005

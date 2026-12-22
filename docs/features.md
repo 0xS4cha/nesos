@@ -1,8 +1,11 @@
 # Features
 
-Every feature can be turned off in Settings › Features, where its own settings
-also live. Permissions are optional: a feature without its permission stays
-quiet. Settings › Priority sets which feature wins the notch when several are live.
+Nesos starts with the essentials: Now Playing, volume and brightness with the
+macOS indicators replaced, battery, Bluetooth, calls, timer, downloads and the
+shelf, the unlock animation and updates. Everything else is off until you turn
+it on, from its page in Settings, where its own options also live. Permissions
+are optional: a feature without its permission stays quiet. Settings › Priority
+sets which feature wins the notch when several are live.
 
 ## The island
 
@@ -45,6 +48,8 @@ track are sent there. Turn "Show synced lyrics" off to stop it.
 | Focus | a Focus turning on or off | | Full Disk Access |
 | Screen Recording | a red indicator while the screen is recorded or shared | | none |
 | Unlock | a lock opening when the Mac unlocks; while locked, the live activity (player, timer, call) shows as a card on the lock screen | sound, lock screen card | none |
+| Claude Code | your sessions, and their questions with Allow and Deny. See [its page](claude-code.md) | connect, end alert, keyboard | Automation (Terminal or iTerm2), to select the right tab |
+| Local API | messages and progress sent by your scripts with the [`nesos` command](local-api.md) | install the command | none |
 | System Stats | a page with processor, memory, network and free disk space, with the last minute as a graph | none | none |
 | App Volume | a page with a slider and a mute button for each app playing sound. Apps at 100% are left alone; the others go through a CoreAudio process tap (macOS 14.2 or later) | Reset All | System audio recording, asked on the first change |
 

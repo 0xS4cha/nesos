@@ -14,12 +14,14 @@ public final class FeatureHost {
     public let features: [any IslandFeature]
     public private(set) var running: Set<FeatureID> = []
     public private(set) var disabled: Set<FeatureID>
+    public private(set) var enabled: Set<FeatureID>
 
     @ObservationIgnored private let sink: any ActivitySink
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var tasks: [FeatureID: Task<Void, Never>] = [:]
 
     private static let disabledKey = "host.disabledFeatures"
+    private static let enabledKey = "host.enabledFeatures"
 
     public init(sink: any ActivitySink, features: [any IslandFeature], defaults: UserDefaults = .standard) {
         let ids = features.map(\.descriptor.id)
@@ -28,21 +30,32 @@ public final class FeatureHost {
         self.features = features
         self.defaults = defaults
         self.disabled = Set((defaults.stringArray(forKey: Self.disabledKey) ?? []).map { FeatureID($0) })
+        self.enabled = Set((defaults.stringArray(forKey: Self.enabledKey) ?? []).map { FeatureID($0) })
+    }
+
+    /// The features to list in Settings.
+    public var listed: [any IslandFeature] {
+        features.filter { $0.isAvailable || enabled.contains($0.descriptor.id) }
     }
 
     public func isEnabled(_ id: FeatureID) -> Bool {
-        !disabled.contains(id)
+        if enabled.contains(id) { return true }
+        if disabled.contains(id) { return false }
+        return feature(id)?.descriptor.isEnabledByDefault ?? false
     }
 
     public func setEnabled(_ id: FeatureID, _ enabled: Bool) {
         if enabled {
             disabled.remove(id)
+            self.enabled.insert(id)
             start(id)
         } else {
             disabled.insert(id)
+            self.enabled.remove(id)
             stop(id)
         }
         defaults.set(disabled.map(\.rawValue).sorted(), forKey: Self.disabledKey)
+        defaults.set(self.enabled.map(\.rawValue).sorted(), forKey: Self.enabledKey)
     }
 
     public func startEnabled() {

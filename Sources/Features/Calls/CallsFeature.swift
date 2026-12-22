@@ -8,7 +8,10 @@ public final class CallsFeature: IslandFeature {
         id: "calls",
         name: "Calls",
         systemImage: "phone.fill",
-        summary: "While a call is on: its duration, microphone and camera, and a mute button."
+        summary: "While a call is on: its duration, microphone and camera, and a mute button.",
+        category: .communication,
+        tint: .green,
+        enabledByDefault: true
     )
 
     static let onlyCallApps = Setting.feature("calls", "onlyCallApps", default: true)

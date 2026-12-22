@@ -7,7 +7,10 @@ public final class NowPlayingFeature: IslandFeature {
         id: "nowplaying",
         name: "Now Playing",
         systemImage: "music.note",
-        summary: "Artwork and controls for the media playing in any app."
+        summary: "Artwork and controls for the media playing in any app.",
+        category: .media,
+        tint: .pink,
+        enabledByDefault: true
     )
 
     static let hideDelay = Setting.feature("nowplaying", "hideDelay", default: 5)

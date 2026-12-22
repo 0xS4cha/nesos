@@ -7,7 +7,10 @@ public final class VolumeFeature: IslandFeature {
         id: "volume",
         name: "Volume",
         systemImage: "speaker.wave.2.fill",
-        summary: "Shows the volume when it changes."
+        summary: "Shows the volume when it changes.",
+        category: .system,
+        tint: .indigo,
+        enabledByDefault: true
     )
 
     public init() {}

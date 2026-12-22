@@ -10,7 +10,9 @@ public final class AppVolumeFeature: IslandFeature {
         id: "appVolume",
         name: "App Volume",
         systemImage: "slider.horizontal.3",
-        summary: "A volume slider for each app playing sound."
+        summary: "A volume slider for each app playing sound.",
+        category: .media,
+        tint: .purple
     )
 
     private let model = AppVolumeModel()

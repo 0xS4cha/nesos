@@ -6,7 +6,9 @@ public final class StatsFeature: IslandFeature {
         id: "stats",
         name: "System Stats",
         systemImage: "gauge.with.dots.needle.50percent",
-        summary: "Processor, memory, network and disk at a glance."
+        summary: "Processor, memory, network and disk at a glance.",
+        category: .tools,
+        tint: .pink
     )
 
     private let model = StatsModel()

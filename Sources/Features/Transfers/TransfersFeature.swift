@@ -8,7 +8,10 @@ public final class TransfersFeature: IslandFeature {
         id: "transfers",
         name: "Downloads & AirDrop",
         systemImage: "arrow.down.circle",
-        summary: "Progress of downloads and AirDrop files arriving in your Downloads folder."
+        summary: "Progress of downloads and AirDrop files arriving in your Downloads folder.",
+        category: .files,
+        tint: .blue,
+        enabledByDefault: true
     )
 
     private let model = TransfersModel()

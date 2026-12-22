@@ -7,7 +7,10 @@ public final class ShelfFeature: IslandFeature {
         id: "shelf",
         name: "Shelf & AirDrop",
         systemImage: "tray.full",
-        summary: "Drag files onto the notch to park them, or to send them with AirDrop."
+        summary: "Drag files onto the notch to park them, or to send them with AirDrop.",
+        category: .files,
+        tint: .brown,
+        enabledByDefault: true
     )
 
     private let model = ShelfModel()

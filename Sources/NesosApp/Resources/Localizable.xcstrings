@@ -3,6 +3,22 @@
   "strings": {
     "": {},
     "  ·  ": {},
+    "%@ allows and %@ denies, only while the question is on screen.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ allows and %2$@ denies, only while the question is on screen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ autorise et %2$@ refuse, seulement quand la question est à l'écran."
+          }
+        }
+      }
+    },
     "%@ free of %@": {
       "localizations": {
         "en": {
@@ -30,6 +46,16 @@
         }
       }
     },
+    "%lld lines": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld lignes"
+          }
+        }
+      }
+    },
     "%lld min before": {
       "localizations": {
         "fr": {
@@ -41,6 +67,16 @@
       }
     },
     "%lld ms": {},
+    "%lld sessions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sessions"
+          }
+        }
+      }
+    },
     "%lld%%": {},
     "+%lld": {},
     "+%lld more": {
@@ -134,6 +170,7 @@
       }
     },
     "A Dynamic Island for the Mac notch.": {
+      "extractionState": "stale",
       "localizations": {
         "fr": {
           "stringUnit": {
@@ -149,6 +186,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un compte à rebours réglé depuis l'île."
+          }
+        }
+      }
+    },
+    "A live island in your Mac's notch.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une île vivante dans l'encoche de ton Mac."
           }
         }
       }
@@ -263,6 +310,16 @@
         }
       }
     },
+    "Adds a link to it in a folder of your terminal's path.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute un lien vers elle dans un dossier du chemin de ton terminal."
+          }
+        }
+      }
+    },
     "AirDrop": {
       "localizations": {
         "fr": {
@@ -350,6 +407,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher aussi les déconnexions"
+          }
+        }
+      }
+    },
+    "Always allow": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours autoriser"
+          }
+        }
+      }
+    },
+    "Always…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours…"
+          }
+        }
+      }
+    },
+    "Answer in the terminal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Répondre dans le terminal"
+          }
+        }
+      }
+    },
+    "Answer later, where it was asked": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Répondre plus tard, là où la question a été posée"
+          }
+        }
+      }
+    },
+    "Answer with the keyboard": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Répondre au clavier"
           }
         }
       }
@@ -514,6 +621,16 @@
         }
       }
     },
+    "Calendar and Time": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendrier et temps"
+          }
+        }
+      }
+    },
     "Calendars": {
       "localizations": {
         "fr": {
@@ -655,6 +772,26 @@
         }
       }
     },
+    "Claude Code": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code"
+          }
+        }
+      }
+    },
+    "Claude Code doesn't know Nesos yet.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code ne connaît pas encore Nesos."
+          }
+        }
+      }
+    },
     "Clean": {
       "localizations": {
         "fr": {
@@ -745,12 +882,92 @@
         }
       }
     },
+    "Communication": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Communication"
+          }
+        }
+      }
+    },
+    "Confirm": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valider"
+          }
+        }
+      }
+    },
+    "Connect": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter"
+          }
+        }
+      }
+    },
+    "Connect Nesos to Claude Code?": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter Nesos à Claude Code ?"
+          }
+        }
+      }
+    },
     "Connected": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Connecté"
+          }
+        }
+      }
+    },
+    "Connected to another copy of Nesos, or to an older version.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté à une autre copie de Nesos, ou à une version plus ancienne."
+          }
+        }
+      }
+    },
+    "Connected. New sessions show in the island.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté. Les nouvelles sessions s'affichent dans l'île."
+          }
+        }
+      }
+    },
+    "Connection": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion"
+          }
+        }
+      }
+    },
+    "Connect…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter…"
           }
         }
       }
@@ -855,6 +1072,26 @@
         }
       }
     },
+    "Deny": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Refuser"
+          }
+        }
+      }
+    },
+    "Disconnect": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déconnecter"
+          }
+        }
+      }
+    },
     "Disconnected": {
       "localizations": {
         "fr": {
@@ -871,6 +1108,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Disque"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fermer"
           }
         }
       }
@@ -1025,6 +1272,16 @@
         }
       }
     },
+    "Enabled": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activée"
+          }
+        }
+      }
+    },
     "Ethernet": {
       "localizations": {
         "fr": {
@@ -1041,6 +1298,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Disques externes"
+          }
+        }
+      }
+    },
+    "Failed": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec"
           }
         }
       }
@@ -1065,6 +1332,16 @@
         }
       }
     },
+    "Files": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers"
+          }
+        }
+      }
+    },
     "Fit to the notch": {
       "localizations": {
         "fr": {
@@ -1081,6 +1358,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Forme"
+          }
+        }
+      }
+    },
+    "Floating": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flottante"
           }
         }
       }
@@ -1326,6 +1613,16 @@
         }
       }
     },
+    "Idle": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pause"
+          }
+        }
+      }
+    },
     "If the closed island looks taller, shorter, wider or narrower than your notch, nudge it here, point by point.": {
       "localizations": {
         "fr": {
@@ -1342,6 +1639,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "Image"
+          }
+        }
+      }
+    },
+    "In all your projects": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans tous tes projets"
+          }
+        }
+      }
+    },
+    "In the notch": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans l'encoche"
+          }
+        }
+      }
+    },
+    "In this project, for everyone": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans ce projet, pour tout le monde"
+          }
+        }
+      }
+    },
+    "In this project, for you": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans ce projet, pour toi"
+          }
+        }
+      }
+    },
+    "Install": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installer"
+          }
+        }
+      }
+    },
+    "Installed in %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installée dans %@"
+          }
+        }
+      }
+    },
+    "Island": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Île"
           }
         }
       }
@@ -1426,6 +1793,36 @@
         }
       }
     },
+    "Lets your scripts show messages and progress in the island, with the nesos command.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permet à tes scripts d'afficher des messages et une progression dans l'île, avec la commande nesos."
+          }
+        }
+      }
+    },
+    "Listening": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À l'écoute"
+          }
+        }
+      }
+    },
+    "Local API": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API locale"
+          }
+        }
+      }
+    },
     "Location": {
       "localizations": {
         "fr": {
@@ -1462,6 +1859,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alerte de batterie faible"
+          }
+        }
+      }
+    },
+    "Media": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Médias"
           }
         }
       }
@@ -1596,6 +2003,26 @@
         }
       }
     },
+    "Needs you": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À toi"
+          }
+        }
+      }
+    },
+    "Needs your answer": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attend ta réponse"
+          }
+        }
+      }
+    },
     "Nesos": {
       "localizations": {
         "fr": {
@@ -1612,6 +2039,32 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nesos %@ est disponible"
+          }
+        }
+      }
+    },
+    "Nesos Settings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages de Nesos"
+          }
+        }
+      }
+    },
+    "Nesos adds a hook for %@ to %@.\n\nThe rest of the file stays as it is, and a copy is kept beside it. Disconnect removes the hooks.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Nesos adds a hook for %1$@ to %2$@.\n\nThe rest of the file stays as it is, and a copy is kept beside it. Disconnect removes the hooks."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos ajoute un hook pour %1$@ dans %2$@.\n\nLe reste du fichier ne change pas, et une copie est gardée à côté. Déconnecter retire les hooks."
           }
         }
       }
@@ -1642,6 +2095,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les nouveaux messages dans l'encoche, de Messages, WhatsApp, Telegram, Slack et d'autres. Nécessite l'accès complet au disque."
+          }
+        }
+      }
+    },
+    "No Claude Code session": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune session Claude Code"
           }
         }
       }
@@ -1826,6 +2289,16 @@
         }
       }
     },
+    "Only programs running under your account can use it. Nothing is open to the network.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seuls les programmes lancés avec ton compte peuvent l'utiliser. Rien n'est ouvert au réseau."
+          }
+        }
+      }
+    },
     "Only with a call app open": {
       "localizations": {
         "fr": {
@@ -1996,6 +2469,16 @@
         }
       }
     },
+    "Plan to approve": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan à approuver"
+          }
+        }
+      }
+    },
     "Play a sound": {
       "localizations": {
         "fr": {
@@ -2012,6 +2495,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Branché, sans charger"
+          }
+        }
+      }
+    },
+    "Position": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position"
           }
         }
       }
@@ -2116,6 +2609,16 @@
         }
       }
     },
+    "Reinstall": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinstaller"
+          }
+        }
+      }
+    },
     "Release Notes": {
       "localizations": {
         "fr": {
@@ -2156,6 +2659,16 @@
         }
       }
     },
+    "Report a bug": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signaler un bug"
+          }
+        }
+      }
+    },
     "Reset": {
       "localizations": {
         "fr": {
@@ -2182,6 +2695,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anneau"
+          }
+        }
+      }
+    },
+    "Say when Claude finishes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prévenir quand Claude a fini"
           }
         }
       }
@@ -2232,6 +2755,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Envoie le titre et l'artiste de chaque morceau à lrclib.net."
+          }
+        }
+      }
+    },
+    "Settings": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages"
           }
         }
       }
@@ -2292,6 +2825,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher dans la barre des menus"
+          }
+        }
+      }
+    },
+    "Show its terminal": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher son terminal"
           }
         }
       }
@@ -2386,6 +2929,16 @@
         }
       }
     },
+    "Shows your Claude Code sessions, and lets you answer them from the island.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Affiche tes sessions Claude Code et te laisse leur répondre depuis l'île."
+          }
+        }
+      }
+    },
     "Skip": {
       "localizations": {
         "fr": {
@@ -2456,6 +3009,16 @@
         }
       }
     },
+    "Status": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "État"
+          }
+        }
+      }
+    },
     "Stay awake": {
       "localizations": {
         "fr": {
@@ -2472,6 +3035,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reste sur ce Mac, en mémoire : seuls les textes épinglés sont enregistrés. Les mots de passe des gestionnaires de mots de passe sont ignorés."
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter"
           }
         }
       }
@@ -2502,6 +3075,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Balaie vers le haut à deux doigts pour masquer une activité, vers le bas pour la ramener."
+          }
+        }
+      }
+    },
+    "System": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Système"
           }
         }
       }
@@ -2562,6 +3145,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le clavier et le trackpad sont désactivés pour l'instant."
+          }
+        }
+      }
+    },
+    "The nesos command": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La commande nesos"
           }
         }
       }
@@ -2677,12 +3270,32 @@
         }
       }
     },
+    "Tools": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Outils"
+          }
+        }
+      }
+    },
     "Top-left corner": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Coin supérieur gauche"
+          }
+        }
+      }
+    },
+    "Try it": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essayer"
           }
         }
       }
@@ -2717,6 +3330,16 @@
         }
       }
     },
+    "Until this session ends": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jusqu'à la fin de cette session"
+          }
+        }
+      }
+    },
     "Until you stop it": {
       "localizations": {
         "fr": {
@@ -2743,6 +3366,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mises à jour"
+          }
+        }
+      }
+    },
+    "Update…": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour…"
           }
         }
       }
@@ -2887,6 +3520,16 @@
         }
       }
     },
+    "Which live activity wins the notch.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quelle activité occupe l'encoche en priorité."
+          }
+        }
+      }
+    },
     "While a call is on: its duration, microphone and camera, and a mute button.": {
       "localizations": {
         "fr": {
@@ -2947,12 +3590,32 @@
         }
       }
     },
+    "Won't ask again for": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne demandera plus pour"
+          }
+        }
+      }
+    },
     "Work": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Travail"
+          }
+        }
+      }
+    },
+    "Working": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Au travail"
           }
         }
       }
@@ -3003,6 +3666,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ton prochain événement peu avant qu'il commence, avec un bouton Rejoindre pour les visios."
+          }
+        }
+      }
+    },
+    "Your prompts and Claude's replies never reach the island, only the name of the folder and what needs your answer.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes messages et les réponses de Claude n'arrivent jamais dans l'île, seulement le nom du dossier et ce qui attend ta réponse."
           }
         }
       }

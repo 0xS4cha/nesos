@@ -10,7 +10,9 @@ public final class CalendarFeature: IslandFeature {
         id: "calendar",
         name: "Calendar",
         systemImage: "calendar",
-        summary: "Your next event shortly before it starts, with a Join button for video calls."
+        summary: "Your next event shortly before it starts, with a Join button for video calls.",
+        category: .time,
+        tint: .red
     )
 
     static let leadMinutes = Setting.feature("calendar", "leadMinutes", default: 10)

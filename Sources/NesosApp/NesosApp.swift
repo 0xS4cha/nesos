@@ -9,25 +9,27 @@ struct NesosApp: App {
 
     var body: some Scene {
         MenuBarExtra("Nesos", systemImage: "capsule.fill", isInserted: Bindable(appDelegate.menuBar).isShown) {
-            MenuContent()
+            MenuContent(appDelegate: appDelegate)
         }
-        Settings {
-            SettingsView(host: appDelegate.host, controller: appDelegate.controller)
+        .commands {
+            CommandGroup(replacing: .appSettings) {
+                Button("Settings…") { appDelegate.showSettings() }
+                    .keyboardShortcut(",")
+            }
         }
     }
 }
 
 private struct MenuContent: View {
-    @Environment(\.openSettings) private var openSettings
+    let appDelegate: AppDelegate
 
     var body: some View {
         Button("Settings…") {
-            NSApplication.shared.activate()
-            openSettings()
+            appDelegate.showSettings()
         }
         .keyboardShortcut(",")
         Button("Welcome…") {
-            (NSApplication.shared.delegate as? AppDelegate)?.showOnboarding()
+            appDelegate.showOnboarding()
         }
         Divider()
         Button("Quit Nesos") { NSApplication.shared.terminate(nil) }
@@ -69,12 +71,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if ProcessInfo.processInfo.environment["NESOS_EXPANDED"] != nil {
             controller.expand()
         }
+        if ProcessInfo.processInfo.environment["NESOS_SETTINGS"] != nil {
+            showSettings()
+        }
         if IslandSettings.onboardingRevision.value < OnboardingView.revision {
             showOnboarding()
         }
     }
 
     private var onboardingWindow: NSWindow?
+    private var settingsWindow: NSWindow?
+
+    func showSettings() {
+        if settingsWindow == nil {
+            let window = NSWindow(
+                contentViewController: NSHostingController(rootView: SettingsView(host: host, controller: controller))
+            )
+            window.title = String(localized: "Nesos Settings")
+            window.styleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
+            window.titlebarAppearsTransparent = true
+            window.titleVisibility = .hidden
+            window.toolbarStyle = .unified
+            window.isReleasedWhenClosed = false
+            window.setFrameAutosaveName("NesosSettings")
+            window.center()
+            settingsWindow = window
+        }
+        NSApplication.shared.activate()
+        settingsWindow?.makeKeyAndOrderFront(nil)
+        settingsWindow?.orderFrontRegardless()
+    }
 
     func showOnboarding() {
         if onboardingWindow == nil {
@@ -97,10 +123,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
-        NSApplication.shared.activate()
-        if !NSApplication.shared.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil) {
-            showOnboarding()
-        }
+        showSettings()
         return false
     }
 

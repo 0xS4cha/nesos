@@ -8,7 +8,9 @@ public final class MessagesFeature: IslandFeature {
         id: "messages",
         name: "Messages",
         systemImage: "message.fill",
-        summary: "New messages in the notch, from Messages, WhatsApp, Telegram, Slack and more. Needs Full Disk Access."
+        summary: "New messages in the notch, from Messages, WhatsApp, Telegram, Slack and more. Needs Full Disk Access.",
+        category: .communication,
+        tint: Color(red: 0.2, green: 0.75, blue: 0.35)
     )
 
     static let showsPreview = Setting.feature("messages", "preview", default: true)

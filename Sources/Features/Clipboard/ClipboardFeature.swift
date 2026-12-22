@@ -7,7 +7,9 @@ public final class ClipboardFeature: IslandFeature {
         id: "clipboard",
         name: "Clipboard",
         systemImage: "doc.on.clipboard",
-        summary: "Your last copied texts, images and files, to copy again in one click."
+        summary: "Your last copied texts, images and files, to copy again in one click.",
+        category: .files,
+        tint: .teal
     )
 
     static let limit = Setting.feature("clipboard", "limit", default: 20)

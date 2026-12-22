@@ -6,7 +6,10 @@ public final class BatteryFeature: IslandFeature {
         id: "battery",
         name: "Battery",
         systemImage: "battery.100percent",
-        summary: "Charger plugged or unplugged, fully charged, and a warning when the battery is low."
+        summary: "Charger plugged or unplugged, fully charged, and a warning when the battery is low.",
+        category: .system,
+        tint: Color(red: 0.35, green: 0.8, blue: 0.4),
+        enabledByDefault: true
     )
 
     static let lowThreshold = Setting.feature("battery", "lowThreshold", default: 20)

@@ -26,7 +26,10 @@ import NesosKit
 import SwiftUI
 
 public final class WeatherFeature: IslandFeature {
-    public let descriptor = FeatureDescriptor(id: "weather", name: "Weather", systemImage: "cloud.sun")
+    public let descriptor = FeatureDescriptor(
+        id: "weather", name: "Weather", systemImage: "cloud.sun",
+        category: .tools, tint: .cyan   // its section and icon colour in Settings
+    )
 
     public init() {}
 

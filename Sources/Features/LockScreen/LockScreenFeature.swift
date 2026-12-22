@@ -7,7 +7,10 @@ public final class LockScreenFeature: IslandFeature {
         id: "lockScreen",
         name: "Unlock",
         systemImage: "lock.open.fill",
-        summary: "A lock that opens in the notch when you unlock your Mac."
+        summary: "A lock that opens in the notch when you unlock your Mac.",
+        category: .system,
+        tint: .gray,
+        enabledByDefault: true
     )
 
     static let playsSound = Setting.feature("lockScreen", "sound", default: false)

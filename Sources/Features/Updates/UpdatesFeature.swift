@@ -8,7 +8,10 @@ public final class UpdatesFeature: IslandFeature {
         id: "updates",
         name: "Updates",
         systemImage: "arrow.down.circle",
-        summary: "Checks GitHub once a day for a new version of Nesos."
+        summary: "Checks GitHub once a day for a new version of Nesos.",
+        category: .other,
+        tint: .blue,
+        enabledByDefault: true
     )
 
     static let checksAutomatically = Setting.feature("updates", "automatic", default: true)

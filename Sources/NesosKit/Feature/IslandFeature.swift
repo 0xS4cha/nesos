@@ -13,6 +13,9 @@ public protocol IslandFeature: AnyObject {
     func makeDropTargets() -> [DropTarget]
 
     var permissions: [Permission] { get }
+
+    /// False hides the feature from Settings, when what it works with is not on this Mac.
+    var isAvailable: Bool { get }
 }
 
 public extension IslandFeature {
@@ -20,4 +23,5 @@ public extension IslandFeature {
     func makeSettingsView() -> AnyView? { nil }
     func makeDropTargets() -> [DropTarget] { [] }
     var permissions: [Permission] { [] }
+    var isAvailable: Bool { true }
 }

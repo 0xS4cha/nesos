@@ -7,7 +7,9 @@ public final class NetworkFeature: IslandFeature {
         id: "network",
         name: "Wi-Fi & VPN",
         systemImage: "wifi",
-        summary: "When you go offline, join a network, or a VPN connects."
+        summary: "When you go offline, join a network, or a VPN connects.",
+        category: .system,
+        tint: .cyan
     )
 
     static let showsVPN = Setting.feature("network", "vpn", default: true)

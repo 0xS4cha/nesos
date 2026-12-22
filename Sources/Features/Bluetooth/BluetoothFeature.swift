@@ -7,7 +7,10 @@ public final class BluetoothFeature: IslandFeature {
         id: "bluetooth",
         name: "Bluetooth",
         systemImage: "airpods.pro",
-        summary: "AirPods and other devices when they connect, with their battery."
+        summary: "AirPods and other devices when they connect, with their battery.",
+        category: .system,
+        tint: .blue,
+        enabledByDefault: true
     )
 
     static let showsDisconnections = Setting.feature("bluetooth", "disconnections", default: false)

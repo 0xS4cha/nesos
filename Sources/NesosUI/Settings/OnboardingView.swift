@@ -165,7 +165,7 @@ private struct FeaturesStep: View {
             StepHeader(title: "Features", subtitle: "Keep what you want in the notch. Each has more options in Settings › Features.")
             ScrollView {
                 LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                    ForEach(host.features, id: \.descriptor.id) { feature in
+                    ForEach(host.listed, id: \.descriptor.id) { feature in
                         let descriptor = feature.descriptor
                         Toggle(isOn: Binding {
                             host.isEnabled(descriptor.id)

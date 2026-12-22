@@ -8,7 +8,9 @@ public final class ScreenshotsFeature: IslandFeature {
         id: "screenshots",
         name: "Screenshots",
         systemImage: "camera.viewfinder",
-        summary: "Your latest screenshots and recordings, to copy, share or drag away."
+        summary: "Your latest screenshots and recordings, to copy, share or drag away.",
+        category: .files,
+        tint: .mint
     )
 
     private let model = ScreenshotsModel()

@@ -8,7 +8,9 @@ public final class FocusFeature: IslandFeature {
         id: "focus",
         name: "Focus",
         systemImage: "moon.fill",
-        summary: "When a Focus turns on or off. Needs Full Disk Access."
+        summary: "When a Focus turns on or off. Needs Full Disk Access.",
+        category: .system,
+        tint: .indigo
     )
 
     public init() {}

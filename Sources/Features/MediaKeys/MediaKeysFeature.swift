@@ -9,7 +9,10 @@ public final class MediaKeysFeature: IslandFeature {
         id: "mediakeys",
         name: "Replace macOS Indicators",
         systemImage: "keyboard",
-        summary: "Hide the macOS volume and brightness indicator: the island shows them. Needs Accessibility."
+        summary: "Hide the macOS volume and brightness indicator: the island shows them. Needs Accessibility.",
+        category: .system,
+        tint: .gray,
+        enabledByDefault: true
     )
 
     static let step = 1.0 / 16
