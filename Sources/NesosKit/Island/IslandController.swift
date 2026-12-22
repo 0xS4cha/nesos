@@ -7,6 +7,8 @@ public final class IslandController: ActivitySink {
         public let id: ActivityID
         public let activity: IslandActivity
         public let sequence: Int
+        /// Changes each time the effect of the activity should play.
+        public let effectRun: Int
     }
 
     public private(set) var entries: [ActivityID: Entry] = [:]
@@ -14,6 +16,7 @@ public final class IslandController: ActivitySink {
         didSet {
             if isExpanded, blocksExpansion { isExpanded = false }
             if !isExpanded, focused != nil { focused = nil }
+            if isPeeking { isPeeking = false }
         }
     }
 
@@ -25,6 +28,14 @@ public final class IslandController: ActivitySink {
             }
         }
     }
+
+    public private(set) var isPeeking = false
+    /// How long the peek lasts before the island opens. Nil opens it at once.
+    @ObservationIgnored public var peekTime: Duration?
+    /// Keeps the island open a while when the pointer leaves, such as for a menu.
+    @ObservationIgnored public var holdsOpen = false
+    public let pull = IslandPull()
+
     public private(set) var hidden: Set<ActivityID> = []
     public var featureOrder: [FeatureID] = []
 
@@ -81,13 +92,19 @@ public final class IslandController: ActivitySink {
 
     public var mode: IslandMode {
         if isExpanded { return .expanded }
+        if isPeeking { return .peek }
         return current == nil ? .idle : .compact
     }
 
     public func present(_ activity: IslandActivity, from feature: FeatureID) {
         let id = ActivityID(feature: feature, key: activity.key)
         let sequence = entries[id]?.sequence ?? takeSequence()
-        entries[id] = Entry(id: id, activity: activity, sequence: sequence)
+        let previous = entries[id]
+        var effectRun = previous?.effectRun ?? 0
+        if activity.effect != nil, previous?.activity.effect != activity.effect || activity.lifetime != .persistent {
+            effectRun = takeSequence()
+        }
+        entries[id] = Entry(id: id, activity: activity, sequence: sequence, effectRun: effectRun)
         if case .transient = activity.lifetime { hidden.remove(id) }
         scheduleExpiration(for: id, lifetime: activity.lifetime)
     }
@@ -107,13 +124,50 @@ public final class IslandController: ActivitySink {
     public func setHovering(_ hovering: Bool) {
         guard hovering != isHovering else { return }
         isHovering = hovering
+        scheduleHover()
+    }
+
+    private func scheduleHover() {
         hoverTask?.cancel()
-        if hovering, !expandsOnHover { return }
-        let delay = hovering ? hoverInDelay : hoverOutDelay
+        if isHovering { enter() } else { leave() }
+    }
+
+    private func enter() {
+        guard !isExpanded, expandsOnHover || peekTime != nil else { return }
+        hoverTask = Task { [weak self, hoverInDelay, peekTime] in
+            try? await Task.sleep(for: hoverInDelay)
+            guard !Task.isCancelled else { return }
+            if let peekTime {
+                self?.startPeeking()
+                guard self?.expandsOnHover == true else { return }
+                try? await Task.sleep(for: peekTime)
+                guard !Task.isCancelled else { return }
+            }
+            self?.isExpanded = true
+        }
+    }
+
+    private func leave() {
+        let delay = isPeeking ? min(hoverOutDelay, .milliseconds(120)) : holdsOpen ? .seconds(4) : hoverOutDelay
         hoverTask = Task { [weak self] in
             try? await Task.sleep(for: delay)
             guard !Task.isCancelled else { return }
-            self?.isExpanded = hovering
+            self?.isExpanded = false
+        }
+    }
+
+    private func startPeeking() {
+        if !blocksExpansion, !isExpanded { isPeeking = true }
+    }
+
+    /// Fingers on the island: it must not open under them.
+    public func beginPull() { hoverTask?.cancel() }
+
+    public func endPull(_ outcome: IslandSwipe.Outcome?) {
+        switch outcome {
+        case .up: swipeUp()
+        case .down: swipeDown()
+        case nil: scheduleHover()
         }
     }
 
@@ -154,8 +208,10 @@ public final class IslandController: ActivitySink {
         if isExpanded {
             hoverTask?.cancel()
             isExpanded = false
-        } else if let current {
-            hidden.insert(current.id)
+        } else {
+            hoverTask?.cancel()
+            isPeeking = false
+            if let current { hidden.insert(current.id) }
         }
     }
 

@@ -277,7 +277,7 @@ struct IslandFocusTests {
 
 /// Other tests may hold the main actor for a moment, so a fixed pause is not enough.
 @MainActor
-private func waitUntil(_ condition: () -> Bool) async throws {
+func waitUntil(_ condition: () -> Bool) async throws {
     let deadline = ContinuousClock.now + .seconds(2)
     while !condition(), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(5)) }
 }

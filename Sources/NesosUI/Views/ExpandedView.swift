@@ -9,6 +9,7 @@ struct ExpandedView: View {
     var finishDrop: () -> Void = {}
     var contentHeight: Binding<CGFloat?> = .constant(nil)
     var pageMoves = IslandController.PageMoves()
+    var isEditingHome: Binding<Bool> = .constant(false)
 
     @State private var selection: FeatureID?
     @AppStorage(IslandSettings.pageOrder.key) private var pageOrder = IslandSettings.pageOrder.defaultValue
@@ -27,8 +28,8 @@ struct ExpandedView: View {
             let feature = current.id.feature
             pages.append(Page(id: feature, systemImage: host.descriptor(for: feature)?.systemImage ?? "circle", view: expanded))
         }
-        let home = host.homePages
-        for id in PageArrangement(order: pageOrder, hidden: hiddenPages).visible(home.map(\.id)) where !pages.contains(where: { $0.id == id }) {
+        let home = host.pages(isEditing: isEditingHome)
+        for id in PageArrangement(pages: pageOrder, hidden: hiddenPages).visible(home.map(\.id)) where !pages.contains(where: { $0.id == id }) {
             guard let page = home.first(where: { $0.id == id }) else { continue }
             pages.append(Page(id: page.id, systemImage: page.systemImage, view: page.view))
         }
@@ -44,6 +45,8 @@ struct ExpandedView: View {
         let pages = pages
         let selected = pages.first { $0.id == selection }?.id ?? pages.first?.id
 
+        let isEditing = isEditingHome.wrappedValue
+
         VStack(spacing: 0) {
             HeaderClockView(style: HeaderClock(rawValue: headerClock) ?? .date)
                 .font(.system(size: 12, weight: .semibold))
@@ -51,6 +54,11 @@ struct ExpandedView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 26)
                 .frame(height: geometry.headerHeight)
+                .overlay(alignment: .trailing) {
+                    if selected == FeatureHost.homeID, !isDraggingFiles {
+                        EditButton(isEditing: isEditingHome).padding(.trailing, 22)
+                    }
+                }
             Group {
                 if isDraggingFiles {
                     DropZoneView(targets: host.dropTargets, finished: finishDrop)
@@ -67,8 +75,8 @@ struct ExpandedView: View {
             PageDots(pages: pages.map(\.id), selected: selected) { id in
                 withAnimation(IslandAnimation.content) { selection = id }
             }
-            .opacity(pages.count > 1 && !isDraggingFiles ? 1 : 0)
-            .frame(height: 16)
+            .opacity(pages.count > 1 && !isDraggingFiles && !isEditing ? 1 : 0)
+            .frame(height: isEditing ? 4 : 16)
             .padding(.bottom, 4)
         }
         .foregroundStyle(.white)
@@ -77,7 +85,8 @@ struct ExpandedView: View {
             let page = ProcessInfo.processInfo.environment["NESOS_PAGE"].map { FeatureID($0) }
             selection = pages.first { $0.id == page }?.id ?? pages.first?.id
         }
-        .onChange(of: selection) { old, _ in
+        .onChange(of: selection) { old, new in
+            if new != FeatureHost.homeID { isEditingHome.wrappedValue = false }
             if old != nil { Feedback.play(.tick) }
         }
         .onChange(of: pageMoves) { _, moves in
@@ -85,7 +94,32 @@ struct ExpandedView: View {
             guard let index = ids.firstIndex(where: { $0 == selection }) ?? ids.indices.first else { return }
             withAnimation(IslandAnimation.content) { selection = ids[min(max(index + moves.last, 0), ids.count - 1)] }
         }
-        .onChange(of: current?.id) { selection = self.pages.first?.id }
+        .onChange(of: current?.id) {
+            if !isEditingHome.wrappedValue { selection = self.pages.first?.id }
+        }
+    }
+}
+
+private struct EditButton: View {
+    @Binding var isEditing: Bool
+
+    var body: some View {
+        Button {
+            Feedback.play(.tick)
+            withAnimation(IslandAnimation.content) { isEditing.toggle() }
+        } label: {
+            Group {
+                if isEditing {
+                    Text("Done").foregroundStyle(.black).padding(.horizontal, 10).frame(height: 20).background(.white, in: .capsule)
+                } else {
+                    Image(systemName: "pencil").foregroundStyle(.white.opacity(0.5)).frame(width: 24, height: 24)
+                }
+            }
+            .font(.system(size: 12, weight: .semibold))
+            .contentShape(.rect)
+        }
+        .buttonStyle(PressStyle())
+        .help("Choose and arrange the blocks")
     }
 }
 
@@ -108,6 +142,8 @@ private struct PagedView: View {
         .scrollTargetBehavior(.paging)
         .scrollPosition(id: $selection)
         .scrollIndicators(.never)
+        // Heroes start above the page.
+        .scrollClipDisabled()
     }
 }
 

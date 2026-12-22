@@ -15,7 +15,16 @@ public final class BatteryFeature: IslandFeature {
     static let lowThreshold = Setting.feature("battery", "lowThreshold", default: 20)
     static let announcesFullCharge = Setting.feature("battery", "fullCharge", default: true)
 
+    private let model = BatteryModel()
+
     public init() {}
+
+    public func makeHomeTiles() -> [HomeTile] {
+        guard model.status != nil else { return [] }
+        return [HomeTile(id: "battery", title: String(localized: "Battery"), systemImage: "battery.100percent") { [model] size in
+            BatteryTile(model: model, size: size)
+        }]
+    }
 
     public func makeSettingsView() -> AnyView? {
         AnyView(BatterySettings())
@@ -37,6 +46,37 @@ public final class BatteryFeature: IslandFeature {
                 context.dismiss(IslandActivity.lowBatteryKey)
             }
             previous = status
+            model.status = status
+        }
+        model.status = nil
+    }
+}
+
+@MainActor
+@Observable
+private final class BatteryModel {
+    var status: BatteryStatus?
+}
+
+private struct BatteryTile: View {
+    let model: BatteryModel
+    let size: HomeTile.Size
+
+    var body: some View {
+        if let status = model.status {
+            let tint: Color = status.isPluggedIn ? .green : status.level <= BatteryFeature.lowThreshold.value ? .red : .white
+            TileFace(
+                systemImage: status.isPluggedIn ? "bolt.fill" : "battery.75percent", tint: tint, title: Text("Battery"),
+                detail: size == .wide ? Text(status.isCharging ? "Charging" : status.isPluggedIn ? "Plugged in" : "On Battery") : nil
+            ) {
+                HStack(spacing: 8) {
+                    Text(Double(status.level) / 100, format: .percent.precision(.fractionLength(0)))
+                    if size == .wide {
+                        Spacer(minLength: 4)
+                        BatteryGlyph(level: Double(status.level) / 100, tint: tint).frame(width: 44, height: 20)
+                    }
+                }
+            }
         }
     }
 }
@@ -60,6 +100,8 @@ private extension IslandActivity {
         } expanded: {
             BatteryDetails(status: status, tint: tint)
         }
+        .batteryHero(status, tint: tint)
+        .arriving(with: status.isPluggedIn ? .wave : nil)
     }
 
     static func fullyCharged(_ status: BatteryStatus) -> Self {
@@ -74,6 +116,7 @@ private extension IslandActivity {
         } trailing: {
             BatteryLevel(status: status, tint: .green)
         }
+        .arriving(with: .wave)
     }
 
     static func lowBattery(_ status: BatteryStatus) -> Self {
@@ -84,6 +127,28 @@ private extension IslandActivity {
         } expanded: {
             BatteryDetails(status: status, tint: .red)
         }
+        .batteryHero(status, tint: .red)
+        .bubble { BatteryGlyph(level: Double(status.level) / 100, tint: .red).frame(width: 20, height: 10) }
+        .arriving(with: .shake)
+    }
+}
+
+private extension IslandActivity {
+    func batteryHero(_ status: BatteryStatus, tint: Color) -> Self {
+        hero("battery.glyph") { _ in BatteryGlyph(level: Double(status.level) / 100, tint: tint) }
+    }
+}
+
+/// Fills up from empty when it appears on a charger.
+private struct FillingBattery: View {
+    let status: BatteryStatus
+    let tint: Color
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isFull = false
+
+    var body: some View {
+        BatteryGlyph(level: isFull || !status.isPluggedIn || reduceMotion ? Double(status.level) / 100 : 0, tint: tint)
+            .onAppear { withAnimation(.spring(response: 0.9, dampingFraction: 0.75).delay(0.15)) { isFull = true } }
     }
 }
 
@@ -94,8 +159,9 @@ private struct BatteryLevel: View {
     var body: some View {
         HStack(spacing: 6) {
             Text("\(status.level)%").foregroundStyle(tint)
-            BatteryGlyph(level: Double(status.level) / 100, tint: tint)
+            FillingBattery(status: status, tint: tint)
                 .frame(width: 30, height: 15)
+                .islandHero("battery.glyph")
         }
     }
 }
@@ -135,6 +201,7 @@ private struct BatteryDetails: View {
         HStack(spacing: 22) {
             BatteryGlyph(level: Double(status.level) / 100, tint: tint)
                 .frame(width: 92, height: 42)
+                .islandHero("battery.glyph")
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(status.level)%")
                     .font(.system(size: 38, weight: .semibold, design: .rounded))

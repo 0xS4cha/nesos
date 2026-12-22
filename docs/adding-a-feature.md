@@ -60,6 +60,15 @@ Rules:
 - Need a button in the island while nothing is live? Return a view from
   `makeHomeWidget()`. `TimerFeature` shows how to send commands from the view
   back into `run(in:)` through an `AsyncStream`.
+- Something in both the closed and the open view, such as an artwork? Mark it with
+  `.islandHero("weather.symbol")` in both, and say how to draw it on the way with
+  `.hero("weather.symbol") { phase in … }` on the activity (see `CallsFeature`).
+- One line worth reading without opening? Add `.peek { … }` to the activity.
+- Good or bad news? `.arriving(with: .wave)` or `.shake`. `DrawnCheck`, `RingingBell`
+  and `CountdownText` are ready to use, and stay still with Reduce Motion. In the
+  closed island, use `CountdownText(until:isQuiet: true)`: rolling every second is costly.
+- A block for the home page? Return it from `makeHomeTiles()`, drawn with `TileFace`
+  in two sizes (see `BatteryFeature`). Its id is saved in the user's settings.
 - A short HUD for a changing level? `context.present(.level(value:systemImage:))`
   is all `VolumeFeature` and `BrightnessFeature` do.
 - Several pages, or a number that changes? Return them from `makeHomePages()` instead (see `WidgetsFeature`).
@@ -71,6 +80,7 @@ Rules:
 - Driven by the user rather than a system stream? Store the context and
   `await untilCancelled()` at the end of `run(in:)`.
 - Need a system API another feature also uses? Put it in `NesosSystem`.
+- A form is not enough? `makeHub(host:)` gives the feature a page of its own in Settings (see `WidgetsFeature`).
 - Need a permission? Return it from `permissions`: it shows in the first-launch
   window and in Settings › Permissions (see `CalendarFeature`).
 - New strings? Run `scripts/update-strings.sh` and translate them in the catalog.

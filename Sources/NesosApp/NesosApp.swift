@@ -79,6 +79,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApplication.shared.setActivationPolicy(.accessory)
         window.show()
+        host.showSettings = { [weak self] in self?.showSettings() }
         host.startEnabled()
         shortcuts.start()
         profiles.didSwitch = { [controller] in controller.present(.profile($0), from: "profiles") }

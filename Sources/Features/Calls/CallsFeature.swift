@@ -148,6 +148,20 @@ private extension IslandActivity {
         } expanded: {
             CallPage(model: model)
         }
+        .hero("call.icon") { _ in CallIcon(model: model) }
+        .peek { Text(verbatim: model.appName) }
+    }
+}
+
+private struct CallIcon: View {
+    let model: CallModel
+
+    var body: some View {
+        if let icon = model.app?.icon {
+            Image(nsImage: icon).resizable()
+        } else {
+            Image(systemName: "phone.circle.fill").resizable().foregroundStyle(.green)
+        }
     }
 }
 
@@ -156,11 +170,7 @@ private struct CallBadge: View {
 
     var body: some View {
         HStack(spacing: 5) {
-            if let icon = model.app?.icon {
-                Image(nsImage: icon).resizable().frame(width: 18, height: 18)
-            } else {
-                Image(systemName: "phone.fill").foregroundStyle(.green)
-            }
+            CallIcon(model: model).frame(width: 18, height: 18).islandHero("call.icon")
             Image(systemName: model.isMuted ? "mic.slash.fill" : "mic.fill")
                 .font(.system(size: 10))
                 .foregroundStyle(model.isMuted ? .red : .green)
@@ -175,14 +185,7 @@ private struct CallPage: View {
     var body: some View {
         HStack(spacing: 16) {
             Button(action: model.showApp) {
-                Group {
-                    if let icon = model.app?.icon {
-                        Image(nsImage: icon).resizable()
-                    } else {
-                        Image(systemName: "phone.circle.fill").resizable().foregroundStyle(.green)
-                    }
-                }
-                .frame(width: 54, height: 54)
+                CallIcon(model: model).frame(width: 54, height: 54).islandHero("call.icon")
             }
             .buttonStyle(.plain)
             .help("Show the call")

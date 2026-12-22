@@ -8,6 +8,25 @@ struct Artwork: View {
     let size: CGFloat
 
     var body: some View {
+        ArtworkImage(model: model)
+            .frame(width: size, height: size)
+    }
+}
+
+/// The artwork at whatever size it is given.
+struct ArtworkImage: View {
+    let model: NowPlayingModel
+
+    var body: some View {
+        GeometryReader { proxy in
+            face(size: proxy.size.width)
+                .frame(width: proxy.size.width, height: proxy.size.height)
+                .clipShape(.rect(cornerRadius: proxy.size.width * 0.24, style: .continuous))
+        }
+        .animation(.smooth, value: model.artwork)
+    }
+
+    private func face(size: CGFloat) -> some View {
         Group {
             if let artwork = model.artwork {
                 Image(nsImage: artwork).resizable().scaledToFill()
@@ -20,9 +39,6 @@ struct Artwork: View {
                     .background(.white.opacity(0.15))
             }
         }
-        .frame(width: size, height: size)
-        .clipShape(.rect(cornerRadius: size * 0.24, style: .continuous))
-        .animation(.smooth, value: model.artwork)
     }
 }
 
@@ -171,7 +187,7 @@ struct PlayerView: View {
         VStack(spacing: 12) {
             HStack(spacing: 14) {
                 Button(action: model.openSourceApp) {
-                    Artwork(model: model, size: 56)
+                    Artwork(model: model, size: 56).islandHero("player.artwork")
                 }
                 .buttonStyle(PressableStyle())
                 .help("Open the app that is playing")
@@ -186,7 +202,7 @@ struct PlayerView: View {
                 if model.sourceBundleID == MusicLibrary.bundleID {
                     LibraryButtons(trackKey: model.trackKey, tint: tint)
                 }
-                Equalizer(isPlaying: model.isPlaying, tint: tint, height: 22)
+                Equalizer(isPlaying: model.isPlaying, tint: tint, height: 22).islandHero("player.bars")
             }
             Timeline(model: model, tint: tint, seek: seek)
             HStack {
@@ -287,6 +303,58 @@ private struct LibraryButtons: View {
             added = nil
             isFavorite = await MusicLibrary.isFavorite() ?? false
             playlists = await MusicLibrary.playlists()
+        }
+    }
+}
+
+struct TrackLine: View {
+    let model: NowPlayingModel
+
+    var body: some View {
+        Text(verbatim: [model.title, model.artist].compactMap(\.self).filter { !$0.isEmpty }.joined(separator: " — "))
+    }
+}
+
+struct PlayerTile: View {
+    let model: NowPlayingModel
+    let size: HomeTile.Size
+    let toggle: () -> Void
+
+    var body: some View {
+        if model.hasTrack {
+            Button {
+                Feedback.play(.tick)
+                toggle()
+            } label: {
+                HStack(spacing: 10) {
+                    ArtworkImage(model: model)
+                        .aspectRatio(1, contentMode: .fit)
+                        .overlay {
+                            Image(systemName: model.isPlaying ? "pause.fill" : "play.fill")
+                                .contentTransition(.symbolEffect(.replace))
+                                .font(.system(size: 13))
+                                .frame(width: 28, height: 28)
+                                .background(.black.opacity(0.55), in: .circle)
+                        }
+                    if size == .wide {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(verbatim: model.title ?? "").font(.system(size: 13, weight: .semibold)).lineLimit(2)
+                            Text(verbatim: model.artist ?? "").font(.system(size: 11)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+                        }
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                .padding(8)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(.rect)
+            }
+            .buttonStyle(PressStyle())
+            .help(model.isPlaying ? "Pause" : "Play")
+        } else {
+            TileFace(systemImage: "music.note", tint: .pink, title: Text("Music")) {
+                Text("Not playing").font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.5))
+            }
         }
     }
 }

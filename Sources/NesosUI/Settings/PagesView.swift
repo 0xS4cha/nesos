@@ -7,16 +7,16 @@ struct PagesView: View {
     @AppStorage(IslandSettings.pageOrder.key) private var order = IslandSettings.pageOrder.defaultValue
     @AppStorage(IslandSettings.hiddenPages.key) private var hidden = IslandSettings.hiddenPages.defaultValue
 
-    private var arrangement: PageArrangement { PageArrangement(order: order, hidden: hidden) }
+    private var arrangement: PageArrangement { PageArrangement(pages: order, hidden: hidden) }
 
     var body: some View {
-        let pages = Dictionary(host.homePages.map { ($0.id, $0) }) { first, _ in first }
-        let ids = arrangement.sorted(host.homePages.map(\.id))
+        let pages = Dictionary(host.pages().map { ($0.id, $0) }) { first, _ in first }
+        let ids = arrangement.sorted(host.pages().map(\.id))
         VStack(alignment: .leading, spacing: 10) {
-            Text("Only features that are on have a page. What is live, such as a call or a timer, always comes first.")
+            Text("Only features that are on have a page. What is live, such as a call or a timer, always comes first. The blocks of At a Glance are chosen in the island, with its pencil.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
-                .lineLimit(3)
+                .lineLimit(4)
             List {
                 ForEach(ids, id: \.self) { id in
                     if let page = pages[id] {

@@ -9,18 +9,28 @@ sets which feature wins the notch when several are live.
 
 ## The island
 
-- **Open**: hover the notch (or click, if you prefer, in Settings › General).
+- **Peek, then open**: rest the pointer on the notch and one line shows: the track,
+  when the timer ends, the next event. Stay a little longer, or click, and it opens.
+  Settings › General opens it at once instead, or only on click.
+- **At a Glance**: a page of blocks you choose. The pencil adds, removes, resizes and
+  moves them: player, clock, timer, next event, battery, CPU, memory, stay awake and
+  your script widgets, in one or two columns, up to eight places.
 - **Pages**: the live activity, then each feature's page. Swipe with two
   fingers or click the dots.
-- **Hide**: swipe up with two fingers on the closed island to hide the
+- **Hide**: the island follows your fingers, and a tick tells when letting go is
+  enough. Swipe up with two fingers on the closed island to hide the
   activity; swipe down to bring it back. Swipe up on the open island's top row
   to close it.
-- **Second activity**: shown as a small bubble beside the closed island.
+- **Second activity**: shown as a small bubble beside the closed island. It comes off
+  the island like a drop, and flows back into it.
+- **Motion**: the artwork, the timer's digits or a call's icon travel between the
+  closed and the open island; good news runs along the edge, a failed build shakes it.
+  With Reduce Motion on in macOS, all of this becomes simple fades.
 - **Look** (Settings › Appearance): minimal black, glass or classic; the widget
   style follows macOS (default, dark, clear, tinted) or is forced; size of the
   open island; fine-tuning to your notch; which display.
 - **Profiles** (Settings › Profiles): each one keeps its own features, priority,
-  pages, look, header and level style. Switch from the menu bar icon, a shortcut,
+  pages, blocks, look, header and level style. Switch from the menu bar icon, a shortcut,
   or with a macOS Focus: the profile comes with it and leaves with it. Reading the
   Focus needs Full Disk Access. Size, display and the settings inside each
   feature are shared by all profiles.
@@ -61,7 +71,7 @@ track are sent there. Turn "Show synced lyrics" off to stop it.
 | Claude Code | your sessions, and their questions with Allow and Deny. See [its page](claude-code.md) | connect, end alert, keyboard | Automation (Terminal or iTerm2), to select the right tab |
 | Local API | messages and progress sent by your scripts with the [`nesos` command](local-api.md) | install the command | none |
 | GitHub Actions | the builds started by your pushes, then whether they passed; a failure opens on the step that failed. A page lists the last ones. Uses the [`gh` command](https://cli.github.com), signed in; hidden from Settings without it. Looks every 30 seconds, every 10 while a build runs | none | none |
-| Script Widgets | pages drawn from the JSON your own scripts print. See [their page](widgets.md) | which scripts are on | none |
+| Widgets | pages and blocks made by the community, or by your own scripts, from Settings › Widgets. See [their page](widgets.md) | which ones are on, and the options of each | none |
 | System Stats | a page with processor, memory, network and free disk space, with the last minute as a graph | none | none |
 | App Volume | a page with a slider and a mute button for each app playing sound. Apps at 100% are left alone; the others go through a CoreAudio process tap (macOS 14.2 or later) | Reset All | System audio recording, asked on the first change |
 

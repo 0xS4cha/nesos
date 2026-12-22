@@ -9,12 +9,20 @@ public enum IslandLayout {
     public static let bubbleSize: CGFloat = 30
     public static let bubbleStopWidth: CGFloat = 32
     public static let bubbleGap: CGFloat = 6
+    public static let peekLineHeight: CGFloat = 26
+    public static let peekLineWidth: CGFloat = 300
+
+    /// What the peek shows: a line, or nothing but a slight swell of the closed island.
+    public enum Peek: Hashable, Sendable {
+        case line
+        case swell(hasActivity: Bool)
+    }
 
     public static func compactInset(_ geometry: NotchGeometry) -> CGFloat {
         geometry.isFloating ? 10 : flare + 8
     }
 
-    public static func size(for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat = compactSlotWidth, contentHeight: CGFloat? = nil) -> CGSize {
+    public static func size(for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat = compactSlotWidth, contentHeight: CGFloat? = nil, peek: Peek = .line) -> CGSize {
         let compactWidth = geometry.centerGap + 2 * (slotWidth + compactInset(geometry))
         switch mode {
         case .idle:
@@ -23,6 +31,14 @@ public enum IslandLayout {
                 : CGSize(width: geometry.notchSize.width + 2 * flare, height: geometry.notchSize.height)
         case .compact:
             return CGSize(width: compactWidth, height: geometry.barHeight)
+        case .peek:
+            switch peek {
+            case .line:
+                return CGSize(width: max(compactWidth, peekLineWidth), height: geometry.barHeight + peekLineHeight)
+            case .swell(let hasActivity):
+                let closed = size(for: hasActivity ? .compact : .idle, in: geometry, slotWidth: slotWidth)
+                return closed == .zero ? .zero : CGSize(width: closed.width + 10, height: closed.height + 5)
+            }
         case .expanded:
             return CGSize(
                 width: max(geometry.expandedContentSize.width, compactWidth),
@@ -35,12 +51,13 @@ public enum IslandLayout {
         switch mode {
         case .idle: geometry.isFloating ? 0 : 8
         case .compact: geometry.isFloating ? geometry.barHeight / 2 : 12
+        case .peek: geometry.isFloating ? 20 : 16
         case .expanded: geometry.isFloating ? 36 : 32
         }
     }
 
-    public static func frame(for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat, screen: CGRect) -> CGRect {
-        let size = size(for: mode, in: geometry, slotWidth: slotWidth)
+    public static func frame(for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat, peek: Peek = .line, screen: CGRect) -> CGRect {
+        let size = size(for: mode, in: geometry, slotWidth: slotWidth, peek: peek)
         return CGRect(
             x: screen.midX - size.width / 2,
             y: screen.maxY - geometry.topInset - size.height,
@@ -73,9 +90,19 @@ public enum IslandLayout {
 public enum IslandAnimation {
     public static let open = Animation.spring(response: 0.42, dampingFraction: 0.72)
     public static let close = Animation.spring(response: 0.48, dampingFraction: 0.8)
+    /// A drop that comes off, or falls back: slower and looser than the rest.
+    static let drop = Animation.spring(response: 0.6, dampingFraction: 0.7)
+    static let release = Animation.spring(response: 0.34, dampingFraction: 0.62)
+    static let peek = Animation.spring(response: 0.3, dampingFraction: 0.75)
     public static let content = Animation.spring(response: 0.38, dampingFraction: 0.82)
 
-    static func resize(to mode: IslandMode) -> Animation {
-        mode == .expanded ? open : close
+    /// With Reduce Motion, sizes change without a bounce.
+    static func resize(to mode: IslandMode, reduced: Bool = false) -> Animation {
+        if reduced { return .smooth(duration: 0.25) }
+        return switch mode {
+        case .expanded: open
+        case .peek: peek
+        case .idle, .compact: close
+        }
     }
 }

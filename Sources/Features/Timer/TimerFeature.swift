@@ -49,6 +49,12 @@ public final class TimerFeature: IslandFeature {
         AnyView(TimerPage(state: state) { [send] in send.yield($0) })
     }
 
+    public func makeHomeTiles() -> [HomeTile] {
+        [HomeTile(id: "timer", title: String(localized: "Timer"), systemImage: "timer") { [state, send] size in
+            TimerTile(state: state, size: size) { send.yield($0) }
+        }]
+    }
+
     public var commands: [FeatureCommand] {
         [FeatureCommand(id: "timer.toggle", title: String(localized: "Start or stop the timer"), systemImage: "timer") { [state, send] in
             send.yield(state.end == nil ? .start(minutes: Self.lastMinutes.value) : .cancel)
@@ -106,16 +112,24 @@ public final class TimerFeature: IslandFeature {
     }
 
     private func running(until end: Date) -> IslandActivity {
-        let interval = Date.now...end
-        return IslandActivity(key: Keys.running, priority: .normal, accent: Self.tint, compactWidth: 58) {
+        IslandActivity(key: Keys.running, priority: .normal, accent: Self.tint, compactWidth: 58) {
             Image(systemName: "timer").foregroundStyle(Self.tint)
         } trailing: {
-            Text(timerInterval: interval, countsDown: true)
+            CountdownText(until: end, isQuiet: true)
+                .fixedSize()
+                .islandHero("timer.digits")
                 .foregroundStyle(Self.tint)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         } expanded: { [send] in
             RunningTimerView(end: end) { send.yield($0) }
         }
+        .hero("timer.digits") { phase in
+            CountdownText(until: end)
+                .font(.system(size: phase.mix(13, 52), weight: phase.progress < 0.35 ? .semibold : phase.progress < 0.7 ? .regular : .light))
+                .fixedSize()
+                .foregroundStyle(Self.tint)
+        }
+        .peek { Text("Ends at \(end.formatted(date: .omitted, time: .shortened))") }
         .bubble { TimerBubble(start: .now, end: end) }
         .onStop { [send] in send.yield(.cancel) }
     }
@@ -128,12 +142,11 @@ public final class TimerFeature: IslandFeature {
             accent: Self.tint,
             compactWidth: 58
         ) {
-            Image(systemName: "bell.fill")
-                .foregroundStyle(Self.tint)
-                .symbolEffect(.pulse, options: .repeating)
+            RingingBell(tint: Self.tint)
         } trailing: {
             Text("Done").foregroundStyle(Self.tint)
         }
+        .arriving(with: .wave)
     }
 }
 
@@ -141,6 +154,43 @@ public final class TimerFeature: IslandFeature {
 @Observable
 final class TimerState {
     var end: Date?
+}
+
+private struct TimerTile: View {
+    let state: TimerState
+    let size: HomeTile.Size
+    let send: (TimerFeature.Command) -> Void
+
+    @AppStorage(TimerFeature.lastMinutes.key) private var minutes = TimerFeature.lastMinutes.defaultValue
+
+    var body: some View {
+        Button {
+            Feedback.play(.tick)
+            send(state.end == nil ? .start(minutes: minutes) : .cancel)
+        } label: {
+            TileFace(systemImage: "timer", tint: TimerFeature.tint, title: Text("Timer")) {
+                HStack(spacing: 0) {
+                    Group {
+                        if let end = state.end {
+                            CountdownText(until: end)
+                        } else {
+                            Text(verbatim: CountdownText.format(minutes * 60))
+                        }
+                    }
+                    .foregroundStyle(TimerFeature.tint)
+                    Spacer(minLength: 4)
+                    Image(systemName: state.end == nil ? "play.fill" : "stop.fill")
+                        .contentTransition(.symbolEffect(.replace))
+                        .font(.system(size: size == .wide ? 13 : 10, weight: .bold))
+                        .foregroundStyle(TimerFeature.tint)
+                        .frame(width: size == .wide ? 30 : 22, height: size == .wide ? 30 : 22)
+                        .background(TimerFeature.tint.opacity(0.18), in: .circle)
+                }
+            }
+        }
+        .buttonStyle(PressStyle())
+        .help(state.end == nil ? "Start Timer" : "Stop")
+    }
 }
 
 private struct TimerPage: View {
@@ -165,11 +215,11 @@ private struct RunningTimerView: View {
             CapsuleButton(title: "Stop", tint: .red) { send(.cancel) }
             Spacer()
             StepButton(systemImage: "minus") { send(.adjust(seconds: -60)) }
-            Text(timerInterval: Date.now...max(end, .now), countsDown: true)
+            CountdownText(until: end)
                 .font(.system(size: 52, weight: .light))
-                .monospacedDigit()
                 .foregroundStyle(TimerFeature.tint)
                 .fixedSize()
+                .islandHero("timer.digits")
             StepButton(systemImage: "plus") { send(.adjust(seconds: 60)) }
         }
         .frame(maxHeight: .infinity)

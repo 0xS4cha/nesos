@@ -19,6 +19,17 @@ public final class StatsFeature: IslandFeature {
         AnyView(StatsPage(model: model))
     }
 
+    public func makeHomeTiles() -> [HomeTile] {
+        [
+            HomeTile(id: "stats.cpu", title: String(localized: "CPU"), systemImage: "cpu") { [model] _ in
+                LoadTile(model: model, title: "CPU", systemImage: "cpu", tint: .pink, load: \.cpu)
+            },
+            HomeTile(id: "stats.memory", title: String(localized: "Memory"), systemImage: "memorychip") { [model] _ in
+                LoadTile(model: model, title: "Memory", systemImage: "memorychip", tint: .purple, load: \.memory)
+            },
+        ]
+    }
+
     public func run(in context: IslandContext) async {
         var sampler = StatsSampler()
         while !Task.isCancelled {
@@ -40,6 +51,23 @@ final class StatsModel {
     func append(_ sample: StatsSample) {
         samples.append(sample)
         if samples.count > Self.length { samples.removeFirst(samples.count - Self.length) }
+    }
+}
+
+private struct LoadTile: View {
+    let model: StatsModel
+    let title: LocalizedStringKey
+    let systemImage: String
+    let tint: Color
+    let load: (StatsSample) -> Double
+
+    var body: some View {
+        TileFace(systemImage: systemImage, tint: tint, title: Text(title)) {
+            Text(model.latest.map(load) ?? 0, format: .percent.precision(.fractionLength(0)))
+        }
+        .background {
+            Sparkline(values: model.samples.map(load), tint: tint).opacity(0.5).padding(.top, 26)
+        }
     }
 }
 

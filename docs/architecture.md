@@ -35,7 +35,10 @@ Feature ──present/dismiss──▶ IslandContext ──▶ IslandController 
    `ActivityPriority`, then the most recent. The first is `current`, the second
    `secondary` (shown in a bubble beside the closed island). Activities swiped
    away are `hidden` until a swipe down. Transient activities expire on their own.
-4. `IslandRootView` renders `idle`, `compact` or `expanded` from the controller.
+4. `IslandRootView` renders `idle`, `compact`, `peek` or `expanded` from the controller.
+   `IslandBody` draws the black shape around it and follows `IslandPull`, so that
+   fingers on the trackpad never redraw the content. `HeroFlight` carries what is
+   marked in both views from one to the other, above the island.
 5. `IslandWindowController` tracks the pointer, lets clicks through outside the
    island and tells the controller when the island is hovered.
 

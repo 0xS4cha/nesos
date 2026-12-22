@@ -26,6 +26,12 @@ public final class ToolboxFeature: IslandFeature {
         AnyView(ToolboxPage(awake: awake, picker: picker, cleaning: cleaning))
     }
 
+    public func makeHomeTiles() -> [HomeTile] {
+        [HomeTile(id: "awake", title: String(localized: "Stay awake"), systemImage: "cup.and.saucer.fill") { [awake] _ in
+            AwakeTile(awake: awake)
+        }]
+    }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(ToolboxSettings(picker: picker))
     }
@@ -61,6 +67,28 @@ public final class ToolboxFeature: IslandFeature {
         }
         awake.set(.off)
         cleaning.stop()
+    }
+}
+
+private struct AwakeTile: View {
+    let awake: AwakeModel
+
+    var body: some View {
+        Button(action: awake.toggle) {
+            TileFace(
+                systemImage: awake.isOn ? "cup.and.saucer.fill" : "cup.and.saucer", tint: AwakeModel.tint, title: Text("Stay awake")
+            ) {
+                Group {
+                    switch awake.mode {
+                    case .off: Text("Off").foregroundStyle(.white.opacity(0.5))
+                    case .always: Text("On")
+                    case .until(let end): CountdownText(until: end)
+                    }
+                }
+                .foregroundStyle(AwakeModel.tint)
+            }
+        }
+        .buttonStyle(PressStyle())
     }
 }
 

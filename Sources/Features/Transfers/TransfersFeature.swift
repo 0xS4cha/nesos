@@ -75,6 +75,7 @@ private extension IslandActivity {
         } expanded: {
             TransferList(model: model)
         }
+        .peek { TransferLine(model: model) }
     }
 
     static func finished(_ transfer: Transfer) -> Self {
@@ -85,7 +86,7 @@ private extension IslandActivity {
             accent: transfer.tint,
             compactWidth: 110
         ) {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(transfer.tint)
+            DrawnCheck(tint: transfer.tint).frame(width: 17, height: 17)
         } trailing: {
             Text(transfer.name)
                 .truncationMode(.middle)
@@ -108,6 +109,18 @@ private extension IslandActivity {
                 }
             }
             .frame(maxHeight: .infinity)
+        }
+        .arriving(with: .wave)
+    }
+}
+
+private struct TransferLine: View {
+    let model: TransfersModel
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(verbatim: model.transfers.first?.name ?? "").truncationMode(.middle)
+            Text(model.overall, format: .percent.precision(.fractionLength(0))).monospacedDigit()
         }
     }
 }

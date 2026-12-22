@@ -13,7 +13,8 @@ public final class IslandWindowController {
     private var geometry: NotchGeometry?
     private var style: IslandStyle = .automatic
     private var layoutKey: [String] = []
-    private var swipeTravel: CGFloat = 0
+    private var swipe = IslandSwipe()
+    private var armed: IslandSwipe.Outcome?
     private var eventMonitors: [Any] = []
     private var dragChangeCount = NSPasteboard(name: .drag).changeCount
     private var observers: [any NSObjectProtocol] = []
@@ -53,6 +54,7 @@ public final class IslandWindowController {
         if controller.expandsOnHover != IslandSettings.opensOnHover.value {
             controller.expandsOnHover = IslandSettings.opensOnHover.value
         }
+        controller.peekTime = IslandSettings.peeks.value ? .milliseconds(400) : nil
         style = IslandStyle(rawValue: IslandSettings.style.value) ?? .automatic
         let key = [
             style.rawValue,
@@ -117,23 +119,43 @@ public final class IslandWindowController {
             let headerBottom = panel.frame.height - geometry.topInset - geometry.headerHeight - 12
             guard pointer.y >= headerBottom else { return event }
         }
+        let time = event.timestamp
         switch event.phase {
         case .began:
-            swipeTravel = 0
+            swipe = IslandSwipe()
+            armed = nil
+            pull(event)
         case .changed:
-            let delta = event.scrollingDeltaY
-            swipeTravel += event.isDirectionInvertedFromDevice ? -delta : delta
+            pull(event)
         case .ended:
-            if swipeTravel > 30 {
-                controller.swipeUp()
-            } else if swipeTravel < -30 {
-                controller.swipeDown()
-            }
-            swipeTravel = 0
+            let outcome = swipe.outcome(at: time)
+            let wasPulling = controller.pull.distance != 0
+            withAnimation(IslandAnimation.release) { controller.pull.distance = 0 }
+            if wasPulling || outcome != nil { controller.endPull(outcome) }
+        case .cancelled:
+            withAnimation(IslandAnimation.release) { controller.pull.distance = 0 }
+            controller.endPull(nil)
         default:
             break
         }
         return event
+    }
+
+    private func pull(_ event: NSEvent) {
+        let sign: CGFloat = event.isDirectionInvertedFromDevice ? 1 : -1
+        swipe.add(x: event.scrollingDeltaX, y: event.scrollingDeltaY * sign, at: event.timestamp)
+        guard swipe.isVertical else {
+            if controller.pull.distance != 0 { controller.pull.distance = 0 }
+            return
+        }
+        if controller.pull.distance == 0 { controller.beginPull() }
+        controller.pull.distance = swipe.travel
+        // A tick tells that letting go now is enough.
+        let reached: IslandSwipe.Outcome? = abs(swipe.travel) < IslandSwipe.threshold ? nil : swipe.travel > 0 ? .down : .up
+        if reached != armed {
+            armed = reached
+            if reached != nil { Feedback.play(.tick) }
+        }
     }
 
     private func handle(_ event: NSEvent) {
@@ -171,11 +193,13 @@ public final class IslandWindowController {
     private func pointerMoved() {
         guard let panel, let screen, let geometry else { return }
         let slotWidth = controller.current?.activity.compactWidth ?? IslandLayout.compactSlotWidth
-        let mode = (geometry.isFloating || !controller.hidden.isEmpty) && controller.mode == .idle
-            ? .compact : controller.mode
-        let island = IslandLayout.frame(for: mode, in: geometry, slotWidth: slotWidth, screen: screen.frame)
+        let isBare = controller.current == nil && (controller.mode == .idle || controller.mode == .peek)
+        let mode = (geometry.isFloating || !controller.hidden.isEmpty) && isBare ? .compact : controller.mode
+        let peek: IslandLayout.Peek = controller.current?.activity.peek == nil
+            ? .swell(hasActivity: controller.current != nil) : .line
+        let island = IslandLayout.frame(for: mode, in: geometry, slotWidth: slotWidth, peek: peek, screen: screen.frame)
         let inside = island.insetBy(dx: -2, dy: -2).contains(NSEvent.mouseLocation)
-        let onBubble = !inside && controller.mode == .compact && controller.secondary.map { secondary in
+        let onBubble = !inside && (controller.mode == .compact || controller.mode == .peek) && controller.secondary.map { secondary in
             IslandLayout.bubbleFrame(
                 in: geometry, slotWidth: slotWidth,
                 isOpen: controller.isHoveringBubble && secondary.activity.stop != nil, screen: screen.frame

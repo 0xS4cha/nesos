@@ -69,6 +69,13 @@ public final class CalendarFeature: IslandFeature {
         return AnyView(AgendaView(model: model))
     }
 
+    public func makeHomeTiles() -> [HomeTile] {
+        guard model.access == .fullAccess else { return [] }
+        return [HomeTile(id: "calendar", title: String(localized: "Next event"), systemImage: "calendar") { [model] size in
+            EventTile(model: model, size: size)
+        }]
+    }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(CalendarSettings(model: model))
     }
@@ -140,6 +147,7 @@ private extension IslandActivity {
         } expanded: {
             UpcomingEvent(event: event)
         }
+        .peek { Text(verbatim: event.title) }
     }
 }
 
@@ -186,6 +194,28 @@ private struct UpcomingEvent: View {
             }
         }
         .frame(maxHeight: .infinity)
+    }
+}
+
+private struct EventTile: View {
+    let model: CalendarModel
+    let size: HomeTile.Size
+
+    var body: some View {
+        TimelineView(.everyMinute) { timeline in
+            if let event = model.today.first(where: { $0.end > timeline.date }) {
+                TileFace(
+                    systemImage: "calendar", tint: event.color, title: Text(event.start, format: .dateTime.hour().minute()),
+                    detail: size == .wide ? Text(verbatim: event.start.formatted(.relative(presentation: .numeric))) : nil
+                ) {
+                    Text(verbatim: event.title).font(.system(size: size == .wide ? 15 : 13, weight: .semibold))
+                }
+            } else {
+                TileFace(systemImage: "calendar", tint: .red, title: Text("Today")) {
+                    Text("Nothing else today").font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.5))
+                }
+            }
+        }
     }
 }
 

@@ -15,6 +15,7 @@ struct GeneralSettingsView: View {
     private var opensOnLockScreen = IslandSettings.opensOnLockScreen.defaultValue
     @AppStorage(Feedback.haptics.key) private var haptics = Feedback.haptics.defaultValue
     @AppStorage(Feedback.sounds.key) private var sounds = Feedback.sounds.defaultValue
+    @AppStorage(IslandSettings.peeks.key) private var peeks = IslandSettings.peeks.defaultValue
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
 
@@ -36,10 +37,14 @@ struct GeneralSettingsView: View {
                     Text("On click").tag(false)
                 }
                 .pickerStyle(.segmented)
+                Toggle(isOn: $peeks) {
+                    Text("Peek first")
+                    Text("The pointer shows one line, such as the track or the time left. The island opens if it stays, or on click.")
+                }
                 LabeledContent("Hover delay") {
                     HStack {
                         SteppedSlider(value: $hoverDelay, in: 0...500, step: 20)
-                            .disabled(!opensOnHover)
+                            .disabled(!opensOnHover && !peeks)
                         Text("\(Int(hoverDelay)) ms")
                             .monospacedDigit()
                             .frame(width: 56, alignment: .trailing)
@@ -50,7 +55,7 @@ struct GeneralSettingsView: View {
                     Text("Off, the island only shows activities while the Mac is locked: its pages, like the clipboard, stay out of reach.")
                 }
             } footer: {
-                Text("The hover delay is how long the pointer rests on the island before it opens. Swipe up on the island with two fingers to hide an activity, and down to bring it back.")
+                Text("The hover delay is how long the pointer rests on the island before it answers. Swipe up on the island with two fingers to hide an activity, and down to bring it back.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.leading)

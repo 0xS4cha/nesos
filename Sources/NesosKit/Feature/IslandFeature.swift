@@ -11,7 +11,13 @@ public protocol IslandFeature: AnyObject {
     /// For a feature with several pages. By default, its home widget is the only one.
     func makeHomePages() -> [HomePage]
 
+    /// Blocks for the home page, where the user picks a few and places them.
+    func makeHomeTiles() -> [HomeTile]
+
     func makeSettingsView() -> AnyView?
+
+    /// A page of its own in Settings, listed with those of the island, instead of a switch and a form.
+    func makeHub(host: FeatureHost) -> AnyView?
 
     func makeDropTargets() -> [DropTarget]
 
@@ -29,9 +35,16 @@ public extension IslandFeature {
     func makeHomePages() -> [HomePage] {
         makeHomeWidget().map { [HomePage(id: descriptor.id, title: descriptor.name, systemImage: descriptor.systemImage, view: $0)] } ?? []
     }
+    func makeHomeTiles() -> [HomeTile] { [] }
     func makeSettingsView() -> AnyView? { nil }
+    func makeHub(host: FeatureHost) -> AnyView? { nil }
     func makeDropTargets() -> [DropTarget] { [] }
     var permissions: [Permission] { [] }
     var commands: [FeatureCommand] { [] }
     var isAvailable: Bool { true }
+}
+
+public extension EnvironmentValues {
+    /// For a page that links to its own settings. Nil outside the island.
+    @Entry var featureHost: FeatureHost?
 }

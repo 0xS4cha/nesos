@@ -28,6 +28,16 @@ public final class FeatureHost {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var tasks: [FeatureID: Task<Void, Never>] = [:]
 
+    /// What to show in Settings, asked from the island.
+    public struct SettingsRequest: Equatable, Sendable {
+        public let feature: FeatureID
+        public let item: String?
+    }
+
+    public var settingsRequest: SettingsRequest?
+    /// Brings the Settings window to the front.
+    @ObservationIgnored public var showSettings: () -> Void = {}
+
     private static let disabledKey = "host.disabledFeatures"
     private static let enabledKey = "host.enabledFeatures"
 
@@ -116,6 +126,20 @@ public final class FeatureHost {
         features
             .filter { running.contains($0.descriptor.id) }
             .flatMap { $0.makeHomePages() }
+    }
+
+    public var homeTiles: [HomeTile] {
+        features
+            .filter { running.contains($0.descriptor.id) }
+            .flatMap { $0.makeHomeTiles() }
+    }
+
+    /// The blocks that can be on the home page. The clock needs no feature.
+    public var availableTiles: Set<String> { Set(homeTiles.map(\.id)).union([HomeTile.clockID]) }
+
+    public func openSettings(of feature: FeatureID, item: String? = nil) {
+        settingsRequest = SettingsRequest(feature: feature, item: item)
+        showSettings()
     }
 
     public var dropTargets: [DropTarget] {

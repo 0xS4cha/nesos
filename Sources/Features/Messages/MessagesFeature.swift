@@ -75,7 +75,7 @@ private extension IslandActivity {
             compactWidth: 130
         ) {
             HStack(spacing: 6) {
-                AppIcon(bundleID: notice.bundleID, size: 18)
+                AppIcon(bundleID: notice.bundleID).frame(width: 18, height: 18).islandHero("message.icon")
                 Text(notice.title).lineLimit(1).truncationMode(.tail)
             }
         } trailing: {
@@ -85,6 +85,7 @@ private extension IslandActivity {
         } expanded: {
             MessageCard(notice: notice, showsPreview: preview)
         }
+        .hero("message.icon") { _ in AppIcon(bundleID: notice.bundleID) }
     }
 }
 
@@ -95,7 +96,7 @@ private struct MessageCard: View {
     var body: some View {
         Button(action: open) {
             HStack(alignment: .top, spacing: 14) {
-                AppIcon(bundleID: notice.bundleID, size: 44)
+                AppIcon(bundleID: notice.bundleID).frame(width: 44, height: 44).islandHero("message.icon")
                 VStack(alignment: .leading, spacing: 4) {
                     Text(notice.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
                     if let subtitle = notice.subtitle, !subtitle.isEmpty {
@@ -124,15 +125,13 @@ private struct MessageCard: View {
 
 struct AppIcon: View {
     let bundleID: String
-    let size: CGFloat
 
     var body: some View {
         if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) {
             Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
                 .resizable()
-                .frame(width: size, height: size)
         } else {
-            Image(systemName: "app.fill").resizable().frame(width: size, height: size).foregroundStyle(.secondary)
+            Image(systemName: "app.fill").resizable().foregroundStyle(.secondary)
         }
     }
 }

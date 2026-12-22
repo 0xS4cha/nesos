@@ -39,6 +39,8 @@ extension IslandActivity {
         .bubble { BuildGlyph(state: build.state).frame(width: 16, height: 16) }
         .onStop { model.hide(build) }
         .fitted(to: 94)
+        .peek { Text(verbatim: model.steps[build.id]?.name ?? build.title) }
+        .arriving(with: build.state == .failed ? .shake : build.state == .passed ? .wave : nil)
         .hiddenOnLockScreen()
     }
 }
@@ -47,11 +49,15 @@ private struct BuildGlyph: View {
     let state: Build.State
 
     var body: some View {
-        Image(systemName: state.symbol)
-            .resizable()
-            .scaledToFit()
-            .foregroundStyle(state.tint)
-            .symbolEffect(.pulse, isActive: state == .running)
+        if state == .passed {
+            DrawnCheck(tint: state.tint)
+        } else {
+            Image(systemName: state.symbol)
+                .resizable()
+                .scaledToFit()
+                .foregroundStyle(state.tint)
+                .symbolEffect(.pulse, isActive: state == .running)
+        }
     }
 }
 

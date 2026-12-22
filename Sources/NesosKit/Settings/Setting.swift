@@ -70,6 +70,11 @@ nonisolated public enum WidgetStyle: String, CaseIterable, Sendable {
 
 public enum IslandSettings {
     public static let hoverDelayMilliseconds = Setting(key: "island.hoverDelay", default: 80.0)
+    /// The blocks of the home page, see `HomeBoard`. The last ones only show when an earlier one is not there.
+    public static let home = Setting(
+        key: "island.home", default: "wide nowplaying\nwide clock\nwide timer\nwide calendar\nwide battery\nsmall stats.cpu\nsmall stats.memory"
+    )
+    public static let peeks = Setting(key: "island.peeks", default: true)
     public static let opensOnHover = Setting(key: "island.opensOnHover", default: true)
     public static let style = Setting(key: "island.style", default: IslandStyle.automatic.rawValue)
     public static let showsAccentOutline = Setting(key: "island.accentOutline", default: true)

@@ -13,6 +13,9 @@ public struct IslandActivity {
     public private(set) var stop: (() -> Void)?
     public private(set) var showsOnLockScreen = true
     public private(set) var expandedHeight: CGFloat?
+    public private(set) var heroes: [IslandHero] = []
+    public private(set) var peek: AnyView?
+    public private(set) var effect: IslandEffect?
 
     public init<Leading: View, Trailing: View, Expanded: View>(
         key: String,
@@ -74,9 +77,37 @@ public struct IslandActivity {
         return copy
     }
 
+    /// Draws what travels between the closed and the open island, where `islandHero(_:)` marks its two places.
+    public func hero(_ id: String, @ViewBuilder _ content: @escaping (IslandHero.Phase) -> some View) -> Self {
+        var copy = self
+        copy.heroes.append(IslandHero(id: id) { AnyView(content($0)) })
+        return copy
+    }
+
+    /// One line shown under the closed island when the pointer rests on it.
+    public func peek(@ViewBuilder _ content: () -> some View) -> Self {
+        var copy = self
+        copy.peek = AnyView(content())
+        return copy
+    }
+
+    /// Plays on the whole island when the activity arrives.
+    public func arriving(with effect: IslandEffect?) -> Self {
+        var copy = self
+        copy.effect = effect
+        return copy
+    }
+
     public func hiddenOnLockScreen() -> Self {
         var copy = self
         copy.showsOnLockScreen = false
         return copy
     }
+}
+
+nonisolated public enum IslandEffect: Hashable, Sendable {
+    /// A glow running along the edge, for good news.
+    case wave
+    /// A short shake, for what went wrong.
+    case shake
 }

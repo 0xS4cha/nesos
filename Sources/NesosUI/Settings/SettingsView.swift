@@ -53,6 +53,12 @@ public struct SettingsView: View {
                 Section("Island") {
                     SidebarRow(title: String(localized: "Appearance"), systemImage: "paintbrush.fill", tint: .blue, isSelected: pane == .appearance)
                         .tag(SettingsPane.appearance)
+                    ForEach(host.listed.filter { $0.makeHub(host: host) != nil }, id: \.descriptor.id) { feature in
+                        let descriptor = feature.descriptor
+                        SidebarRow(title: descriptor.name, systemImage: descriptor.systemImage, tint: descriptor.tint,
+                                   isSelected: pane == .feature(descriptor.id))
+                            .tag(SettingsPane.feature(descriptor.id))
+                    }
                     SidebarRow(title: String(localized: "Pages"), systemImage: "rectangle.stack.fill", tint: .pink, isSelected: pane == .pages)
                         .tag(SettingsPane.pages)
                     SidebarRow(title: String(localized: "Priority"), systemImage: "list.number", tint: .indigo, isSelected: pane == .priority)
@@ -61,7 +67,7 @@ public struct SettingsView: View {
                         .tag(SettingsPane.permissions)
                 }
                 ForEach(FeatureCategory.allCases, id: \.self) { category in
-                    let features = host.listed.filter { $0.descriptor.category == category }
+                    let features = host.listed.filter { $0.descriptor.category == category && $0.makeHub(host: host) == nil }
                     if !features.isEmpty {
                         Section(String(localized: category.title)) {
                             ForEach(features, id: \.descriptor.id) { feature in
@@ -95,6 +101,9 @@ public struct SettingsView: View {
         }
         .frame(width: 820, height: 620)
         .toolbar(removing: .sidebarToggle)
+        .onChange(of: host.settingsRequest, initial: true) { _, request in
+            if let request { pane = .feature(request.feature) }
+        }
     }
 
     @ViewBuilder
@@ -136,7 +145,14 @@ public struct SettingsView: View {
             AboutView()
         case .feature(let id):
             if let feature = host.features.first(where: { $0.descriptor.id == id }) {
-                FeatureSettingsPane(host: host, feature: feature)
+                if let hub = feature.makeHub(host: host) {
+                    let descriptor = feature.descriptor
+                    SettingsPage(title: descriptor.name, systemImage: descriptor.systemImage, tint: descriptor.tint, subtitle: descriptor.summary) {
+                        hub
+                    }
+                } else {
+                    FeatureSettingsPane(host: host, feature: feature)
+                }
             }
         }
     }

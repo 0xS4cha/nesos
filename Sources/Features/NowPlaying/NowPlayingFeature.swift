@@ -49,6 +49,12 @@ public final class NowPlayingFeature: IslandFeature {
         return AnyView(PlayerView(model: model, tint: tint, send: send, seek: seek))
     }
 
+    public func makeHomeTiles() -> [HomeTile] {
+        [HomeTile(id: "nowplaying", title: String(localized: "Now Playing"), systemImage: "music.note") { [model, send] size in
+            PlayerTile(model: model, size: size) { send(.togglePlayPause) }
+        }]
+    }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(NowPlayingSettings())
     }
@@ -101,12 +107,17 @@ public final class NowPlayingFeature: IslandFeature {
         guard tint != presentedTint else { return }
         presentedTint = tint
         context.present(IslandActivity(key: "player", priority: .low, accent: tint) { [model] in
-            Artwork(model: model, size: 22)
+            Artwork(model: model, size: 22).islandHero("player.artwork")
         } trailing: { [model] in
-            Equalizer(isPlaying: model.isPlaying, tint: tint)
+            Equalizer(isPlaying: model.isPlaying, tint: tint).islandHero("player.bars")
         } expanded: { [model, send, seek] in
             PlayerView(model: model, tint: tint, send: send, seek: seek)
-        })
+        }
+        .hero("player.artwork") { [model] _ in ArtworkImage(model: model) }
+        .hero("player.bars") { [model] phase in
+            Equalizer(isPlaying: model.isPlaying, tint: tint, height: phase.mix(16, 22))
+        }
+        .peek { [model] in TrackLine(model: model) })
     }
 
     private func hide(_ context: IslandContext) {
