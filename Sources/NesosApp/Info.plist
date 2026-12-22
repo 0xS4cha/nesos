@@ -14,6 +14,10 @@
     <key>NSAudioCaptureUsageDescription</key>
     <string>Nesos adjusts the volume of each app by passing its sound through, then straight back to your speakers. Nothing is recorded.</string>
     <key>NSAppleEventsUsageDescription</key><string>Nesos adds the playing track to your favourites or a playlist in Music, and shows the terminal tab of a Claude Code session.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Nesos shows you in the mirror while you look at it. The picture stays on your Mac and is not recorded.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Nesos moves the teleprompter while you speak. Only the level is read, nothing is recorded.</string>
     <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>CFBundleLocalizations</key><array><string>en</string><string>es</string><string>fr</string></array>
     <key>CFBundleExecutable</key><string>Nesos</string>

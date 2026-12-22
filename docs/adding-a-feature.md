@@ -64,6 +64,8 @@ Rules:
   `.islandHero("weather.symbol")` in both, and say how to draw it on the way with
   `.hero("weather.symbol") { phase in … }` on the activity (see `CallsFeature`).
 - One line worth reading without opening? Add `.peek { … }` to the activity.
+- Something to keep in sight under the closed island? `.banner(width:height:) { … }` (see `TeleprompterFeature`). It holds
+  the island, so keep it for what the user started.
 - Good or bad news? `.arriving(with: .wave)` or `.shake`. `DrawnCheck`, `RingingBell`
   and `CountdownText` are ready to use, and stay still with Reduce Motion. In the
   closed island, use `CountdownText(until:isQuiet: true)`: rolling every second is costly.

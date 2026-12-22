@@ -103,6 +103,8 @@ marked concealed or transient by password managers are never recorded.
 
 | Feature | What it shows | Settings | Permission |
 |---|---|---|---|
+| Teleprompter | Your text, scrolling right under the camera while you talk. Rest the pointer on it to pause and see its controls. Other alerts wait in the bubble | The text, steady pace or while you speak, words per minute, text size, hidden from shared screens | Microphone, only to follow your voice: its level is read, nothing is recorded |
+| Mirror | You, under the camera, before a call. The camera turns off as soon as the island closes | Camera, flipped or not | Camera |
 | Calls | duration, microphone and camera in use, a mute button for every app | only with a call app | none |
 | Microphone & Camera | an orange microphone or green camera whenever one is in use, with the icons of the apps using the microphone | none | none |
 | Messages | new messages from Messages, WhatsApp, Telegram, Signal, Slack, Discord, Teams | message text, all apps | Full Disk Access |

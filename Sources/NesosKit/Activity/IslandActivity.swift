@@ -17,6 +17,8 @@ public struct IslandActivity {
     public private(set) var peek: AnyView?
     public private(set) var effect: IslandEffect?
     public private(set) var mood: CompanionMood?
+    public private(set) var banner: IslandBanner?
+    public private(set) var isHiddenFromCapture = false
 
     public init<Leading: View, Trailing: View, Expanded: View>(
         key: String,
@@ -106,11 +108,31 @@ public struct IslandActivity {
         return copy
     }
 
+    /// Stays under the closed island as long as the activity lives. Such an activity keeps the island: short alerts
+    /// go to the bubble. The view leaves when the island opens and comes back when it closes.
+    public func banner(width: CGFloat, height: CGFloat, @ViewBuilder _ content: () -> some View) -> Self {
+        var copy = self
+        copy.banner = IslandBanner(size: CGSize(width: width, height: height), view: AnyView(content()))
+        return copy
+    }
+
+    /// Leaves the whole island out of screenshots, recordings and shared screens while the activity lives.
+    public func hiddenFromCapture(_ isHidden: Bool = true) -> Self {
+        var copy = self
+        copy.isHiddenFromCapture = isHidden
+        return copy
+    }
+
     public func hiddenOnLockScreen() -> Self {
         var copy = self
         copy.showsOnLockScreen = false
         return copy
     }
+}
+
+public struct IslandBanner {
+    public let size: CGSize
+    public let view: AnyView
 }
 
 nonisolated public enum IslandEffect: Hashable, Sendable {

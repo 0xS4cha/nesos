@@ -24,21 +24,25 @@ public enum IslandLayout {
         geometry.isFloating ? 10 : flare + 8
     }
 
-    public static func size(for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat = compactSlotWidth, contentHeight: CGFloat? = nil, peek: Peek = .line) -> CGSize {
-        let compactWidth = geometry.centerGap + 2 * (slotWidth + compactInset(geometry))
+    public static func size(
+        for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat = compactSlotWidth, contentHeight: CGFloat? = nil, peek: Peek = .line,
+        banner: CGSize? = nil
+    ) -> CGSize {
+        let slots = geometry.centerGap + 2 * (slotWidth + compactInset(geometry))
+        let compactWidth = max(slots, banner.map { $0.width + 2 * flare } ?? 0)
         switch mode {
         case .idle:
             return geometry.isFloating
                 ? .zero
                 : CGSize(width: geometry.notchSize.width + 2 * flare, height: geometry.notchSize.height)
         case .compact:
-            return CGSize(width: compactWidth, height: geometry.barHeight)
+            return CGSize(width: compactWidth, height: geometry.barHeight + (banner?.height ?? 0))
         case .peek:
             switch peek {
             case .line:
                 return CGSize(width: max(compactWidth, peekLineWidth), height: geometry.barHeight + peekLineHeight)
             case .swell(let hasActivity):
-                let closed = size(for: hasActivity ? .compact : .idle, in: geometry, slotWidth: slotWidth)
+                let closed = size(for: hasActivity ? .compact : .idle, in: geometry, slotWidth: slotWidth, banner: banner)
                 return closed == .zero ? .zero : CGSize(width: closed.width + 10, height: closed.height + 5)
             }
         case .expanded:
@@ -49,8 +53,9 @@ public enum IslandLayout {
         }
     }
 
-    public static func bottomRadius(for mode: IslandMode, in geometry: NotchGeometry) -> CGFloat {
-        switch mode {
+    public static func bottomRadius(for mode: IslandMode, in geometry: NotchGeometry, hasBanner: Bool = false) -> CGFloat {
+        if hasBanner, mode != .expanded { return 24 }
+        return switch mode {
         case .idle: geometry.isFloating ? 0 : 8
         case .compact: geometry.isFloating ? geometry.barHeight / 2 : 12
         case .peek: geometry.isFloating ? 20 : 16
@@ -58,8 +63,10 @@ public enum IslandLayout {
         }
     }
 
-    public static func frame(for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat, peek: Peek = .line, screen: CGRect) -> CGRect {
-        let size = size(for: mode, in: geometry, slotWidth: slotWidth, peek: peek)
+    public static func frame(
+        for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat, peek: Peek = .line, banner: CGSize? = nil, screen: CGRect
+    ) -> CGRect {
+        let size = size(for: mode, in: geometry, slotWidth: slotWidth, peek: peek, banner: banner)
         return CGRect(
             x: screen.midX - size.width / 2,
             y: screen.maxY - geometry.topInset - size.height,
@@ -69,12 +76,12 @@ public enum IslandLayout {
     }
 
     public static func bubbleFrame(
-        in geometry: NotchGeometry, slotWidth: CGFloat, isOpen: Bool, screen: CGRect
+        in geometry: NotchGeometry, slotWidth: CGFloat, isOpen: Bool, banner: CGSize? = nil, screen: CGRect
     ) -> CGRect {
-        let island = frame(for: .compact, in: geometry, slotWidth: slotWidth, screen: screen)
+        let island = frame(for: .compact, in: geometry, slotWidth: slotWidth, banner: banner, screen: screen)
         return CGRect(
             x: island.maxX + bubbleGap,
-            y: island.midY - bubbleSize / 2,
+            y: island.maxY - geometry.barHeight / 2 - bubbleSize / 2,
             width: bubbleSize + (isOpen ? bubbleStopWidth : 0),
             height: bubbleSize
         )

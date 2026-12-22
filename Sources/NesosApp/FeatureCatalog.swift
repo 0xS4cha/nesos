@@ -14,6 +14,7 @@ import FeatureLocalAPI
 import FeatureLockScreen
 import FeatureMediaKeys
 import FeatureMessages
+import FeatureMirror
 import FeatureNetwork
 import FeatureNowPlaying
 import FeaturePrivacy
@@ -21,6 +22,7 @@ import FeatureScreenRecording
 import FeatureScreenshots
 import FeatureShelf
 import FeatureStats
+import FeatureTeleprompter
 import FeatureTimer
 import FeatureToolbox
 import FeatureTransfers
@@ -34,6 +36,8 @@ enum FeatureCatalog {
         [
             NowPlayingFeature(),
             CallsFeature(),
+            TeleprompterFeature(),
+            MirrorFeature(),
             PrivacyFeature(),
             MessagesFeature(),
             VolumeFeature(),

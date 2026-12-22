@@ -83,10 +83,12 @@ public final class IslandController: ActivitySink {
 
     public var current: Entry? { ranked.first }
 
+    public var hidesFromCapture: Bool { entries.values.contains { $0.activity.isHiddenFromCapture } }
+
     public var secondary: Entry? { ranked.dropFirst().first }
 
     private func rank(_ entry: Entry) -> (Int, Int, ActivityPriority, Int) {
-        let isAlert = entry.id == focused ? 2 : entry.activity.priority >= .critical ? 1 : 0
+        let isAlert = entry.id == focused ? 3 : entry.activity.banner != nil ? 2 : entry.activity.priority >= .critical ? 1 : 0
         let userRank = featureOrder.firstIndex(of: entry.id.feature).map { featureOrder.count - $0 } ?? 0
         return (isAlert, userRank, entry.activity.priority, entry.sequence)
     }

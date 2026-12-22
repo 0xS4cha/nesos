@@ -24,6 +24,7 @@ struct IslandBody: ViewModifier {
     let size: CGSize
     let geometry: NotchGeometry
     let isGlass: Bool
+    var hasBanner = false
     let accent: Color?
     let effects: IslandEffects
 
@@ -31,7 +32,7 @@ struct IslandBody: ViewModifier {
         let stretch = IslandStretch(distance: pull.distance, mode: mode, size: size, geometry: geometry)
         let shape = IslandShape(
             topRadius: geometry.isFloating ? 0 : IslandLayout.flare,
-            bottomRadius: IslandLayout.bottomRadius(for: mode, in: geometry) + stretch.extraRadius,
+            bottomRadius: IslandLayout.bottomRadius(for: mode, in: geometry, hasBanner: hasBanner) + stretch.extraRadius,
             isFloating: geometry.isFloating
         )
         content

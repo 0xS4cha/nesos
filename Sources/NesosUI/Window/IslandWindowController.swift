@@ -89,9 +89,19 @@ public final class IslandWindowController {
         if self.panel == nil { notchSpace?.adopt(panel) }
 
         self.panel = panel
+        hideFromCapture()
         self.screen = screen
         self.geometry = geometry
         controller.companion.origin = CGPoint(x: screen.frame.midX, y: screen.frame.maxY - geometry.topInset)
+    }
+
+    /// Follows what the activities ask for.
+    private func hideFromCapture() {
+        let isHidden = withObservationTracking { controller.hidesFromCapture } onChange: { [weak self] in
+            Task { @MainActor in self?.hideFromCapture() }
+        }
+        let sharing: NSWindow.SharingType = isHidden ? .none : .readOnly
+        if panel?.sharingType != sharing { panel?.sharingType = sharing }
     }
 
     private func trackPointer() {
@@ -199,16 +209,17 @@ public final class IslandWindowController {
         defer { isPointerNear = isNear }
         guard isNear || isPointerNear else { return }
         let slotWidth = controller.current?.activity.compactWidth ?? IslandLayout.compactSlotWidth
+        let banner = controller.current?.activity.banner?.size
         let isBare = controller.current == nil && (controller.mode == .idle || controller.mode == .peek)
         let mode = (geometry.isFloating || !controller.hidden.isEmpty) && isBare ? .compact : controller.mode
         let peek: IslandLayout.Peek = controller.current?.activity.peek == nil
             ? .swell(hasActivity: controller.current != nil) : .line
-        let island = IslandLayout.frame(for: mode, in: geometry, slotWidth: slotWidth, peek: peek, screen: screen.frame)
+        let island = IslandLayout.frame(for: mode, in: geometry, slotWidth: slotWidth, peek: peek, banner: banner, screen: screen.frame)
         let inside = island.insetBy(dx: -2, dy: -2).contains(NSEvent.mouseLocation)
         let onBubble = !inside && (controller.mode == .compact || controller.mode == .peek) && controller.secondary.map { secondary in
             IslandLayout.bubbleFrame(
                 in: geometry, slotWidth: slotWidth,
-                isOpen: controller.isHoveringBubble && secondary.activity.stop != nil, screen: screen.frame
+                isOpen: controller.isHoveringBubble && secondary.activity.stop != nil, banner: banner, screen: screen.frame
             )
             .offsetBy(dx: CompanionView.room(for: controller.companion, mode: controller.mode, on: .right), dy: 0)
             .insetBy(dx: -4, dy: -4).contains(NSEvent.mouseLocation)

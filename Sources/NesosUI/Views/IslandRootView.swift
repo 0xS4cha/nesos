@@ -41,7 +41,7 @@ public struct IslandRootView: View {
         let mode = controller.mode
         let current = controller.current
         let slotWidth = current?.activity.compactWidth ?? IslandLayout.compactSlotWidth
-        let size = IslandLayout.size(for: mode, in: geometry, slotWidth: slotWidth, contentHeight: contentHeight, peek: peek)
+        let size = IslandLayout.size(for: mode, in: geometry, slotWidth: slotWidth, contentHeight: contentHeight, peek: peek, banner: current?.activity.banner?.size)
         let appearance = appearance
         let accent = mode == .idle || !showsAccentOutline || !appearance.showsOutline ? nil : current?.activity.accent
 
@@ -52,7 +52,7 @@ public struct IslandRootView: View {
             .fontDesign(appearance.fontDesign)
             .modifier(IslandBody(
                 pull: controller.pull, mode: mode, size: size, geometry: geometry,
-                isGlass: appearance.usesGlass && mode == .expanded, accent: accent, effects: effects
+                isGlass: appearance.usesGlass && mode == .expanded, hasBanner: current?.activity.banner != nil, accent: accent, effects: effects
             ))
             .onTapGesture {
                 if mode != .expanded { controller.toggleExpanded() }
@@ -79,6 +79,7 @@ public struct IslandRootView: View {
             .animation(IslandAnimation.content, value: current?.id)
             .animation(IslandAnimation.content, value: slotWidth)
             .animation(IslandAnimation.content, value: contentHeight)
+            .animation(IslandAnimation.content, value: current?.activity.banner?.size)
             .animation(IslandAnimation.content, value: accent)
             .animation(IslandAnimation.content, value: controller.isDraggingFiles)
             .animation(IslandAnimation.content, value: appearance)
@@ -164,6 +165,9 @@ public struct IslandRootView: View {
             if let current {
                 VStack(spacing: 0) {
                     CompactView(activity: current.activity, geometry: geometry, slotWidth: slotWidth)
+                    if let banner = current.activity.banner {
+                        banner.view.frame(width: banner.size.width, height: banner.size.height)
+                    }
                     if mode == .peek, let peek = current.activity.peek {
                         peek
                             .font(.system(size: 12, weight: .medium))

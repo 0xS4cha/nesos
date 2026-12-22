@@ -113,6 +113,22 @@
       }
     },
     "%lld ms": {},
+    "%lld pt": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pt"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pt"
+          }
+        }
+      }
+    },
     "%lld sessions": {
       "localizations": {
         "es": {
@@ -125,6 +141,44 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld sessions"
+          }
+        }
+      }
+    },
+    "%lld words, about %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$lld words, about %2$@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld palabras, unos %2$@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld mots, environ %2$@"
+          }
+        }
+      }
+    },
+    "%lld words/min": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld palabras/min"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mots/min"
           }
         }
       }
@@ -1049,6 +1103,22 @@
         }
       }
     },
+    "At a steady pace": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A ritmo constante"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À vitesse constante"
+          }
+        }
+      }
+    },
     "Attached to the notch": {
       "localizations": {
         "es": {
@@ -1109,6 +1179,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retour"
+          }
+        }
+      }
+    },
+    "Back to the start": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver al principio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenir au début"
           }
         }
       }
@@ -1401,6 +1487,22 @@
         }
       }
     },
+    "Camera": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cámara"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caméra"
+          }
+        }
+      }
+    },
     "Camera in use": {
       "localizations": {
         "es": {
@@ -1541,6 +1643,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérifier chaque jour"
+          }
+        }
+      }
+    },
+    "Check your light and your hair before a call.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisa la luz y el pelo antes de una llamada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifie ta lumière et tes cheveux avant un appel."
           }
         }
       }
@@ -2644,6 +2762,22 @@
         }
       }
     },
+    "Edit": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modifier"
+          }
+        }
+      }
+    },
     "Eject": {
       "localizations": {
         "es": {
@@ -2864,6 +2998,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Forme"
+          }
+        }
+      }
+    },
+    "Flip the picture": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltear la imagen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retourner l’image"
+          }
+        }
+      }
+    },
+    "Flip the picture, as in a mirror": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltear la imagen, como en un espejo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retourner l’image, comme dans un miroir"
           }
         }
       }
@@ -3108,6 +3274,22 @@
         }
       }
     },
+    "Goes on when the island closes": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue cuando se cierra la isla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reprend quand l’île se referme"
+          }
+        }
+      }
+    },
     "Good news": {
       "localizations": {
         "es": {
@@ -3280,6 +3462,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Masquer tout de suite"
+          }
+        }
+      }
+    },
+    "Hide it from shared screens": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultarlo al compartir pantalla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le cacher en partage d’écran"
           }
         }
       }
@@ -3823,6 +4021,22 @@
         }
       }
     },
+    "Kept in your keychain": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rangé dans ton trousseau"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se guarda en tu llavero"
+          }
+        }
+      }
+    },
     "Keys and examples": {
       "localizations": {
         "es": {
@@ -3921,16 +4135,16 @@
     },
     "Left of the notch": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "À gauche de l’encoche"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "A la izquierda de la muesca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À gauche de l’encoche"
           }
         }
       }
@@ -4159,6 +4373,22 @@
         }
       }
     },
+    "Microphone": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micrófono"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micro"
+          }
+        }
+      }
+    },
     "Microphone & Camera": {
       "localizations": {
         "es": {
@@ -4219,6 +4449,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Noir minimal"
+          }
+        }
+      }
+    },
+    "Mirror": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Espejo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Miroir"
           }
         }
       }
@@ -4315,6 +4561,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Monter"
+          }
+        }
+      }
+    },
+    "Moves": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanza"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avance"
           }
         }
       }
@@ -4549,18 +4811,34 @@
         }
       }
     },
-    "Nesos was replaced on your disk while it was open.": {
+    "Nesos may not use the camera": {
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos no tiene acceso a la cámara"
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nesos a été remplacé sur ton disque pendant qu’il était ouvert."
+            "value": "Nesos n’a pas accès à la caméra"
           }
-        },
+        }
+      }
+    },
+    "Nesos was replaced on your disk while it was open.": {
+      "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Nesos se reemplazó en tu disco mientras estaba abierto."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos a été remplacé sur ton disque pendant qu’il était ouvert."
           }
         }
       }
@@ -4725,6 +5003,22 @@
         }
       }
     },
+    "No camera found": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró ninguna cámara"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune caméra trouvée"
+          }
+        }
+      }
+    },
     "No external drive": {
       "localizations": {
         "es": {
@@ -4801,6 +5095,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas encore vérifié"
+          }
+        }
+      }
+    },
+    "Not connected": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No conectada"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non connectée"
           }
         }
       }
@@ -5271,16 +5581,16 @@
     },
     "Open Nesos again first": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rouvre d’abord Nesos"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Primero vuelve a abrir Nesos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouvre d’abord Nesos"
           }
         }
       }
@@ -5297,6 +5607,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir les réglages de confidentialité"
+          }
+        }
+      }
+    },
+    "Open System Settings": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir Ajustes del Sistema"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les Réglages Système"
           }
         }
       }
@@ -5397,6 +5723,38 @@
         }
       }
     },
+    "Open or close the mirror": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir o cerrar el espejo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir ou fermer le miroir"
+          }
+        }
+      }
+    },
+    "Open the Mirror": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir el espejo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir le miroir"
+          }
+        }
+      }
+    },
     "Open the app": {
       "localizations": {
         "es": {
@@ -5493,6 +5851,22 @@
         }
       }
     },
+    "Pace": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ritmo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitesse"
+          }
+        }
+      }
+    },
     "Pages": {
       "localizations": {
         "es": {
@@ -5541,6 +5915,38 @@
         }
       }
     },
+    "Paste": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coller"
+          }
+        }
+      }
+    },
+    "Paste your text here, and it will scroll right under the camera.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pega aquí tu texto y avanzará justo debajo de la cámara."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colle ton texte ici, et il défilera juste sous la caméra."
+          }
+        }
+      }
+    },
     "Pause": {
       "localizations": {
         "es": {
@@ -5553,6 +5959,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pause"
+          }
+        }
+      }
+    },
+    "Paused": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pausa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En pause"
           }
         }
       }
@@ -5733,6 +6155,22 @@
         }
       }
     },
+    "Play or pause": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproducir o pausar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecture ou pause"
+          }
+        }
+      }
+    },
     "Plugged in, not charging": {
       "localizations": {
         "es": {
@@ -5761,6 +6199,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Position"
+          }
+        }
+      }
+    },
+    "Position in the text": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posición en el texto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position dans le texte"
           }
         }
       }
@@ -6167,16 +6621,16 @@
     },
     "Reopen": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rouvrir"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Reabrir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rouvrir"
           }
         }
       }
@@ -6261,18 +6715,34 @@
         }
       }
     },
-    "Right of the notch": {
+    "Rest the pointer on the text to pause it and see its controls. Settings › Shortcuts has keys to start, pause and change the pace.": {
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deja el puntero sobre el texto para pausarlo y ver sus controles. Ajustes › Atajos tiene teclas para iniciar, pausar y cambiar el ritmo."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "À droite de l’encoche"
+            "value": "Pose le pointeur sur le texte pour le mettre en pause et voir ses commandes. Réglages › Raccourcis a des touches pour démarrer, mettre en pause et changer la vitesse."
           }
-        },
+        }
+      }
+    },
+    "Right of the notch": {
+      "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "A la derecha de la muesca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À droite de l’encoche"
           }
         }
       }
@@ -6465,6 +6935,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voir le code"
+          }
+        }
+      }
+    },
+    "See yourself under the camera before a call. The camera is only on while you look.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mírate bajo la cámara antes de una llamada. Solo está encendida mientras miras."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vois-toi sous la caméra avant un appel. Elle n’est allumée que pendant que tu regardes."
           }
         }
       }
@@ -6855,16 +7341,16 @@
     },
     "Side": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Côté"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Lado"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Côté"
           }
         }
       }
@@ -7045,6 +7531,22 @@
         }
       }
     },
+    "Start or pause the teleprompter": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar o pausar el teleprompter"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Démarrer ou mettre en pause le téléprompteur"
+          }
+        }
+      }
+    },
     "Start or stop the timer": {
       "localizations": {
         "es": {
@@ -7153,6 +7655,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Arrêter"
+          }
+        }
+      }
+    },
+    "Stop the teleprompter": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener el teleprompter"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter le téléprompteur"
           }
         }
       }
@@ -7269,6 +7787,54 @@
         }
       }
     },
+    "Teleprompter": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teleprompter"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléprompteur"
+          }
+        }
+      }
+    },
+    "Teleprompter faster": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teleprompter más rápido"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléprompteur plus rapide"
+          }
+        }
+      }
+    },
+    "Teleprompter slower": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teleprompter más lento"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléprompteur plus lent"
+          }
+        }
+      }
+    },
     "Tell me when fully charged": {
       "localizations": {
         "es": {
@@ -7285,6 +7851,38 @@
         }
       }
     },
+    "Text": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte"
+          }
+        }
+      }
+    },
+    "Text size": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamaño del texto"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille du texte"
+          }
+        }
+      }
+    },
     "The artwork while music plays, green or red after a build.": {
       "localizations": {
         "es": {
@@ -7297,6 +7895,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Celle de la pochette pendant la musique, vert ou rouge après un build."
+          }
+        }
+      }
+    },
+    "The camera turns on when you open the mirror, and off as soon as the island closes. Nothing is recorded.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cámara se enciende al abrir el espejo y se apaga en cuanto se cierra la isla. No se graba nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La caméra s’allume quand tu ouvres le miroir et s’éteint dès que l’île se referme. Rien n’est enregistré."
           }
         }
       }
@@ -7541,6 +8155,22 @@
         }
       }
     },
+    "The whole island stays out of recordings and screenshots while the text runs. Check with your call app before you count on it.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toda la isla queda fuera de grabaciones y capturas mientras avanza el texto. Compruébalo con tu app de llamadas antes de confiar en ello."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toute l’île disparaît des enregistrements et des captures pendant que le texte défile. Vérifie avec ton app de visio avant de compter dessus."
+          }
+        }
+      }
+    },
     "The widget style is the one in System Settings › Appearance: Clear turns the open island into glass, Tinted colours it with your accent colour.": {
       "localizations": {
         "es": {
@@ -7676,6 +8306,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pour intercepter les touches de volume et de luminosité, et couper le micro depuis l'app d'appel elle-même."
+          }
+        }
+      }
+    },
+    "To move the teleprompter while you speak. Only the level is read, nothing is recorded.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para hacer avanzar el teleprompter cuando hablas. Solo se lee el nivel, no se graba nada."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour faire avancer le téléprompteur quand tu parles. Seul le niveau sonore est lu, rien n’est enregistré."
+          }
+        }
+      }
+    },
+    "To show you in the mirror. The picture stays on your Mac and is not recorded.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para mostrarte en el espejo. La imagen se queda en tu Mac y no se graba."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour te montrer dans le miroir. L’image reste sur ton Mac et n’est pas enregistrée."
           }
         }
       }
@@ -8416,6 +9078,22 @@
         }
       }
     },
+    "While I speak": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mientras hablo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand je parle"
+          }
+        }
+      }
+    },
     "While a call is on: its duration, microphone and camera, and a mute button.": {
       "localizations": {
         "es": {
@@ -8812,6 +9490,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ton écran est enregistré ou partagé"
+          }
+        }
+      }
+    },
+    "Your text scrolls right under the camera, so that you read while looking at people.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu texto avanza justo debajo de la cámara: lees mirando a la gente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ton texte défile juste sous la caméra : tu lis en regardant les gens."
           }
         }
       }

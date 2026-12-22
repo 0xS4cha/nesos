@@ -93,6 +93,29 @@
         }
       }
     },
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos shows you in the mirror while you look at it. The picture stays on your Mac and is not recorded."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos te montre dans le miroir pendant que tu le regardes. L’image reste sur ton Mac et n’est pas enregistrée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos te muestra en el espejo mientras lo miras. La imagen se queda en tu Mac y no se graba."
+          }
+        }
+      }
+    },
     "NSLocationUsageDescription": {
       "extractionState": "manual",
       "localizations": {
@@ -135,6 +158,29 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS ne révèle le nom de ton réseau Wi-Fi qu’aux apps autorisées à utiliser la localisation."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos moves the teleprompter while you speak. Only the level is read, nothing is recorded."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos fait avancer le téléprompteur pendant que tu parles. Seul le niveau sonore est lu, rien n’est enregistré."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos hace avanzar el teleprompter mientras hablas. Solo se lee el nivel, no se graba nada."
           }
         }
       }
