@@ -50,10 +50,13 @@ Print one JSON object. Every key is optional.
 | `color` | text | white, red, orange, yellow, green, mint, teal, cyan, blue, indigo, purple or pink |
 | `value` | text or number | shown large |
 | `caption` | text or number | shown under the value |
+| `compact` | text or number | what the closed island shows when the widget is there, `value` by default; keep it under 8 characters |
+| `text` | text | a paragraph, above the rows |
 | `progress` | 0 to 1 | a gauge |
 | `chart` | list of numbers | a line, scaled from the lowest to the highest; the last 120 are kept |
-| `rows` | list, up to 20 | lines with `label` (required), `value`, `icon`, `color`, `progress`, `url` |
+| `rows` | list, up to 20 | lines with `label` (required), `value`, `icon`, `color`, `progress`, and `url` or `action` |
 | `buttons` | list, up to 3 | `title` (required), with `action`, `url` or both |
+| `input` | object | a line to type in, with `action` (required) and `placeholder` |
 | `refresh` | seconds, 5 to 86400 | time until the next run, 60 by default |
 
 Links must start with `http://` or `https://`.
@@ -68,6 +71,33 @@ if [ "$1" = "restart" ]; then
     docker restart web >/dev/null
 fi
 ```
+
+A row with an `action` works the same way when clicked.
+
+## Typing
+
+With `input`, the page has a line to type in. Return runs the script with the `action`
+as first argument and the text, up to 1000 characters, as second. Always quote it.
+
+```bash
+if [ "$1" = "add" ]; then
+    printf '%s\n' "$2" >> "$HOME/notes.txt"
+fi
+echo '{ "input": { "action": "add", "placeholder": "Add a note" } }'
+```
+
+The island takes the keyboard only once you click the line, and gives it back with Esc,
+a click elsewhere, or when it closes. `compact`, `text`, `input` and the `action` of a row need Nesos 0.10.0;
+older versions leave them out.
+
+## In the closed island
+
+**In the closed island**, on the page of a widget in Settings, keeps its value beside the notch
+when nothing else is going on: music, a timer or an alert take its place. One widget at a time.
+The island then opens on its page.
+
+The same widget can be on the card of the lock screen, with its title, value, caption and progress, never its rows or its text.
+It keeps the last value from before the Mac was locked. To leave it out, turn off **Pinned widget** in Settings › Lock Screen.
 
 ## How scripts run
 

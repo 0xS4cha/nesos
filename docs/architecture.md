@@ -36,6 +36,8 @@ Feature ──present/dismiss──▶ IslandContext ──▶ IslandController 
    `secondary` (shown in a bubble beside the closed island). Activities swiped
    away are `hidden` until a swipe down. Transient activities expire on their own.
 4. `IslandRootView` renders `idle`, `compact`, `peek` or `expanded` from the controller.
+   `SlotLayout` measures both sides of the closed island and gives them the same width; the controller keeps
+   it, since the window needs it to know where clicks go. An activity that announces itself is in `peek` for a while.
    `IslandBody` draws the black shape around it and follows `IslandPull`, so that
    fingers on the trackpad never redraw the content. `HeroFlight` carries what is
    marked in both views from one to the other, above the island.
@@ -100,7 +102,7 @@ Feature settings are namespaced as `feature.<id>.<name>`.
 | Screen Recording | `SLSIsScreenWatcherPresent` (private), polled every second | none |
 | Screenshots | Spotlight query on `kMDItemIsScreenCapture` in the screenshot folder | none |
 | External drives | `NSWorkspace` mount notifications | none |
-| Unlock | `com.apple.screenIsUnlocked` distributed notification | none |
+| Lock Screen | `com.apple.screenIsUnlocked` distributed notification | none |
 | Clipboard | `NSPasteboard` change count, polled twice a second | none |
 | Calls | CoreAudio and CoreMediaIO "running somewhere" properties, input mute | none |
 | Messages | Notification Center's database (`group.com.apple.usernoted`) | Full Disk Access |

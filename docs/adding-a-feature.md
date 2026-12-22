@@ -53,8 +53,13 @@ Rules:
   `for await` over an `AsyncStream` does that for free.
 - Present again with the same `key` to update. Use another key for another activity.
 - Style it: `accent:` outlines the island and should tint your views
-  (green charging, orange timer, the artwork's colour for music);
-  `compactWidth:` widens the side slots for text such as "Charging".
+  (green charging, orange timer, the artwork's colour for music).
+- Beside the notch: a tinted glyph on the left, a short white value on the right. Both sides
+  take the width of the larger one, so that the island stays centred and hides as little of the menu bar
+  as it can. `compactWidth:` is the most a side can take, for a text that could grow.
+- A name, a title, a sentence? It does not go beside the notch: put it in `.peek { … }` and add `.announcing()`.
+  The line shows under the notch while a transient activity lasts, or for the first four seconds of a lasting one.
+- Something that progresses? `RingIcon` draws the glyph in a ring, from a level or between two dates.
 - Pick a priority: `.low` ambient, `.normal` default, `.high` needs attention,
   `.critical` short alerts. Use `lifetime: .transient(.seconds(3))` for HUD-style events.
 - Need a button in the island while nothing is live? Return a view from
@@ -64,6 +69,9 @@ Rules:
   `.islandHero("weather.symbol")` in both, and say how to draw it on the way with
   `.hero("weather.symbol") { phase in … }` on the activity (see `CallsFeature`).
 - One line worth reading without opening? Add `.peek { … }` to the activity.
+- Worth seeing while the Mac is locked? Return a `LockItem` from `makeLockItems()`: a card, and the round
+  glyph that stands for it when another card is in front (see `TimerFeature`). Anyone can see it.
+  Add `.hiddenOnLockScreen()` to an activity that others must not see beside the notch.
 - Something to keep in sight under the closed island? `.banner(width:height:) { … }` (see `TeleprompterFeature`). It holds
   the island, so keep it for what the user started.
 - Good or bad news? `.arriving(with: .wave)` or `.shake`. `DrawnCheck`, `RingingBell`

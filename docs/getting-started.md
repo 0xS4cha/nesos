@@ -53,10 +53,10 @@ Logs go to the unified log under the `app.nesos` subsystem:
 log stream --predicate 'subsystem == "app.nesos"'
 ```
 
-Three environment variables help with screenshots: `NESOS_EXPANDED=1` opens the
+Four environment variables help with screenshots: `NESOS_EXPANDED=1` opens the
 island at launch, `NESOS_PAGE=<feature id>` opens it on that feature's page.
 `NESOS_SETTINGS=<general, profiles, shortcuts, appearance, pages, priority, permissions, about or a feature id>`
-opens that page of Settings.
+opens that page of Settings. `NESOS_LOCKED=1` shows the lock screen card without locking the Mac.
 
 ```sh
 NESOS_EXPANDED=1 NESOS_PAGE=timer build/Nesos.app/Contents/MacOS/Nesos

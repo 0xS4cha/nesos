@@ -55,7 +55,11 @@ sets which feature wins the notch when several are live.
   full-screen apps.
 - **Lock screen**: the island stays visible while the Mac is locked. It does
   not open there unless you allow it in Settings › General, so pages like the
-  clipboard stay out of reach.
+  clipboard stay out of reach. A glass card above the password shows your call, timer, music, next
+  event or pinned widget; when there are several, the others wait beside it as round
+  glyphs, and a click brings one forward. Nothing shows when there is nothing to show.
+- **Closed island**: as narrow as its content allows, and centred on the notch. Rings show what
+  progresses. Names and messages come on a line under the notch, then leave.
 
 ## Media
 
@@ -79,7 +83,7 @@ track are sent there. Turn "Show synced lyrics" off to stop it.
 | External Drives | plugged in or ejected, free space, Eject | | none |
 | Focus | a Focus turning on or off | | Full Disk Access |
 | Screen Recording | a red indicator while the screen is recorded or shared | | none |
-| Unlock | a lock opening when the Mac unlocks; while locked, the live activity (player, timer, call) shows as a card on the lock screen | sound, lock screen card | none |
+| Lock Screen | a lock opening when the Mac unlocks; while locked, a card with your call, timer, music, next event and pinned widget | sound, card, what can be on it, title of the event (hidden by default) | none |
 | Claude Code | your sessions, and their questions with Allow and Deny. See [its page](claude-code.md) | connect, end alert, keyboard | Automation (Terminal or iTerm2), to select the right tab |
 | Local API | messages and progress sent by your scripts with the [`nesos` command](local-api.md) | install the command | none |
 | GitHub Actions | the builds started by your pushes, then whether they passed; a failure opens on the step that failed. A page lists the last ones. Uses the [`gh` command](https://cli.github.com), signed in; hidden from Settings without it. Looks every 30 seconds, every 10 while a build runs | none | none |
