@@ -7,7 +7,10 @@ public final class TimerFeature: IslandFeature {
         id: "timer",
         name: "Timer",
         systemImage: "timer",
-        summary: "A countdown set from the island."
+        summary: "A countdown set from the island.",
+        category: .time,
+        tint: .orange,
+        enabledByDefault: true
     )
 
     static let tint = Color.orange
@@ -23,7 +26,7 @@ public final class TimerFeature: IslandFeature {
     private let commands: AsyncStream<Command>
     private let send: AsyncStream<Command>.Continuation
     private var countdown: Task<Void, Never>?
-    private var end: Date?
+    private let state = TimerState()
 
     public init() {
         (commands, send) = AsyncStream.makeStream()
@@ -39,10 +42,11 @@ public final class TimerFeature: IslandFeature {
         }
         countdown?.cancel()
         countdown = nil
+        state.end = nil
     }
 
     public func makeHomeWidget() -> AnyView? {
-        AnyView(TimerSetupView { [send] in send.yield(.start(minutes: $0)) })
+        AnyView(TimerPage(state: state) { [send] in send.yield($0) })
     }
 
     public func makeSettingsView() -> AnyView? {
@@ -58,14 +62,14 @@ public final class TimerFeature: IslandFeature {
     }
 
     private func adjust(by seconds: Int, context: IslandContext) {
-        guard let end else { return }
+        guard let end = state.end else { return }
         let newEnd = max(end.addingTimeInterval(TimeInterval(seconds)), Date.now.addingTimeInterval(10))
         schedule(until: newEnd, context: context)
     }
 
     private func schedule(until end: Date, context: IslandContext) {
         countdown?.cancel()
-        self.end = end
+        state.end = end
         context.present(running(until: end))
         countdown = Task { [weak self] in
             try? await Task.sleep(for: .seconds(end.timeIntervalSinceNow))
@@ -77,13 +81,13 @@ public final class TimerFeature: IslandFeature {
     private func cancel(context: IslandContext) {
         countdown?.cancel()
         countdown = nil
-        end = nil
+        state.end = nil
         context.dismiss(Keys.running)
     }
 
     private func finish(context: IslandContext) {
         countdown = nil
-        end = nil
+        state.end = nil
         Feedback.play(.alert)
         context.dismiss(Keys.running)
         context.present(finished())
@@ -104,19 +108,10 @@ public final class TimerFeature: IslandFeature {
                 .foregroundStyle(Self.tint)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         } expanded: { [send] in
-            HStack(alignment: .center, spacing: 14) {
-                CapsuleButton(title: "Cancel", tint: .white) { send.yield(.cancel) }
-                Spacer()
-                StepButton(systemImage: "minus") { send.yield(.adjust(seconds: -60)) }
-                Text(timerInterval: interval, countsDown: true)
-                    .font(.system(size: 52, weight: .light))
-                    .monospacedDigit()
-                    .foregroundStyle(Self.tint)
-                    .fixedSize()
-                StepButton(systemImage: "plus") { send.yield(.adjust(seconds: 60)) }
-            }
-            .frame(maxHeight: .infinity)
+            RunningTimerView(end: end) { send.yield($0) }
         }
+        .bubble { TimerBubble(start: .now, end: end) }
+        .onStop { [send] in send.yield(.cancel) }
     }
 
     private func finished() -> IslandActivity {
@@ -132,6 +127,63 @@ public final class TimerFeature: IslandFeature {
                 .symbolEffect(.pulse, options: .repeating)
         } trailing: {
             Text("Done").foregroundStyle(Self.tint)
+        }
+    }
+}
+
+@MainActor
+@Observable
+final class TimerState {
+    var end: Date?
+}
+
+private struct TimerPage: View {
+    let state: TimerState
+    let send: (TimerFeature.Command) -> Void
+
+    var body: some View {
+        if let end = state.end {
+            RunningTimerView(end: end, send: send)
+        } else {
+            TimerSetupView { send(.start(minutes: $0)) }
+        }
+    }
+}
+
+private struct RunningTimerView: View {
+    let end: Date
+    let send: (TimerFeature.Command) -> Void
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 14) {
+            CapsuleButton(title: "Stop", tint: .red) { send(.cancel) }
+            Spacer()
+            StepButton(systemImage: "minus") { send(.adjust(seconds: -60)) }
+            Text(timerInterval: Date.now...max(end, .now), countsDown: true)
+                .font(.system(size: 52, weight: .light))
+                .monospacedDigit()
+                .foregroundStyle(TimerFeature.tint)
+                .fixedSize()
+            StepButton(systemImage: "plus") { send(.adjust(seconds: 60)) }
+        }
+        .frame(maxHeight: .infinity)
+    }
+}
+
+private struct TimerBubble: View {
+    let start: Date
+    let end: Date
+
+    var body: some View {
+        TimelineView(.periodic(from: start, by: 1)) { timeline in
+            let left = max(end.timeIntervalSince(timeline.date), 0)
+            LevelRing(
+                value: left / max(end.timeIntervalSince(start), 1),
+                tint: TimerFeature.tint,
+                lineWidth: 2.5,
+                label: left < 60 ? "\(Int(left.rounded(.up)))" : "\(Int((left / 60).rounded(.up)))"
+            )
+            .padding(4)
         }
     }
 }

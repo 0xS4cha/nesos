@@ -15,6 +15,7 @@ final class AwakeModel {
 
     private(set) var mode = Mode.off
     @ObservationIgnored var context: IslandContext?
+    @ObservationIgnored var page: AnyView?
     @ObservationIgnored private var assertion = IOPMAssertionID(0)
     @ObservationIgnored private var expiry: Task<Void, Never>?
 
@@ -77,6 +78,10 @@ private extension IslandActivity {
             }
             .foregroundStyle(AwakeModel.tint)
             .frame(maxWidth: .infinity, alignment: .trailing)
+        } expanded: {
+            model.page
         }
+        .onStop { model.set(.off) }
+        .hiddenOnLockScreen()
     }
 }

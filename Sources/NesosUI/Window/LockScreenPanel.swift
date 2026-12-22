@@ -47,7 +47,8 @@ final class LockScreenPanel {
     }
 
     private func show() {
-        guard IslandSettings.showsOnLockScreen.value, controller.current?.activity.expanded != nil, let screen = NSScreen.main ?? NSScreen.screens.first else { return }
+        guard IslandSettings.showsOnLockScreen.value, let activity = controller.current?.activity,
+              activity.showsOnLockScreen, activity.expanded != nil, let screen = NSScreen.main ?? NSScreen.screens.first else { return }
         let size = Self.size
         let frame = NSRect(
             x: screen.frame.midX - size.width / 2,
@@ -78,7 +79,7 @@ private struct LockScreenCard: View {
     var body: some View {
         let shape = IslandShape(topRadius: 0, bottomRadius: 30, isFloating: true)
         Group {
-            if let entry = controller.current, let expanded = entry.activity.expanded {
+            if let entry = controller.current, entry.activity.showsOnLockScreen, let expanded = entry.activity.expanded {
                 expanded
                     .id(entry.id)
                     .padding(.horizontal, 24)

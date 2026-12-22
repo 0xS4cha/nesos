@@ -10,6 +10,7 @@ public struct IslandRootView: View {
     private var showsAccentOutline = IslandSettings.showsAccentOutline.defaultValue
     @AppStorage(IslandSettings.look.key) private var look = IslandSettings.look.defaultValue
     @AppStorage(IslandSettings.widgetStyle.key) private var widgetStyle = IslandSettings.widgetStyle.defaultValue
+    @State private var contentHeight: CGFloat?
     @State private var systemWidgetStyle = SystemWidgetStyleMonitor()
 
     private var appearance: IslandAppearance {
@@ -30,7 +31,7 @@ public struct IslandRootView: View {
         let mode = controller.mode
         let current = controller.current
         let slotWidth = current?.activity.compactWidth ?? IslandLayout.compactSlotWidth
-        let size = IslandLayout.size(for: mode, in: geometry, slotWidth: slotWidth)
+        let size = IslandLayout.size(for: mode, in: geometry, slotWidth: slotWidth, contentHeight: contentHeight)
         let shape = IslandShape(
             topRadius: geometry.isFloating ? 0 : IslandLayout.flare,
             bottomRadius: IslandLayout.bottomRadius(for: mode, in: geometry),
@@ -79,12 +80,14 @@ public struct IslandRootView: View {
             .overlay(alignment: .trailing) {
                 if mode == .compact, let secondary = controller.secondary {
                     SecondaryBubble(
-                        systemImage: host.descriptor(for: secondary.id.feature)?.systemImage ?? "circle.fill",
-                        accent: secondary.activity.accent
+                        activity: secondary.activity,
+                        isHovering: controller.isHoveringBubble,
+                        open: { controller.expand(on: secondary.id) }
                     )
-                        .id(secondary.id)
-                        .offset(x: IslandLayout.bubbleSize + IslandLayout.bubbleGap)
-                        .transition(.scale(0.3).combined(with: .opacity))
+                    .id(secondary.id)
+                    .transition(.scale(0.3, anchor: .leading).combined(with: .opacity))
+                    .frame(width: IslandLayout.bubbleSize + IslandLayout.bubbleStopWidth, alignment: .leading)
+                    .offset(x: IslandLayout.bubbleSize + IslandLayout.bubbleStopWidth + IslandLayout.bubbleGap)
                 }
             }
             .shadow(color: .black.opacity(mode == .expanded ? 0.45 : 0), radius: 14, y: 6)
@@ -94,6 +97,7 @@ public struct IslandRootView: View {
             .animation(IslandAnimation.resize(to: mode), value: mode)
             .animation(IslandAnimation.content, value: current?.id)
             .animation(IslandAnimation.content, value: slotWidth)
+            .animation(IslandAnimation.content, value: contentHeight)
             .animation(IslandAnimation.content, value: accent)
             .animation(IslandAnimation.content, value: controller.isDraggingFiles)
             .animation(IslandAnimation.content, value: controller.secondary?.id)
@@ -124,7 +128,8 @@ public struct IslandRootView: View {
                 host: host,
                 geometry: geometry,
                 isDraggingFiles: controller.isDraggingFiles,
-                finishDrop: controller.endFileDrag
+                finishDrop: controller.endFileDrag,
+                contentHeight: $contentHeight
             )
                 .transition(.blurReplace.combined(with: .scale(0.96, anchor: .top)))
         }
@@ -154,16 +159,41 @@ private struct CompactView: View {
 }
 
 private struct SecondaryBubble: View {
-    let systemImage: String
-    let accent: Color?
+    let activity: IslandActivity
+    let isHovering: Bool
+    let open: () -> Void
 
     var body: some View {
-        Image(systemName: systemImage)
-            .font(.system(size: 11, weight: .semibold))
-            .foregroundStyle(accent ?? .white)
-            .frame(width: IslandLayout.bubbleSize, height: IslandLayout.bubbleSize)
-            .background(Circle().fill(.black))
-            .overlay(Circle().strokeBorder((accent ?? .clear).opacity(0.6), lineWidth: 1))
-            .allowsHitTesting(false)
+        HStack(spacing: 0) {
+            Button(action: open) {
+                (activity.bubble ?? activity.leading)
+                    .font(.system(size: 13, weight: .semibold))
+                    .lineLimit(1)
+                    .frame(width: IslandLayout.bubbleSize, height: IslandLayout.bubbleSize)
+                    .scaleEffect(isHovering ? 1.08 : 1)
+                    .contentShape(.rect)
+            }
+            .help("Open")
+            if isHovering, let stop = activity.stop {
+                Button {
+                    Feedback.play(.tick)
+                    stop()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 9, weight: .heavy))
+                        .frame(width: 20, height: 20)
+                        .background(.white.opacity(0.2), in: .circle)
+                        .frame(width: IslandLayout.bubbleStopWidth, height: IslandLayout.bubbleSize)
+                        .contentShape(.rect)
+                }
+                .help("Stop")
+                .transition(.scale(0.4).combined(with: .opacity))
+            }
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .background(.black, in: .capsule)
+        .clipShape(.capsule)
+        .animation(IslandAnimation.content, value: isHovering)
     }
 }

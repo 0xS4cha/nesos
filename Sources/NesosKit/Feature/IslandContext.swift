@@ -5,6 +5,8 @@ public protocol ActivitySink: AnyObject {
     func present(_ activity: IslandActivity, from feature: FeatureID)
     func dismiss(_ id: ActivityID)
     func dismissAll(from feature: FeatureID)
+    func expand(on id: ActivityID)
+    func collapseIfIdle()
 }
 
 @MainActor
@@ -25,6 +27,16 @@ public struct IslandContext {
 
     public func dismiss(_ key: String) {
         sink.dismiss(ActivityID(feature: featureID, key: key))
+    }
+
+    /// Opens the island on one of this feature's activities.
+    public func expand(on key: String) {
+        sink.expand(on: ActivityID(feature: featureID, key: key))
+    }
+
+    /// Closes the island unless the pointer is on it.
+    public func collapseIfIdle() {
+        sink.collapseIfIdle()
     }
 
     public func dismissAll() {

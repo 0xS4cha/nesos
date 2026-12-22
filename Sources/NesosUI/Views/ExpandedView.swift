@@ -7,6 +7,7 @@ struct ExpandedView: View {
     let geometry: NotchGeometry
     var isDraggingFiles = false
     var finishDrop: () -> Void = {}
+    var contentHeight: Binding<CGFloat?> = .constant(nil)
 
     @State private var selection: FeatureID?
     @AppStorage(IslandSettings.headerClock.key) private var headerClock = IslandSettings.headerClock.defaultValue
@@ -27,6 +28,11 @@ struct ExpandedView: View {
             pages.append(Page(id: widget.id, systemImage: widget.systemImage, view: widget.view))
         }
         return pages
+    }
+
+    private func fittingHeight(_ selected: FeatureID?) -> CGFloat? {
+        guard let current, !isDraggingFiles, selected == current.id.feature else { return nil }
+        return current.activity.expandedHeight
     }
 
     var body: some View {
@@ -61,6 +67,7 @@ struct ExpandedView: View {
             .padding(.bottom, 4)
         }
         .foregroundStyle(.white)
+        .onChange(of: fittingHeight(selected), initial: true) { _, height in contentHeight.wrappedValue = height }
         .onAppear {
             let page = ProcessInfo.processInfo.environment["NESOS_PAGE"].map { FeatureID($0) }
             selection = pages.first { $0.id == page }?.id ?? pages.first?.id

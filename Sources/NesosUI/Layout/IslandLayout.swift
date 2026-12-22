@@ -6,14 +6,15 @@ public enum IslandLayout {
     public static let flare: CGFloat = 8
     public static let compactSlotWidth: CGFloat = 44
     public static let canvasMargin = CGSize(width: 60, height: 30)
-    public static let bubbleSize: CGFloat = 26
+    public static let bubbleSize: CGFloat = 30
+    public static let bubbleStopWidth: CGFloat = 32
     public static let bubbleGap: CGFloat = 6
 
     public static func compactInset(_ geometry: NotchGeometry) -> CGFloat {
         geometry.isFloating ? 10 : flare + 8
     }
 
-    public static func size(for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat = compactSlotWidth) -> CGSize {
+    public static func size(for mode: IslandMode, in geometry: NotchGeometry, slotWidth: CGFloat = compactSlotWidth, contentHeight: CGFloat? = nil) -> CGSize {
         let compactWidth = geometry.centerGap + 2 * (slotWidth + compactInset(geometry))
         switch mode {
         case .idle:
@@ -25,7 +26,7 @@ public enum IslandLayout {
         case .expanded:
             return CGSize(
                 width: max(geometry.expandedContentSize.width, compactWidth),
-                height: geometry.expandedContentSize.height + geometry.headerHeight
+                height: min(contentHeight ?? .infinity, geometry.expandedContentSize.height) + geometry.headerHeight
             )
         }
     }
@@ -45,6 +46,18 @@ public enum IslandLayout {
             y: screen.maxY - geometry.topInset - size.height,
             width: size.width,
             height: size.height
+        )
+    }
+
+    public static func bubbleFrame(
+        in geometry: NotchGeometry, slotWidth: CGFloat, isOpen: Bool, screen: CGRect
+    ) -> CGRect {
+        let island = frame(for: .compact, in: geometry, slotWidth: slotWidth, screen: screen)
+        return CGRect(
+            x: island.maxX + bubbleGap,
+            y: island.midY - bubbleSize / 2,
+            width: bubbleSize + (isOpen ? bubbleStopWidth : 0),
+            height: bubbleSize
         )
     }
 

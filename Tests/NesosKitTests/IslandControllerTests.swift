@@ -96,7 +96,7 @@ struct IslandControllerTests {
 @MainActor
 struct FeatureHostTests {
     final class Probe: IslandFeature {
-        let descriptor = FeatureDescriptor(id: "probe", name: "Probe", systemImage: "circle")
+        let descriptor = FeatureDescriptor(id: "probe", name: "Probe", systemImage: "circle", enabledByDefault: true)
         private(set) var wasCancelled = false
 
         func run(in context: IslandContext) async {
@@ -127,7 +127,7 @@ struct FeatureHostTests {
 struct FeatureEnablementTests {
     final class Idle: IslandFeature {
         let descriptor: FeatureDescriptor
-        init(_ id: FeatureID) { descriptor = FeatureDescriptor(id: id, name: "\(id.rawValue)", systemImage: "circle") }
+        init(_ id: FeatureID) { descriptor = FeatureDescriptor(id: id, name: "\(id.rawValue)", systemImage: "circle", enabledByDefault: true) }
         func run(in context: IslandContext) async {
             while !Task.isCancelled { try? await Task.sleep(for: .milliseconds(5)) }
         }
@@ -220,6 +220,57 @@ struct IslandLockTests {
         #expect(!controller.isExpanded)
         controller.blocksExpansion = false
         controller.expand()
+        #expect(controller.isExpanded)
+    }
+}
+
+@MainActor
+struct FeatureDefaultsTests {
+    final class Plain: IslandFeature {
+        let descriptor: FeatureDescriptor
+        init(_ id: FeatureID, essential: Bool) {
+            descriptor = FeatureDescriptor(id: id, name: "\(id.rawValue)", systemImage: "circle", enabledByDefault: essential)
+        }
+        func run(in context: IslandContext) async {}
+    }
+
+    @Test func onlyEssentialsStartOnAndChoicesPersist() throws {
+        let defaults = try #require(UserDefaults(suiteName: "nesos.tests.defaults.\(UUID())"))
+        let features = [Plain("core", essential: true), Plain("extra", essential: false)]
+        let host = FeatureHost(sink: IslandController(), features: features, defaults: defaults)
+        #expect(host.isEnabled("core"))
+        #expect(!host.isEnabled("extra"))
+        host.setEnabled("extra", true)
+        host.setEnabled("core", false)
+        let relaunched = FeatureHost(sink: IslandController(), features: features, defaults: defaults)
+        #expect(relaunched.isEnabled("extra"))
+        #expect(!relaunched.isEnabled("core"))
+    }
+}
+
+@MainActor
+struct IslandFocusTests {
+    @Test func opensOnTheWaitingActivityUntilItCloses() {
+        let controller = IslandController()
+        let activity = { (key: String, priority: ActivityPriority) in
+            IslandActivity(key: key, priority: priority) { EmptyView() } trailing: { EmptyView() }
+        }
+        controller.present(activity("alert", .critical), from: "a")
+        controller.present(activity("timer", .low), from: "b")
+        let waiting = ActivityID(feature: "b", key: "timer")
+        controller.expand(on: waiting)
+        #expect(controller.isExpanded)
+        #expect(controller.current?.id == waiting)
+        controller.collapseIfIdle()
+        #expect(!controller.isExpanded)
+        #expect(controller.current?.id == ActivityID(feature: "a", key: "alert"))
+    }
+
+    @Test func staysOpenUnderThePointer() async throws {
+        let controller = IslandController(hoverInDelay: .zero)
+        controller.setHovering(true)
+        try await Task.sleep(for: .milliseconds(50))
+        controller.collapseIfIdle()
         #expect(controller.isExpanded)
     }
 }

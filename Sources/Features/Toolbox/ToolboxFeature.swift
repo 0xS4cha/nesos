@@ -7,7 +7,9 @@ public final class ToolboxFeature: IslandFeature {
         id: "toolbox",
         name: "Toolbox",
         systemImage: "wrench.and.screwdriver.fill",
-        summary: "Keep the Mac awake, pick a colour on screen, and lock the keyboard to clean it."
+        summary: "Keep the Mac awake, pick a colour on screen, and lock the keyboard to clean it.",
+        category: .tools,
+        tint: .orange
     )
 
     static let showsAwake = Setting.feature("toolbox", "awake", default: true)
@@ -41,6 +43,7 @@ public final class ToolboxFeature: IslandFeature {
 
     public func run(in context: IslandContext) async {
         awake.context = context
+        awake.page = makeHomeWidget()
         picker.context = context
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(3600))
@@ -80,11 +83,21 @@ private struct ToolboxPage: View {
             case .until(let end): Text(timerInterval: Date.now...max(end, .now), countsDown: true)
             }
         } controls: {
-            HStack(spacing: 4) {
+            if awake.isOn {
+                Button { awake.set(.off) } label: {
+                    Label("Stop", systemImage: "stop.fill")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(.black)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 24)
+                        .background(AwakeModel.tint, in: .capsule)
+                }
+                .buttonStyle(.plain)
+            } else { HStack(spacing: 4) {
                 Chip(title: "15 m") { awake.keepAwake(for: 15) }
                 Chip(title: "1 h") { awake.keepAwake(for: 60) }
                 Chip(title: "∞") { awake.set(.always) }
-            }
+            } }
         }
     }
 

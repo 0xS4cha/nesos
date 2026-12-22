@@ -175,7 +175,14 @@ public final class IslandWindowController {
             ? .compact : controller.mode
         let island = IslandLayout.frame(for: mode, in: geometry, slotWidth: slotWidth, screen: screen.frame)
         let inside = island.insetBy(dx: -2, dy: -2).contains(NSEvent.mouseLocation)
-        panel.ignoresMouseEvents = !inside
+        let onBubble = !inside && controller.mode == .compact && controller.secondary.map { secondary in
+            IslandLayout.bubbleFrame(
+                in: geometry, slotWidth: slotWidth,
+                isOpen: controller.isHoveringBubble && secondary.activity.stop != nil, screen: screen.frame
+            ).insetBy(dx: -4, dy: -4).contains(NSEvent.mouseLocation)
+        } ?? false
+        panel.ignoresMouseEvents = !(inside || onBubble)
+        controller.setHoveringBubble(onBubble)
         controller.setHovering(inside)
     }
 }

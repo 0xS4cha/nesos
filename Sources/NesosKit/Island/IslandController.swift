@@ -13,6 +13,7 @@ public final class IslandController: ActivitySink {
     public private(set) var isExpanded = false {
         didSet {
             if isExpanded, blocksExpansion { isExpanded = false }
+            if !isExpanded, focused != nil { focused = nil }
         }
     }
 
@@ -28,6 +29,8 @@ public final class IslandController: ActivitySink {
     public var featureOrder: [FeatureID] = []
 
     public private(set) var isDraggingFiles = false
+    public private(set) var isHoveringBubble = false
+    private var focused: ActivityID?
 
     @ObservationIgnored public var hoverInDelay: Duration
     @ObservationIgnored public var hoverOutDelay: Duration
@@ -54,7 +57,7 @@ public final class IslandController: ActivitySink {
     public var secondary: Entry? { ranked.dropFirst().first }
 
     private func rank(_ entry: Entry) -> (Int, Int, ActivityPriority, Int) {
-        let isAlert = entry.activity.priority >= .critical ? 1 : 0
+        let isAlert = entry.id == focused ? 2 : entry.activity.priority >= .critical ? 1 : 0
         let userRank = featureOrder.firstIndex(of: entry.id.feature).map { featureOrder.count - $0 } ?? 0
         return (isAlert, userRank, entry.activity.priority, entry.sequence)
     }
@@ -99,6 +102,24 @@ public final class IslandController: ActivitySink {
 
     public func expand() { isExpanded = true }
     public func collapse() { isExpanded = false }
+
+    public func expand(on id: ActivityID) {
+        guard entries[id] != nil else { return }
+        hoverTask?.cancel()
+        hidden.remove(id)
+        focused = id
+        isExpanded = true
+    }
+
+    public func collapseIfIdle() {
+        guard !isHovering, !isDraggingFiles else { return }
+        hoverTask?.cancel()
+        isExpanded = false
+    }
+
+    public func setHoveringBubble(_ hovering: Bool) {
+        if isHoveringBubble != hovering { isHoveringBubble = hovering }
+    }
 
     public func beginFileDrag() {
         hoverTask?.cancel()
