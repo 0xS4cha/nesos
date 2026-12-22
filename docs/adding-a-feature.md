@@ -123,3 +123,13 @@ In `Sources/NesosApp/FeatureCatalog.swift`:
 ```
 
 Then `swift build && swift run Nesos`.
+
+## 4. Keep it light
+
+- Something that moves all the time, such as an equalizer, belongs in a `LayerMotion`: Core
+  Animation plays it alone. The same thing in a `TimelineView` with a `Canvas` took 6 % of a core
+  and 50 MB.
+- Prefer a notification of the system to a loop that checks. If you must check, do the cheap
+  test first and the slow one only when it passes.
+- `scripts/measure.sh` tells what Nesos costs in a few situations, and `scripts/measure.sh weather`
+  what your feature costs alone. Keep the mouse still meanwhile. It should be at 0 % at rest.

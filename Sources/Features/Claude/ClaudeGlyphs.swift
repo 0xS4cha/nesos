@@ -1,3 +1,5 @@
+import AppKit
+import NesosKit
 import SwiftUI
 
 enum ClaudePalette {
@@ -11,29 +13,46 @@ struct ClaudeBurst: View {
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static let lengths: [Double] = [1, 0.82, 0.95, 0.78, 1, 0.86, 0.92, 0.8, 0.98, 0.84, 0.9]
+    private static let breath = 2 * Double.pi / 3.4
+
+    private struct Key: Hashable {
+        let moves: Bool
+        let tint: Color
+    }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: !isActive || reduceMotion)) { timeline in
-            let time = isActive && !reduceMotion ? timeline.date.timeIntervalSinceReferenceDate : 0
-            Canvas { context, size in
-                let radius = min(size.width, size.height) / 2
-                context.translateBy(x: size.width / 2, y: size.height / 2)
-                context.rotate(by: .radians(time.truncatingRemainder(dividingBy: 12) / 12 * 2 * .pi))
-                for (index, length) in Self.lengths.enumerated() {
-                    let angle = Double(index) / Double(Self.lengths.count) * 2 * .pi
-                    let breath = isActive ? 0.86 + 0.14 * sin(time * 3.4 + Double(index) * 1.9) : 1
-                    let reach = radius * length * breath
-                    var ray = Path()
-                    ray.move(to: CGPoint(x: 0, y: -radius * 0.05))
-                    ray.addLine(to: CGPoint(x: reach * 0.94, y: -radius * 0.095))
-                    ray.addQuadCurve(to: CGPoint(x: reach * 0.94, y: radius * 0.095), control: CGPoint(x: reach * 1.06, y: 0))
-                    ray.addLine(to: CGPoint(x: 0, y: radius * 0.05))
-                    ray.closeSubpath()
-                    context.fill(ray.applying(CGAffineTransform(rotationAngle: angle)), with: .color(tint))
-                }
+        let moves = isActive && !reduceMotion
+        LayerMotion(key: Key(moves: moves, tint: tint)) { size in
+            let rays = CAShapeLayer()
+            rays.frame = CGRect(origin: .zero, size: size)
+            rays.fillColor = NSColor(tint).cgColor
+            rays.path = Self.path(in: size, at: nil)
+            if moves {
+                rays.add(.loop("path", period: Self.breath, frames: 16) { Self.path(in: size, at: $0) }, forKey: "breath")
+                rays.add(.turn(period: 12), forKey: "turn")
             }
+            return [rays]
         }
         .aspectRatio(1, contentMode: .fit)
+    }
+
+    private static func path(in size: CGSize, at time: Double?) -> CGPath {
+        let radius = min(size.width, size.height) / 2
+        let path = CGMutablePath()
+        for (index, length) in lengths.enumerated() {
+            let breath = time.map { 0.86 + 0.14 * sin($0 * 3.4 + Double(index) * 1.9) } ?? 1
+            let reach = radius * length * breath
+            let place = CGAffineTransform(translationX: size.width / 2, y: size.height / 2)
+                .rotated(by: Double(index) / Double(lengths.count) * 2 * .pi)
+            path.move(to: CGPoint(x: 0, y: -radius * 0.05), transform: place)
+            path.addLine(to: CGPoint(x: reach * 0.94, y: -radius * 0.095), transform: place)
+            path.addQuadCurve(
+                to: CGPoint(x: reach * 0.94, y: radius * 0.095), control: CGPoint(x: reach * 1.06, y: 0), transform: place
+            )
+            path.addLine(to: CGPoint(x: 0, y: radius * 0.05), transform: place)
+            path.closeSubpath()
+        }
+        return path
     }
 }
 
@@ -45,28 +64,38 @@ struct TwinklingStars: View {
     private static let stars: [(x: Double, y: Double, size: Double, phase: Double)] = [
         (0.16, 0.62, 0.30, 0), (0.47, 0.34, 0.42, 0.36), (0.80, 0.64, 0.34, 0.68),
     ]
+    private static let period = 1.5
+
+    private struct Key: Hashable {
+        let moves: Bool
+        let tint: Color
+    }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: reduceMotion)) { timeline in
-            let time = timeline.date.timeIntervalSinceReferenceDate
-            Canvas { context, size in
-                for star in Self.stars {
-                    let cycle = (time / 1.5 + star.phase).truncatingRemainder(dividingBy: 1)
-                    let glow = reduceMotion ? 1 : pow(sin(cycle * .pi), 2)
-                    let radius = size.height * star.size * (0.35 + 0.65 * glow)
-                    let center = CGPoint(x: size.width * star.x, y: size.height * star.y)
-                    context.fill(Self.star(at: center, radius: radius), with: .color(tint.opacity(0.25 + 0.75 * glow)))
+        let moves = !reduceMotion
+        LayerMotion(key: Key(moves: moves, tint: tint)) { size in
+            Self.stars.map { star in
+                let layer = CAShapeLayer()
+                layer.position = CGPoint(x: size.width * star.x, y: size.height * star.y)
+                layer.fillColor = NSColor(tint).cgColor
+                layer.path = Self.star(radius: size.height * star.size)
+                if moves {
+                    let period = Self.period
+                    let glow = { (time: Double) in pow(sin((time / period + star.phase) * .pi), 2) }
+                    layer.add(.loop("transform.scale", period: Self.period, frames: 16) { 0.35 + 0.65 * glow($0) }, forKey: "size")
+                    layer.add(.loop("opacity", period: Self.period, frames: 16) { 0.25 + 0.75 * glow($0) }, forKey: "glow")
                 }
+                return layer
             }
         }
     }
 
-    private static func star(at center: CGPoint, radius: Double) -> Path {
-        var path = Path()
+    private static func star(radius: Double) -> CGPath {
+        let path = CGMutablePath()
         for index in 0...4 {
             let angle = Double(index) * .pi / 2
-            let tip = CGPoint(x: center.x + cos(angle) * radius, y: center.y + sin(angle) * radius)
-            if index == 0 { path.move(to: tip) } else { path.addQuadCurve(to: tip, control: center) }
+            let tip = CGPoint(x: cos(angle) * radius, y: sin(angle) * radius)
+            if index == 0 { path.move(to: tip) } else { path.addQuadCurve(to: tip, control: .zero) }
         }
         return path
     }

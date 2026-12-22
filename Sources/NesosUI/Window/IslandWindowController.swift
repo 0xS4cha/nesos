@@ -16,6 +16,7 @@ public final class IslandWindowController {
     private var swipe = IslandSwipe()
     private var armed: IslandSwipe.Outcome?
     private var eventMonitors: [Any] = []
+    private var isPointerNear = true
     private var dragChangeCount = NSPasteboard(name: .drag).changeCount
     private var observers: [any NSObjectProtocol] = []
 
@@ -193,6 +194,10 @@ public final class IslandWindowController {
 
     private func pointerMoved() {
         guard let panel, let screen, let geometry else { return }
+        // Called for every move of the mouse: once it has left the surroundings of the island, there is nothing to work out.
+        let isNear = panel.frame.insetBy(dx: -20, dy: -20).contains(NSEvent.mouseLocation)
+        defer { isPointerNear = isNear }
+        guard isNear || isPointerNear else { return }
         let slotWidth = controller.current?.activity.compactWidth ?? IslandLayout.compactSlotWidth
         let isBare = controller.current == nil && (controller.mode == .idle || controller.mode == .peek)
         let mode = (geometry.isFloating || !controller.hidden.isEmpty) && isBare ? .compact : controller.mode

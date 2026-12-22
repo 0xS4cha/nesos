@@ -54,7 +54,8 @@ public final class CallsFeature: IslandFeature {
         var stableTicks = 0
         while !Task.isCancelled {
             let state = CallMonitor.state()
-            let app = CallMonitor.callApp()
+            // Looking through the running apps is slow, and useless while nothing listens.
+            let app = state.microphoneInUse ? CallMonitor.callApp() : nil
             let inCall = state.microphoneInUse && (app != nil || !Self.onlyCallApps.value)
             stableTicks = inCall ? stableTicks + 1 : 0
 

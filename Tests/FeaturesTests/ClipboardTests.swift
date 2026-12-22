@@ -26,6 +26,20 @@ struct ClipboardTests {
         #expect(model.items.count == pinned + 2)
     }
 
+    @Test func imagesComeBackWhole() throws {
+        let bitmap = try #require(NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: 900, pixelsHigh: 600, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+            isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+        ))
+        for (type, format) in [(NSPasteboard.PasteboardType.png, NSBitmapImageRep.FileType.png), (.tiff, .tiff)] {
+            pasteboard.clearContents()
+            pasteboard.setData(bitmap.representation(using: format, properties: [:]), forType: type)
+            let image = try #require(ClipImage(pasteboard))
+            #expect(image.preview.cgImage(forProposedRect: nil, context: nil, hints: nil)?.width == 160)
+            #expect(image.full?.representations.first?.pixelsWide == 900)
+        }
+    }
+
     @Test func skipsPasswords() {
         let model = ClipboardModel()
         let before = model.items.count

@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 import NesosKit
 import SwiftUI
 
@@ -38,10 +39,46 @@ public final class ClipboardFeature: IslandFeature {
     }
 }
 
+/// A copied image: a small picture to show, and the original, compressed. A screenshot takes
+/// about thirty megabytes once decoded.
+struct ClipImage {
+    let preview: NSImage
+    private let original: Data
+    private let isPacked: Bool
+
+    init?(_ pasteboard: NSPasteboard) {
+        if let png = pasteboard.data(forType: .png) {
+            self.init(png)
+        } else if let tiff = NSImage(pasteboard: pasteboard)?.tiffRepresentation {
+            self.init(tiff)
+        } else {
+            return nil
+        }
+    }
+
+    init?(_ data: Data) {
+        let options = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: 160,
+        ] as CFDictionary
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let small = CGImageSourceCreateThumbnailAtIndex(source, 0, options) else { return nil }
+        preview = NSImage(cgImage: small, size: .zero)
+        let packed = try? (data as NSData).compressed(using: .lz4) as Data
+        isPacked = packed.map { $0.count < data.count } ?? false
+        original = isPacked ? packed! : data
+    }
+
+    var full: NSImage? {
+        guard isPacked else { return NSImage(data: original) }
+        return (try? (original as NSData).decompressed(using: .lz4)).flatMap { NSImage(data: $0 as Data) }
+    }
+}
+
 struct ClipItem: Identifiable {
     enum Content {
         case text(String)
-        case image(NSImage)
+        case image(ClipImage)
         case files([URL])
     }
 
@@ -89,7 +126,7 @@ final class ClipboardModel {
                 return
             }
             content = .text(text)
-        } else if let image = NSImage(pasteboard: pasteboard) {
+        } else if let image = ClipImage(pasteboard) {
             content = .image(image)
         } else {
             return
@@ -102,7 +139,7 @@ final class ClipboardModel {
         pasteboard.clearContents()
         switch item.content {
         case .text(let text): pasteboard.setString(text, forType: .string)
-        case .image(let image): pasteboard.writeObjects([image])
+        case .image(let image): pasteboard.writeObjects([image.full ?? image.preview])
         case .files(let urls): pasteboard.writeObjects(urls as [NSURL])
         }
         ownChange = pasteboard.changeCount
@@ -227,7 +264,7 @@ private struct ClipRow: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
         case .image(let image):
-            Image(nsImage: image)
+            Image(nsImage: image.preview)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(width: 34, height: 22)

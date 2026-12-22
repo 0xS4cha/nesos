@@ -47,28 +47,39 @@ struct Equalizer: View {
     let tint: Color
     var height: CGFloat = 16
 
-    private static let speeds: [Double] = [7.1, 5.3, 8.7, 6.2, 4.6]
+    private static let width: CGFloat = 25
+    private static let speeds: [Double] = [7, 5, 9, 6, 4]
     private static let phases: [Double] = [0, 1.7, 0.6, 2.4, 1.1]
+    /// Every bar is back where it started after this long.
+    private static let period = 4 * Double.pi
 
-    var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 30, paused: !isPlaying)) { context in
-            let time = context.date.timeIntervalSinceReferenceDate
-            HStack(alignment: .center, spacing: 2.5) {
-                ForEach(0..<5, id: \.self) { index in
-                    Capsule()
-                        .fill(tint)
-                        .frame(width: 3, height: barHeight(index, time))
-                }
-            }
-            .frame(height: height)
-        }
-        .animation(.smooth(duration: 0.3), value: isPlaying)
+    private struct Key: Hashable {
+        let isPlaying: Bool
+        let tint: Color
     }
 
-    private func barHeight(_ index: Int, _ time: Double) -> CGFloat {
-        guard isPlaying else { return 3 }
-        let wave = sin(time * Self.speeds[index] + Self.phases[index]) * 0.6
-            + sin(time * Self.speeds[(index + 2) % 5] * 0.5) * 0.4
+    var body: some View {
+        LayerMotion(key: Key(isPlaying: isPlaying, tint: tint)) { size in
+            (0..<5).map { index in
+                let bar = CALayer()
+                bar.position = CGPoint(x: 1.5 + CGFloat(index) * 5.5, y: size.height / 2)
+                bar.bounds = CGRect(x: 0, y: 0, width: 3, height: 3)
+                bar.cornerRadius = 1.5
+                bar.backgroundColor = NSColor(tint).cgColor
+                if isPlaying {
+                    bar.add(.loop("bounds.size.height", period: Self.period, frames: 150) {
+                        Self.barHeight(index, $0, in: size.height)
+                    }, forKey: "beat")
+                }
+                return bar
+            }
+        }
+        .frame(width: Self.width, height: height)
+    }
+
+    private static func barHeight(_ index: Int, _ time: Double, in height: CGFloat) -> CGFloat {
+        let wave = sin(time * speeds[index] + phases[index]) * 0.6
+            + sin(time * speeds[(index + 2) % 5] * 0.5) * 0.4
         return 4 + (wave + 1) / 2 * (height - 4)
     }
 }
@@ -81,7 +92,7 @@ struct Timeline: View {
     @State private var scrub: Double?
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.5)) { timeline in
+        TimelineView(.animation(minimumInterval: 1, paused: !model.isPlaying)) { timeline in
             let elapsed = scrub ?? model.elapsed(at: timeline.date)
             let fraction = model.duration > 0 ? elapsed / model.duration : 0
             HStack(spacing: 10) {
@@ -233,7 +244,7 @@ struct LyricOrArtist: View {
     let tint: Color
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.25)) { timeline in
+        TimelineView(.animation(minimumInterval: 0.25, paused: model.lyrics.isEmpty || !model.isPlaying)) { timeline in
             let lyric = model.lyric(at: timeline.date)
             Group {
                 if let lyric {
