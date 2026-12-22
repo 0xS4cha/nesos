@@ -15,6 +15,10 @@ page=https://github.com/0xS4cha/nesos/releases/tag/v$version
 [[ "$notes" != *"]]>"* ]] || { echo "The notes cannot contain ]]>" >&2; exit 1; }
 [[ "$("$sparkle/generate_keys" --account nesos -p)" == "$(plutil -extract SUPublicEDKey raw "$plist")" ]] \
     || { echo "The key in the keychain is not the one in Info.plist" >&2; exit 1; }
+if codesign -d -r- build/Nesos.app 2>&1 | grep -q cdhash; then
+    echo "Signed ad hoc: users would lose their permissions. Run scripts/make-certificate.sh, then scripts/make-dmg.sh." >&2
+    exit 1
+fi
 signature=$("$sparkle/sign_update" --account nesos "$dmg")
 
 cat > build/appcast.xml <<XML

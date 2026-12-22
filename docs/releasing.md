@@ -23,6 +23,18 @@ two files: the disk image and that feed.
 
 A latest release without `appcast.xml` stops updates until the next one.
 
+## The certificate
+
+macOS remembers permissions, such as Accessibility, for the signature of an app.
+Releases are signed with a certificate made once by `scripts/make-certificate.sh`,
+so that they stay valid from one version to the next. `make-dmg.sh` finds it by
+its name, "Nesos Release". It is not from Apple: the first launch still needs
+**Open Anyway**.
+
+Keep a copy: in Keychain Access, select "Nesos Release" with its private key,
+then File › Export Items. A new certificate would make every user grant
+permissions again.
+
 ## The signing key
 
 The feed and the disk image are signed with a private key kept in the publisher's

@@ -2,7 +2,9 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-NESOS_SIGN_IDENTITY="${NESOS_SIGN_IDENTITY:--}" scripts/build-app.sh
+# The release certificate when this Mac has it, see scripts/make-certificate.sh. Ad hoc otherwise.
+release=$(security find-certificate -c "Nesos Release" -Z 2>/dev/null | awk '/SHA-1 hash/ {print $3; exit}')
+NESOS_SIGN_IDENTITY="${NESOS_SIGN_IDENTITY:-${release:--}}" scripts/build-app.sh
 
 version=$(plutil -extract CFBundleShortVersionString raw Sources/NesosApp/Info.plist)
 stage=$(mktemp -d)
