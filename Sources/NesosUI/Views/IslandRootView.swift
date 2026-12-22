@@ -129,7 +129,8 @@ public struct IslandRootView: View {
                 geometry: geometry,
                 isDraggingFiles: controller.isDraggingFiles,
                 finishDrop: controller.endFileDrag,
-                contentHeight: $contentHeight
+                contentHeight: $contentHeight,
+                pageMoves: controller.pageMoves
             )
                 .transition(.blurReplace.combined(with: .scale(0.96, anchor: .top)))
         }

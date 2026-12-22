@@ -32,6 +32,23 @@ public final class IslandController: ActivitySink {
     public private(set) var isHoveringBubble = false
     private var focused: ActivityID?
 
+    /// Pages to move by, for a view that follows `total`.
+    public private(set) var pageMoves = PageMoves()
+
+    public struct PageMoves: Equatable {
+        public private(set) var total = 0
+        public private(set) var last = 0
+
+        public init() {}
+
+        mutating func add(_ pages: Int) {
+            total += 1
+            last = pages
+        }
+    }
+
+    public func movePage(by pages: Int) { pageMoves.add(pages) }
+
     @ObservationIgnored public var hoverInDelay: Duration
     @ObservationIgnored public var hoverOutDelay: Duration
     @ObservationIgnored public var expandsOnHover = true

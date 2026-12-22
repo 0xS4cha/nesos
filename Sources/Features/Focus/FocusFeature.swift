@@ -1,5 +1,6 @@
 import AppKit
 import NesosKit
+import NesosSystem
 import os
 import SwiftUI
 

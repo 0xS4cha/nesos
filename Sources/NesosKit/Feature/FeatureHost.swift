@@ -4,11 +4,13 @@ import SwiftUI
 
 public struct HomePage: Identifiable {
     public let id: FeatureID
+    public let title: String
     public let systemImage: String
     public let view: AnyView
 
-    public init(id: FeatureID, systemImage: String, view: AnyView) {
+    public init(id: FeatureID, title: String, systemImage: String, view: AnyView) {
         self.id = id
+        self.title = title
         self.systemImage = systemImage
         self.view = view
     }
@@ -60,8 +62,28 @@ public final class FeatureHost {
             self.enabled.remove(id)
             stop(id)
         }
+        save()
+    }
+
+    /// Replaces every choice at once, and starts or stops only what changes.
+    public func apply(enabled: Set<FeatureID>, disabled: Set<FeatureID>) {
+        self.enabled = enabled
+        self.disabled = disabled
+        save()
+        for id in features.map(\.descriptor.id) {
+            if isEnabled(id) { start(id) } else { stop(id) }
+        }
+    }
+
+    private func save() {
         defaults.set(disabled.map(\.rawValue).sorted(), forKey: Self.disabledKey)
-        defaults.set(self.enabled.map(\.rawValue).sorted(), forKey: Self.enabledKey)
+        defaults.set(enabled.map(\.rawValue).sorted(), forKey: Self.enabledKey)
+    }
+
+    public var commands: [FeatureCommand] {
+        features
+            .filter { running.contains($0.descriptor.id) }
+            .flatMap(\.commands)
     }
 
     public func startEnabled() {

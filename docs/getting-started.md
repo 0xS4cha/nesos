@@ -39,7 +39,7 @@ signature: with an ad hoc one, it asks for them again after every build.
 | `swift build` | debug build |
 | `swift test` | unit tests |
 | `scripts/build-app.sh` | release app bundle |
-| `scripts/make-dmg.sh` | disk image for a release, `build/Nesos-<version>.dmg`, signed ad hoc unless `NESOS_SIGN_IDENTITY` is set |
+| `scripts/make-dmg.sh` | disk image for a release, `build/Nesos-<version>.dmg`, signed with the release certificate if this Mac has it, ad hoc otherwise |
 | `scripts/make-appcast.sh <notes>` | the signed update feed that goes with it, see [Releasing](releasing.md) |
 | `scripts/update-strings.sh` | adds new strings from the code to the string catalog |
 | `swift scripts/make-icon.swift Resources/AppIcon.png` | redraws the app icon |
@@ -55,7 +55,7 @@ log stream --predicate 'subsystem == "app.nesos"'
 
 Three environment variables help with screenshots: `NESOS_EXPANDED=1` opens the
 island at launch, `NESOS_PAGE=<feature id>` opens it on that feature's page.
-`NESOS_SETTINGS=<general, appearance, priority, permissions, about or a feature id>`
+`NESOS_SETTINGS=<general, profiles, shortcuts, appearance, pages, priority, permissions, about or a feature id>`
 opens that page of Settings.
 
 ```sh

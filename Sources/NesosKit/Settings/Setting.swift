@@ -81,6 +81,9 @@ public enum IslandSettings {
     public static let notchHeightOffset = Setting(key: "island.notchHeightOffset", default: 0.0)
     public static let notchWidthOffset = Setting(key: "island.notchWidthOffset", default: 0.0)
     public static let featureOrder = Setting(key: "island.featureOrder", default: "")
+    /// Page ids, one per line: a widget's id holds its file name, which may contain commas.
+    public static let pageOrder = Setting(key: "island.pageOrder", default: "")
+    public static let hiddenPages = Setting(key: "island.hiddenPages", default: "")
     public static let look = Setting(key: "island.look", default: IslandLook.minimal.rawValue)
     public static let widgetStyle = Setting(key: "island.widgetStyle", default: WidgetStyle.followSystem.rawValue)
     public static let showsMenuBarIcon = Setting(key: "app.menuBarIcon", default: true)

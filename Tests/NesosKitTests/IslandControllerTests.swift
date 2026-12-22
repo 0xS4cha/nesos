@@ -56,14 +56,14 @@ struct IslandControllerTests {
     @Test func clickModeIgnoresHoverButClosesOnLeave() async throws {
         controller.expandsOnHover = false
         controller.setHovering(true)
-        try await Task.sleep(for: .milliseconds(30))
+        try await waitUntil { controller.mode == .idle }
         #expect(controller.mode == .idle)
 
         controller.toggleExpanded()
         #expect(controller.mode == .expanded)
 
         controller.setHovering(false)
-        try await Task.sleep(for: .milliseconds(30))
+        try await waitUntil { controller.mode == .idle }
         #expect(controller.mode == .idle)
     }
 
@@ -85,10 +85,10 @@ struct IslandControllerTests {
 
     @Test func hoverExpandsAndCollapses() async throws {
         controller.setHovering(true)
-        try await Task.sleep(for: .milliseconds(30))
+        try await waitUntil { controller.mode == .expanded }
         #expect(controller.mode == .expanded)
         controller.setHovering(false)
-        try await Task.sleep(for: .milliseconds(30))
+        try await waitUntil { controller.mode == .idle }
         #expect(controller.mode == .idle)
     }
 }
@@ -269,8 +269,15 @@ struct IslandFocusTests {
     @Test func staysOpenUnderThePointer() async throws {
         let controller = IslandController(hoverInDelay: .zero)
         controller.setHovering(true)
-        try await Task.sleep(for: .milliseconds(50))
+        try await waitUntil { controller.isExpanded }
         controller.collapseIfIdle()
         #expect(controller.isExpanded)
     }
+}
+
+/// Other tests may hold the main actor for a moment, so a fixed pause is not enough.
+@MainActor
+private func waitUntil(_ condition: () -> Bool) async throws {
+    let deadline = ContinuousClock.now + .seconds(2)
+    while !condition(), ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(5)) }
 }

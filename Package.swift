@@ -50,7 +50,7 @@ let package = Package(
 
         .executableTarget(name: "NesosCLI", dependencies: ["NesosAPI"], swiftSettings: strictSwift),
 
-        .target(name: "NesosUI", dependencies: ["NesosKit"], swiftSettings: strictSwift),
+        .target(name: "NesosUI", dependencies: ["NesosKit", "NesosSystem"], swiftSettings: strictSwift),
 
         .target(
             name: "MediaRemoteBridge",
@@ -59,7 +59,7 @@ let package = Package(
 
         .executableTarget(
             name: "NesosApp",
-            dependencies: ["NesosKit", "NesosUI"] + features.map { .target(name: "Feature\($0)") },
+            dependencies: ["NesosKit", "NesosUI", "NesosSystem"] + features.map { .target(name: "Feature\($0)") },
             exclude: ["Info.plist", "Resources"],
             swiftSettings: strictSwift,
             linkerSettings: [.unsafeFlags([
@@ -69,7 +69,7 @@ let package = Package(
             ])]
         ),
 
-        .testTarget(name: "NesosKitTests", dependencies: ["NesosKit"], swiftSettings: strictSwift),
+        .testTarget(name: "NesosKitTests", dependencies: ["NesosKit", "NesosSystem", "NesosUI"], swiftSettings: strictSwift),
         .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "FeatureClipboard", "FeatureTimer", "FeatureUpdates", "FeatureToolbox", "FeatureStats", "FeaturePrivacy", "FeatureAppVolume", "FeatureLocalAPI", "FeatureClaude", "FeatureGitHub", "FeatureWidgets", "NesosAPI", "NesosKit", "NesosUI", "NesosSystem"], swiftSettings: strictSwift),
     ] + features.map(feature)
 )

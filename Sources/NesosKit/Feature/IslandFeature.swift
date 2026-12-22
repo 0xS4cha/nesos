@@ -17,6 +17,9 @@ public protocol IslandFeature: AnyObject {
 
     var permissions: [Permission] { get }
 
+    /// What a keyboard shortcut can do with this feature while it is on.
+    var commands: [FeatureCommand] { get }
+
     /// False hides the feature from Settings, when what it works with is not on this Mac.
     var isAvailable: Bool { get }
 }
@@ -24,10 +27,11 @@ public protocol IslandFeature: AnyObject {
 public extension IslandFeature {
     func makeHomeWidget() -> AnyView? { nil }
     func makeHomePages() -> [HomePage] {
-        makeHomeWidget().map { [HomePage(id: descriptor.id, systemImage: descriptor.systemImage, view: $0)] } ?? []
+        makeHomeWidget().map { [HomePage(id: descriptor.id, title: descriptor.name, systemImage: descriptor.systemImage, view: $0)] } ?? []
     }
     func makeSettingsView() -> AnyView? { nil }
     func makeDropTargets() -> [DropTarget] { [] }
     var permissions: [Permission] { [] }
+    var commands: [FeatureCommand] { [] }
     var isAvailable: Bool { true }
 }

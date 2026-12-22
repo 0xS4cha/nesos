@@ -17,11 +17,24 @@ public final class CallsFeature: IslandFeature {
     static let onlyCallApps = Setting.feature("calls", "onlyCallApps", default: true)
 
     private let model = CallModel()
+    private var context: IslandContext?
 
     public init() {}
 
     public func makeSettingsView() -> AnyView? {
         AnyView(CallSettings())
+    }
+
+    public var commands: [FeatureCommand] {
+        [FeatureCommand(id: "calls.mute", title: String(localized: "Mute or unmute the microphone"), systemImage: "mic.slash.fill") { [weak self] in
+            self?.muteFromKeyboard()
+        }]
+    }
+
+    private func muteFromKeyboard() {
+        model.refresh()
+        model.toggleMute()
+        context?.present(.microphone(isMuted: model.isMuted, worked: model.canMute))
     }
 
     public var permissions: [Permission] {
@@ -36,6 +49,7 @@ public final class CallsFeature: IslandFeature {
     }
 
     public func run(in context: IslandContext) async {
+        self.context = context
         var activeSince: Date?
         var stableTicks = 0
         while !Task.isCancelled {
@@ -81,6 +95,11 @@ final class CallModel {
         return isNew
     }
 
+    /// Outside a call nothing keeps the state up to date.
+    func refresh() {
+        state = CallMonitor.state()
+    }
+
     func end() {
         app = nil
         isMutedInApp = false
@@ -108,6 +127,17 @@ final class CallModel {
 }
 
 private extension IslandActivity {
+    static func microphone(isMuted: Bool, worked: Bool) -> Self {
+        let tint: Color = !worked ? .orange : isMuted ? .red : .green
+        return IslandActivity(key: "microphone", priority: .critical, lifetime: .transient(.seconds(2)), accent: tint, compactWidth: 100) {
+            Image(systemName: isMuted ? "mic.slash.fill" : "mic.fill").foregroundStyle(tint)
+        } trailing: {
+            Text(!worked ? "Can't mute" : isMuted ? "Muted" : "Unmuted")
+                .foregroundStyle(tint)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+        }
+    }
+
     static func call(_ model: CallModel) -> Self {
         IslandActivity(key: "call", priority: .high, accent: .green, compactWidth: 64) {
             CallBadge(model: model)

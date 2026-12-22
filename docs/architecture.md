@@ -6,7 +6,7 @@ Nesos is a Swift package split into small modules. Dependencies only point down.
 NesosApp            composition root: builds the graph, lists the features
  ├── NesosUI        panel, notch geometry, island rendering, drop zone, settings window
  ├── Feature*       one module per feature, see the table below
- │    └── NesosSystem   bridges shared by features: audio volume, display brightness, running tools
+ │    └── NesosSystem   bridges shared by features: audio volume, display brightness, running tools, the Focus, global shortcuts
  └── NesosKit       models, IslandFeature protocol, IslandController, FeatureHost,
                     Setting, DropTarget, shared components (LevelGauge, LevelRing, AirDrop)
 

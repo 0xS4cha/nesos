@@ -30,6 +30,17 @@ public final class ToolboxFeature: IslandFeature {
         AnyView(ToolboxSettings(picker: picker))
     }
 
+    public var commands: [FeatureCommand] {
+        [
+            FeatureCommand(id: "toolbox.awake", title: String(localized: "Stay awake, or stop"), systemImage: "cup.and.saucer.fill") { [awake] in
+                awake.toggle()
+            },
+            FeatureCommand(id: "toolbox.colour", title: String(localized: "Pick a colour"), systemImage: "eyedropper") { [picker] in
+                picker.pick()
+            },
+        ]
+    }
+
     public var permissions: [Permission] {
         [Permission(
             id: "accessibility",

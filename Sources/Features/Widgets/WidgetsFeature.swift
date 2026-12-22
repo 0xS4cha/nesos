@@ -26,6 +26,7 @@ public final class WidgetsFeature: IslandFeature {
         model.pages.map { script in
             HomePage(
                 id: FeatureID("widgets/\(script.id)"),
+                title: model.states[script.id]?.content?.title?.text ?? script.name,
                 systemImage: descriptor.systemImage,
                 view: AnyView(WidgetPage(model: model, script: script))
             )

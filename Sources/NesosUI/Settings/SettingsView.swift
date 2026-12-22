@@ -2,13 +2,16 @@ import NesosKit
 import SwiftUI
 
 enum SettingsPane: Hashable {
-    case general, appearance, priority, permissions, about
+    case general, appearance, profiles, pages, priority, shortcuts, permissions, about
     case feature(FeatureID)
 
     init(name: String?) {
         switch name {
         case nil, "", "general": self = .general
         case "appearance": self = .appearance
+        case "profiles": self = .profiles
+        case "pages": self = .pages
+        case "shortcuts": self = .shortcuts
         case "priority": self = .priority
         case "permissions": self = .permissions
         case "about": self = .about
@@ -20,15 +23,19 @@ enum SettingsPane: Hashable {
 public struct SettingsView: View {
     let host: FeatureHost
     let controller: IslandController
+    let profiles: ProfileStore
+    let shortcuts: ShortcutCenter
     @State private var pane: SettingsPane? = .general
 
-    public init(host: FeatureHost, controller: IslandController) {
-        self.init(host: host, controller: controller, pane: SettingsPane(name: ProcessInfo.processInfo.environment["NESOS_SETTINGS"]))
+    public init(host: FeatureHost, controller: IslandController, profiles: ProfileStore, shortcuts: ShortcutCenter) {
+        self.init(host: host, controller: controller, profiles: profiles, shortcuts: shortcuts, pane: SettingsPane(name: ProcessInfo.processInfo.environment["NESOS_SETTINGS"]))
     }
 
-    init(host: FeatureHost, controller: IslandController, pane: SettingsPane) {
+    init(host: FeatureHost, controller: IslandController, profiles: ProfileStore, shortcuts: ShortcutCenter, pane: SettingsPane) {
         self.host = host
         self.controller = controller
+        self.profiles = profiles
+        self.shortcuts = shortcuts
         _pane = State(initialValue: pane)
     }
 
@@ -38,10 +45,16 @@ public struct SettingsView: View {
                 Section {
                     SidebarRow(title: String(localized: "General"), systemImage: "gearshape.fill", tint: .gray, isSelected: pane == .general)
                         .tag(SettingsPane.general)
+                    SidebarRow(title: String(localized: "Profiles"), systemImage: "person.2.fill", tint: .green, isSelected: pane == .profiles)
+                        .tag(SettingsPane.profiles)
+                    SidebarRow(title: String(localized: "Shortcuts"), systemImage: "command", tint: .orange, isSelected: pane == .shortcuts)
+                        .tag(SettingsPane.shortcuts)
                 }
                 Section("Island") {
                     SidebarRow(title: String(localized: "Appearance"), systemImage: "paintbrush.fill", tint: .blue, isSelected: pane == .appearance)
                         .tag(SettingsPane.appearance)
+                    SidebarRow(title: String(localized: "Pages"), systemImage: "rectangle.stack.fill", tint: .pink, isSelected: pane == .pages)
+                        .tag(SettingsPane.pages)
                     SidebarRow(title: String(localized: "Priority"), systemImage: "list.number", tint: .indigo, isSelected: pane == .priority)
                         .tag(SettingsPane.priority)
                     SidebarRow(title: String(localized: "Permissions"), systemImage: "hand.raised.fill", tint: .teal, isSelected: pane == .permissions)
@@ -94,6 +107,21 @@ public struct SettingsView: View {
         case .appearance:
             SettingsPage(title: String(localized: "Appearance"), systemImage: "paintbrush.fill", tint: .blue) {
                 AppearanceSettingsView()
+            }
+        case .profiles:
+            SettingsPage(title: String(localized: "Profiles"), systemImage: "person.2.fill", tint: .green,
+                         subtitle: String(localized: "Different features and looks for different moments.")) {
+                ProfilesView(profiles: profiles)
+            }
+        case .shortcuts:
+            SettingsPage(title: String(localized: "Shortcuts"), systemImage: "command", tint: .orange,
+                         subtitle: String(localized: "Use the island from the keyboard, in any app.")) {
+                ShortcutsView(center: shortcuts)
+            }
+        case .pages:
+            SettingsPage(title: String(localized: "Pages"), systemImage: "rectangle.stack.fill", tint: .pink,
+                         subtitle: String(localized: "What the open island shows, from left to right.")) {
+                PagesView(host: host)
             }
         case .priority:
             SettingsPage(title: String(localized: "Priority"), systemImage: "list.number", tint: .indigo,

@@ -1,20 +1,20 @@
 import Foundation
 
-nonisolated struct FocusMode: Equatable, Sendable {
-    let identifier: String
-    let name: String
-    let systemImage: String
+nonisolated public struct FocusMode: Hashable, Sendable {
+    public let identifier: String
+    public let name: String
+    public let systemImage: String
 }
 
-nonisolated enum FocusMonitor {
+nonisolated public enum FocusMonitor {
     static let directory = URL(filePath: NSHomeDirectory()).appending(path: "Library/DoNotDisturb/DB")
 
-    static var isReadable: Bool {
+    public static var isReadable: Bool {
         FileHandle(forReadingAtPath: directory.appending(path: "Assertions.json").path) != nil
             && (try? Data(contentsOf: directory.appending(path: "Assertions.json"))) != nil
     }
 
-    static func current() -> FocusMode? {
+    public static func current() -> FocusMode? {
         guard let data = try? Data(contentsOf: directory.appending(path: "Assertions.json")),
               let root = try? JSONDecoder().decode(Assertions.self, from: data),
               let identifier = root.data
@@ -25,7 +25,7 @@ nonisolated enum FocusMonitor {
         return mode(for: identifier)
     }
 
-    static func updates() -> AsyncStream<FocusMode?> {
+    public static func updates() -> AsyncStream<FocusMode?> {
         AsyncStream { continuation in
             let descriptor = open(directory.path, O_EVTONLY)
             guard descriptor >= 0 else {
@@ -39,6 +39,32 @@ nonisolated enum FocusMonitor {
             source.resume()
             continuation.onTermination = { _ in source.cancel() }
         }
+    }
+
+    /// Every Focus set up on this Mac.
+    public static func configured() -> [FocusMode] {
+        guard let data = try? Data(contentsOf: directory.appending(path: "ModeConfigurations.json")),
+              let json = try? JSONSerialization.jsonObject(with: data) else { return [] }
+        return modes(in: json)
+    }
+
+    static func modes(in json: Any) -> [FocusMode] {
+        var identifiers = Set<String>()
+        func collect(_ json: Any) {
+            if let dictionary = json as? [String: Any] {
+                if let identifier = dictionary["modeIdentifier"] as? String, dictionary["name"] is String { identifiers.insert(identifier) }
+                dictionary.values.forEach(collect)
+            } else if let array = json as? [Any] {
+                array.forEach(collect)
+            }
+        }
+        collect(json)
+        return identifiers
+            .map { identifier in
+                let (name, symbol) = known[identifier] ?? find(identifier, in: json) ?? (identifier, "moon.fill")
+                return FocusMode(identifier: identifier, name: name, systemImage: symbol)
+            }
+            .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
     private static func mode(for identifier: String) -> FocusMode {

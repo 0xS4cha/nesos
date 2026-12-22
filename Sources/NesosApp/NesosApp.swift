@@ -1,5 +1,6 @@
 import AppKit
 import NesosKit
+import NesosSystem
 import NesosUI
 import SwiftUI
 
@@ -24,6 +25,14 @@ private struct MenuContent: View {
     let appDelegate: AppDelegate
 
     var body: some View {
+        if appDelegate.profiles.profiles.count > 1 {
+            Picker("Profile", selection: Binding { appDelegate.profiles.activeID } set: { appDelegate.profiles.activate($0) }) {
+                ForEach(appDelegate.profiles.profiles) { profile in
+                    Label { Text(verbatim: profile.name) } icon: { Image(systemName: profile.symbol) }.tag(profile.id)
+                }
+            }
+            Divider()
+        }
         Button("Settings…") {
             appDelegate.showSettings()
         }
@@ -62,12 +71,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let menuBar = MenuBarState()
     let controller = IslandController(hoverInDelay: .milliseconds(IslandSettings.hoverDelayMilliseconds.value))
     private(set) lazy var host = FeatureHost(sink: controller, features: FeatureCatalog.makeAll())
+    private(set) lazy var profiles = ProfileStore(host: host)
+    private lazy var shortcuts = ShortcutCenter(controller: controller, host: host, profiles: profiles)
+    private var focusWatch: Task<Void, Never>?
     private lazy var window = IslandWindowController(controller: controller, host: host)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApplication.shared.setActivationPolicy(.accessory)
         window.show()
         host.startEnabled()
+        shortcuts.start()
+        profiles.didSwitch = { [controller] in controller.present(.profile($0), from: "profiles") }
+        focusWatch = Task { await followFocus() }
         if ProcessInfo.processInfo.environment["NESOS_EXPANDED"] != nil {
             controller.expand()
         }
@@ -79,13 +94,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    private func followFocus() async {
+        while !Task.isCancelled {
+            if profiles.usesFocus, FocusMonitor.isReadable {
+                for await mode in FocusMonitor.updates() { profiles.focusChanged(to: mode?.identifier) }
+            }
+            try? await Task.sleep(for: .seconds(5))
+        }
+    }
+
     private var onboardingWindow: NSWindow?
     private var settingsWindow: NSWindow?
 
     func showSettings() {
         if settingsWindow == nil {
             let window = NSWindow(
-                contentViewController: NSHostingController(rootView: SettingsView(host: host, controller: controller))
+                contentViewController: NSHostingController(rootView: SettingsView(
+                    host: host, controller: controller, profiles: profiles, shortcuts: shortcuts
+                ))
             )
             window.title = String(localized: "Nesos Settings")
             window.styleMask = [.titled, .closable, .miniaturizable, .fullSizeContentView]
@@ -128,7 +154,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        focusWatch?.cancel()
         host.stopAll()
         window.hide()
+    }
+}
+
+private extension IslandActivity {
+    static func profile(_ profile: Profile) -> Self {
+        IslandActivity(key: "switch", priority: .critical, lifetime: .transient(.seconds(2)), accent: .green, compactWidth: 120) {
+            Image(systemName: profile.symbol).foregroundStyle(.green)
+        } trailing: {
+            Text(verbatim: profile.name).lineLimit(1).frame(maxWidth: .infinity, alignment: .trailing)
+        }
     }
 }

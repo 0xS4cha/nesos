@@ -8,8 +8,11 @@ struct ExpandedView: View {
     var isDraggingFiles = false
     var finishDrop: () -> Void = {}
     var contentHeight: Binding<CGFloat?> = .constant(nil)
+    var pageMoves = IslandController.PageMoves()
 
     @State private var selection: FeatureID?
+    @AppStorage(IslandSettings.pageOrder.key) private var pageOrder = IslandSettings.pageOrder.defaultValue
+    @AppStorage(IslandSettings.hiddenPages.key) private var hiddenPages = IslandSettings.hiddenPages.defaultValue
     @AppStorage(IslandSettings.headerClock.key) private var headerClock = IslandSettings.headerClock.defaultValue
 
     struct Page: Identifiable {
@@ -24,7 +27,9 @@ struct ExpandedView: View {
             let feature = current.id.feature
             pages.append(Page(id: feature, systemImage: host.descriptor(for: feature)?.systemImage ?? "circle", view: expanded))
         }
-        for page in host.homePages where !pages.contains(where: { $0.id == page.id }) {
+        let home = host.homePages
+        for id in PageArrangement(order: pageOrder, hidden: hiddenPages).visible(home.map(\.id)) where !pages.contains(where: { $0.id == id }) {
+            guard let page = home.first(where: { $0.id == id }) else { continue }
             pages.append(Page(id: page.id, systemImage: page.systemImage, view: page.view))
         }
         return pages
@@ -74,6 +79,11 @@ struct ExpandedView: View {
         }
         .onChange(of: selection) { old, _ in
             if old != nil { Feedback.play(.tick) }
+        }
+        .onChange(of: pageMoves) { _, moves in
+            let ids = self.pages.map(\.id)
+            guard let index = ids.firstIndex(where: { $0 == selection }) ?? ids.indices.first else { return }
+            withAnimation(IslandAnimation.content) { selection = ids[min(max(index + moves.last, 0), ids.count - 1)] }
         }
         .onChange(of: current?.id) { selection = self.pages.first?.id }
     }

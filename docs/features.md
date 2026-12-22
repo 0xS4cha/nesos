@@ -19,6 +19,16 @@ sets which feature wins the notch when several are live.
 - **Look** (Settings › Appearance): minimal black, glass or classic; the widget
   style follows macOS (default, dark, clear, tinted) or is forced; size of the
   open island; fine-tuning to your notch; which display.
+- **Profiles** (Settings › Profiles): each one keeps its own features, priority,
+  pages, look, header and level style. Switch from the menu bar icon, a shortcut,
+  or with a macOS Focus: the profile comes with it and leaves with it. Reading the
+  Focus needs Full Disk Access. Size, display and the settings inside each
+  feature are shared by all profiles.
+- **Shortcuts** (Settings › Shortcuts): none is set at first. "Use Suggested" sets
+  ⌃⌥⌘ with N for the island, ← and → for pages, P for the next profile, T for the
+  timer, M for the microphone, K to stay awake, C for the colour picker. Once the
+  island is open from the keyboard, the arrow keys and Escape work alone.
+- **Pages** (Settings › Pages): the order of the pages, and which ones show.
 - **Spaces**: the island stays still when you switch desktops and stays above
   full-screen apps.
 - **Lock screen**: the island stays visible while the Mac is locked. It does

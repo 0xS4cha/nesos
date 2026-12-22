@@ -23,17 +23,17 @@ public final class TimerFeature: IslandFeature {
         case cancel
     }
 
-    private let commands: AsyncStream<Command>
+    private let requests: AsyncStream<Command>
     private let send: AsyncStream<Command>.Continuation
     private var countdown: Task<Void, Never>?
     private let state = TimerState()
 
     public init() {
-        (commands, send) = AsyncStream.makeStream()
+        (requests, send) = AsyncStream.makeStream()
     }
 
     public func run(in context: IslandContext) async {
-        for await command in commands {
+        for await command in requests {
             switch command {
             case .start(let minutes): start(minutes: minutes, context: context)
             case .adjust(let seconds): adjust(by: seconds, context: context)
@@ -47,6 +47,12 @@ public final class TimerFeature: IslandFeature {
 
     public func makeHomeWidget() -> AnyView? {
         AnyView(TimerPage(state: state) { [send] in send.yield($0) })
+    }
+
+    public var commands: [FeatureCommand] {
+        [FeatureCommand(id: "timer.toggle", title: String(localized: "Start or stop the timer"), systemImage: "timer") { [state, send] in
+            send.yield(state.end == nil ? .start(minutes: Self.lastMinutes.value) : .cancel)
+        }]
     }
 
     public func makeSettingsView() -> AnyView? {
