@@ -7,6 +7,7 @@ import FeatureCalls
 import FeatureClipboard
 import FeatureDrives
 import FeatureFocus
+import FeatureLocalAPI
 import FeatureLockScreen
 import FeatureMediaKeys
 import FeatureMessages
@@ -50,6 +51,7 @@ enum FeatureCatalog {
             LockScreenFeature(),
             TimerFeature(),
             ToolboxFeature(),
+            LocalAPIFeature(),
             UpdatesFeature(),
         ]
     }

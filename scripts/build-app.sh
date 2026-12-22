@@ -7,8 +7,9 @@ bin="$(swift build -c release --show-bin-path)"
 
 app="build/Nesos.app"
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Frameworks" "$app/Contents/Resources" "$app/Contents/Helpers"
 cp "$bin/Nesos" "$app/Contents/MacOS/Nesos"
+cp "$bin/nesos-cli" "$app/Contents/Helpers/nesos"
 cp "$bin/libNesosMediaRemoteBridge.dylib" "$app/Contents/Frameworks/"
 
 cp Sources/NesosApp/Info.plist "$app/Contents/Info.plist"
@@ -19,6 +20,7 @@ identity=$(security find-identity -v -p codesigning | awk -F'"' '/Apple Developm
 identity=${NESOS_SIGN_IDENTITY:-${identity:--}}
 echo "Signing with: $identity"
 codesign --force --sign "$identity" "$app/Contents/Frameworks/libNesosMediaRemoteBridge.dylib"
+codesign --force --sign "$identity" --identifier app.nesos.cli "$app/Contents/Helpers/nesos"
 codesign --force --sign "$identity" "$app"
 echo "Built $app"
 if [[ "${1:-}" == "--open" ]]; then

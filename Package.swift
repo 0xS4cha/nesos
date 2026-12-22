@@ -10,9 +10,10 @@ let strictSwift: [SwiftSetting] = [
 ]
 
 func feature(_ name: String) -> Target {
-    .target(
+    let extra: [Target.Dependency] = name == "LocalAPI" ? ["NesosAPI"] : []
+    return .target(
         name: "Feature\(name)",
-        dependencies: ["NesosKit", "NesosSystem"],
+        dependencies: ["NesosKit", "NesosSystem"] + extra,
         path: "Sources/Features/\(name)",
         swiftSettings: strictSwift
     )
@@ -21,7 +22,7 @@ func feature(_ name: String) -> Target {
 let features = [
     "NowPlaying", "Volume", "Brightness", "MediaKeys", "Battery", "Bluetooth", "Network",
     "Transfers", "Shelf", "Calendar", "Focus", "ScreenRecording", "Timer", "Drives",
-    "Screenshots", "LockScreen", "Clipboard", "Calls", "Messages", "Updates", "Privacy", "Toolbox", "Stats", "AppVolume",
+    "Screenshots", "LockScreen", "Clipboard", "Calls", "Messages", "Updates", "Privacy", "Toolbox", "Stats", "AppVolume", "LocalAPI",
 ]
 
 let package = Package(
@@ -29,12 +30,17 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [
         .executable(name: "Nesos", targets: ["NesosApp"]),
+        .executable(name: "nesos-cli", targets: ["NesosCLI"]),
         .library(name: "NesosMediaRemoteBridge", type: .dynamic, targets: ["MediaRemoteBridge"]),
     ],
     targets: [
         .target(name: "NesosKit", swiftSettings: strictSwift),
 
         .target(name: "NesosSystem", swiftSettings: strictSwift),
+
+        .target(name: "NesosAPI", swiftSettings: strictSwift),
+
+        .executableTarget(name: "NesosCLI", dependencies: ["NesosAPI"], swiftSettings: strictSwift),
 
         .target(name: "NesosUI", dependencies: ["NesosKit"], swiftSettings: strictSwift),
 
@@ -55,6 +61,6 @@ let package = Package(
         ),
 
         .testTarget(name: "NesosKitTests", dependencies: ["NesosKit"], swiftSettings: strictSwift),
-        .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "FeatureClipboard", "FeatureTimer", "FeatureUpdates", "FeatureToolbox", "FeatureStats", "FeaturePrivacy", "FeatureAppVolume", "NesosKit", "NesosUI", "NesosSystem"], swiftSettings: strictSwift),
+        .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "FeatureClipboard", "FeatureTimer", "FeatureUpdates", "FeatureToolbox", "FeatureStats", "FeaturePrivacy", "FeatureAppVolume", "FeatureLocalAPI", "NesosAPI", "NesosKit", "NesosUI", "NesosSystem"], swiftSettings: strictSwift),
     ] + features.map(feature)
 )
