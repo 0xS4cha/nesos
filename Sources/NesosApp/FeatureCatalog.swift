@@ -8,6 +8,7 @@ import FeatureClaude
 import FeatureClipboard
 import FeatureDrives
 import FeatureFocus
+import FeatureGitHub
 import FeatureLocalAPI
 import FeatureLockScreen
 import FeatureMediaKeys
@@ -53,6 +54,7 @@ enum FeatureCatalog {
             TimerFeature(),
             ToolboxFeature(),
             ClaudeFeature(),
+            GitHubFeature(),
             LocalAPIFeature(),
             UpdatesFeature(),
         ]
