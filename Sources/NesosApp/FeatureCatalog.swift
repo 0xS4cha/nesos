@@ -4,6 +4,7 @@ import FeatureBluetooth
 import FeatureBrightness
 import FeatureCalendar
 import FeatureCalls
+import FeatureClaude
 import FeatureClipboard
 import FeatureDrives
 import FeatureFocus
@@ -51,6 +52,7 @@ enum FeatureCatalog {
             LockScreenFeature(),
             TimerFeature(),
             ToolboxFeature(),
+            ClaudeFeature(),
             LocalAPIFeature(),
             UpdatesFeature(),
         ]

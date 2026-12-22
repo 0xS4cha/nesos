@@ -10,7 +10,7 @@ let strictSwift: [SwiftSetting] = [
 ]
 
 func feature(_ name: String) -> Target {
-    let extra: [Target.Dependency] = name == "LocalAPI" ? ["NesosAPI"] : []
+    let extra: [Target.Dependency] = ["LocalAPI", "Claude"].contains(name) ? ["NesosAPI"] : []
     return .target(
         name: "Feature\(name)",
         dependencies: ["NesosKit", "NesosSystem"] + extra,
@@ -22,7 +22,7 @@ func feature(_ name: String) -> Target {
 let features = [
     "NowPlaying", "Volume", "Brightness", "MediaKeys", "Battery", "Bluetooth", "Network",
     "Transfers", "Shelf", "Calendar", "Focus", "ScreenRecording", "Timer", "Drives",
-    "Screenshots", "LockScreen", "Clipboard", "Calls", "Messages", "Updates", "Privacy", "Toolbox", "Stats", "AppVolume", "LocalAPI",
+    "Screenshots", "LockScreen", "Clipboard", "Calls", "Messages", "Updates", "Privacy", "Toolbox", "Stats", "AppVolume", "LocalAPI", "Claude",
 ]
 
 let package = Package(
@@ -61,6 +61,6 @@ let package = Package(
         ),
 
         .testTarget(name: "NesosKitTests", dependencies: ["NesosKit"], swiftSettings: strictSwift),
-        .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "FeatureClipboard", "FeatureTimer", "FeatureUpdates", "FeatureToolbox", "FeatureStats", "FeaturePrivacy", "FeatureAppVolume", "FeatureLocalAPI", "NesosAPI", "NesosKit", "NesosUI", "NesosSystem"], swiftSettings: strictSwift),
+        .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "FeatureClipboard", "FeatureTimer", "FeatureUpdates", "FeatureToolbox", "FeatureStats", "FeaturePrivacy", "FeatureAppVolume", "FeatureLocalAPI", "FeatureClaude", "NesosAPI", "NesosKit", "NesosUI", "NesosSystem"], swiftSettings: strictSwift),
     ] + features.map(feature)
 )
