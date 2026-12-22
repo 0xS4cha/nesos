@@ -59,6 +59,12 @@ final class WidgetsModel {
     /// The fingerprint of each script installed from the gallery, by file name.
     private(set) var installed: [String: String]
 
+    /// Read once from the keychain, by account.
+    private var secrets: [String: String] = [:]
+    /// Filled while views are drawn, so it must not make them draw again.
+    private final class Cache { var secrets: [String: String] = [:] }
+    @ObservationIgnored private let cache = Cache()
+    @ObservationIgnored private let secretStore: any SecretStore
     @ObservationIgnored private let save: ([String]) -> Void
     @ObservationIgnored private var due: [String: ContinuousClock.Instant] = [:]
     @ObservationIgnored private var tasks: [String: Task<Void, Never>] = [:]
@@ -69,11 +75,13 @@ final class WidgetsModel {
 
     init(
         folder: URL, active: [String], installed: [String: String] = [:], library: Library = Library(),
+        secretStore: any SecretStore = KeychainStore(),
         saveInstalled: @escaping ([String: String]) -> Void = { _ in }, saveLibrary: @escaping (Library) -> Void = { _ in },
         save: @escaping ([String]) -> Void
     ) {
         self.installed = installed
         self.library = library
+        self.secretStore = secretStore
         self.saveLibrary = saveLibrary
         self.saveInstalled = saveInstalled
         self.folder = folder
@@ -171,14 +179,29 @@ final class WidgetsModel {
 
     func options(of file: String) -> [WidgetOption] { library.cards[file]?.options ?? [] }
 
-    func answer(_ option: WidgetOption, of file: String) -> String { library.answers[file]?[option.id] ?? option.default }
+    func answer(_ option: WidgetOption, of file: String) -> String {
+        guard option.type == .secret else { return library.answers[file]?[option.id] ?? option.default }
+        let account = Self.account(option, of: file)
+        if let known = secrets[account] ?? cache.secrets[account] { return known }
+        let secret = secretStore.read(account) ?? ""
+        cache.secrets[account] = secret
+        return secret
+    }
+
+    private static func account(_ option: WidgetOption, of file: String) -> String { "\(file)/\(option.id)" }
 
     /// Saves at once, and shows the result as soon as the typing stops.
     func setAnswer(_ value: String?, to option: WidgetOption, of file: String) {
         let clean = value.map(option.clean)
         guard clean ?? option.default != answer(option, of: file) else { return }
-        library.answers[file, default: [:]][option.id] = clean == option.default ? nil : clean
-        saveLibrary(library)
+        if option.type == .secret {
+            let account = Self.account(option, of: file)
+            secrets[account] = clean ?? ""
+            secretStore.write(clean, for: account)
+        } else {
+            library.answers[file, default: [:]][option.id] = clean == option.default ? nil : clean
+            saveLibrary(library)
+        }
         reruns[file]?.cancel()
         reruns[file] = Task {
             try? await Task.sleep(for: .milliseconds(700))
@@ -198,6 +221,12 @@ final class WidgetsModel {
         var trashed: NSURL?
         try FileManager.default.trashItem(at: folder.appending(path: file), resultingItemURL: &trashed)
         setActive(file, false)
+        for option in options(of: file) where option.type == .secret {
+            let account = Self.account(option, of: file)
+            secrets[account] = nil
+            cache.secrets[account] = nil
+            secretStore.write(nil, for: account)
+        }
         reruns.removeValue(forKey: file)?.cancel()
         installed[file] = nil
         library.cards[file] = nil

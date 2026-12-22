@@ -17,12 +17,14 @@ struct OptionSections: View {
 
     var body: some View {
         let options = model.options(of: file)
-        let single = options.filter { [.text, .choice].contains($0.type) }
+        let single = options.filter { [.text, .choice, .secret].contains($0.type) }
         if !single.isEmpty {
             Section("Settings") {
                 ForEach(single) { option in
                     if option.type == .text {
                         TextField(text: value(option), prompt: Text(verbatim: option.default)) { label(option) }
+                    } else if option.type == .secret {
+                        SecureField(text: value(option), prompt: Text("Kept in your keychain")) { label(option) }
                     } else {
                         Picker(selection: value(option)) {
                             ForEach(option.choices ?? [], id: \.value) { Text(verbatim: $0.name).tag($0.value) }
@@ -31,7 +33,7 @@ struct OptionSections: View {
                 }
             }
         }
-        ForEach(options.filter { ![.text, .choice].contains($0.type) }) { option in
+        ForEach(options.filter { ![.text, .choice, .secret].contains($0.type) }) { option in
             Section {
                 switch option.type {
                 case .dates: DatesField(lines: lines(option))

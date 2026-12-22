@@ -25,7 +25,7 @@ nonisolated struct LocalText: Codable, Equatable, Sendable {
 
 /// Something the user can set in a widget. The script reads it in `NESOS_OPTION_<id>`.
 nonisolated struct WidgetOption: Codable, Identifiable, Equatable, Sendable {
-    enum Kind: String, Codable, Sendable { case text, choice, list, dates, zones }
+    enum Kind: String, Codable, Sendable { case text, choice, list, dates, zones, secret }
 
     struct Choice: Codable, Equatable, Sendable {
         let value: String
@@ -46,7 +46,7 @@ nonisolated struct WidgetOption: Codable, Identifiable, Equatable, Sendable {
 
     /// What can be passed to a script: no control characters, and one line where one is expected.
     func clean(_ value: String) -> String {
-        let isSingle = type == .text || type == .choice
+        let isSingle = [.text, .choice, .secret].contains(type)
         let scalars = value.unicodeScalars.filter { $0.properties.generalCategory != .control || ($0 == "\n" && !isSingle) }
         return String(String(String.UnicodeScalarView(scalars)).prefix(2000))
     }

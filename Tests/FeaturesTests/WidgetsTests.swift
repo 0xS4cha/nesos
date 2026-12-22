@@ -129,6 +129,51 @@ struct GalleryTests {
         }
     }
 
+    private final class MemoryStore: SecretStore, @unchecked Sendable {
+        var secrets: [String: String] = [:]
+        func read(_ account: String) -> String? { secrets[account] }
+        func write(_ secret: String?, for account: String) { secrets[account] = secret }
+    }
+
+    @Test func secretsStayOutOfThePreferences() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let script = Data("#!/bin/bash\necho \"{\\\"value\\\": \\\"${#NESOS_OPTION_KEY}\\\"}\"\n".utf8)
+        let card = """
+        {"id": "k", "name": "K", "author": "a", "description": "d", "icon": "key", "color": "teal", "category": "Other", "requires": [],
+         "contacts": [], "file": "k.sh", "sha256": "\(WidgetGallery.hash(script))",
+         "options": [{"id": "KEY", "type": "secret", "title": "Key", "default": ""}, {"id": "NEW", "type": "unknown", "title": "N", "default": ""}]}
+        """
+        let widget = try JSONDecoder().decode(GalleryWidget.self, from: Data(card.utf8))
+        #expect(widget.options?.map(\.id) == ["KEY"], "an option this version does not know is left out")
+        let store = MemoryStore()
+        var saved = WidgetsModel.Library()
+        let model = WidgetsModel(folder: folder, active: [], secretStore: store, saveLibrary: { saved = $0 }) { _ in }
+        try model.install(widget, script: script)
+        let key = try #require(widget.options?.first)
+        model.setAnswer("s-e-c-r-e-t\n", to: key, of: "k.sh")
+        #expect(model.answer(key, of: "k.sh") == "s-e-c-r-e-t")
+        #expect(store.secrets == ["k.sh/KEY": "s-e-c-r-e-t"])
+        #expect(!String(decoding: try JSONEncoder().encode(saved), as: UTF8.self).contains("s-e-c-r-e-t"))
+        let again = WidgetsModel(folder: folder, active: ["k.sh"], library: saved, secretStore: store) { _ in }
+        again.scan()
+        again.tick()
+        for _ in 0..<300 where again.states["k.sh"]?.content == nil { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(again.states["k.sh"]?.content?.value.map { "\($0)" }?.contains("11") == true, "the script gets it")
+        if let trashed = try model.remove("k.sh") { try? FileManager.default.removeItem(at: trashed) }
+        #expect(store.secrets.isEmpty)
+    }
+
+    @Test func theKeychainKeepsAndForgets() {
+        let store = KeychainStore(service: "app.nesos.test.\(UUID().uuidString)")
+        #expect(store.read("a") == nil)
+        store.write("one", for: "a")
+        store.write("two", for: "a")
+        #expect(store.read("a") == "two")
+        store.write(nil, for: "a")
+        #expect(store.read("a") == nil)
+    }
+
     @Test func answersSurviveUpdatesAndReachTheScript() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: "nesos-options-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: folder) }

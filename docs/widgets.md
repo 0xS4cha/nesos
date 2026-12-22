@@ -73,7 +73,7 @@ fi
 
 - In the widgets folder, with `NESOS_WIDGET` set to the file's name, `NESOS_LANGUAGE`
   to the language of the app (`en`, `es` or `fr`), and a `PATH`
-  that includes Homebrew and `~/.local/bin`. The options of a community widget come in `NESOS_OPTION_<id>`. Your shell's own settings are not loaded.
+  that includes Homebrew and `~/.local/bin`. The options of a community widget come in `NESOS_OPTION_<id>`. Those of type `secret` are kept in your keychain, not in the preferences. Your shell's own settings are not loaded.
 - For 10 seconds and 64 KB of output at most.
 - Not while the Mac is locked.
 - When a script fails, the page shows the last line it wrote to its error output.
