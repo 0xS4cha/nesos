@@ -29,19 +29,30 @@ final class NowPlayingModel {
 
     var hasTrack: Bool { title?.isEmpty == false }
 
+    /// The artwork of the track before, shown until this one has its own.
+    @ObservationIgnored private(set) var isArtworkStale = false
+
     func apply(_ snapshot: NowPlayingSnapshot) {
+        let isSameTrack = snapshot.title == title && snapshot.artist == artist && snapshot.pid == pid
+        let date = snapshot.timestamp.map(Date.init(timeIntervalSince1970:)) ?? .now
+        // Some players repeat themselves every few seconds: the ring only starts again when the position has jumped.
+        let drift = (snapshot.elapsed ?? 0) + (snapshot.playing ? Date.now.timeIntervalSince(date) : 0) - elapsed(at: .now)
+        if !isSameTrack || snapshot.playing != isPlaying || snapshot.duration ?? 0 != duration || abs(drift) > 0.75 {
+            anchorElapsed = snapshot.elapsed ?? 0
+            anchorDate = date
+        }
         title = snapshot.title
         artist = snapshot.artist
         album = snapshot.album
         duration = snapshot.duration ?? 0
         isPlaying = snapshot.playing
-        anchorElapsed = snapshot.elapsed ?? 0
-        anchorDate = snapshot.timestamp.map(Date.init(timeIntervalSince1970:)) ?? .now
 
-        if snapshot.artwork != artworkSource {
-            artworkSource = snapshot.artwork
-            artwork = snapshot.artwork.flatMap { Data(base64Encoded: $0) }.flatMap(NSImage.init(data:))
-            artworkColor = artwork.flatMap(Self.readableAverageColor)
+        if let source = snapshot.artwork {
+            isArtworkStale = false
+            if source != artworkSource { setArtwork(source) }
+        } else if !isSameTrack {
+            // Players often send the artwork a moment after the rest. Without it, everything would flash white.
+            isArtworkStale = artwork != nil
         }
         if snapshot.pid != pid {
             pid = snapshot.pid
@@ -49,6 +60,19 @@ final class NowPlayingModel {
             appIcon = app?.icon
             sourceBundleID = app?.bundleIdentifier
         }
+    }
+
+    /// The new track has no artwork after all.
+    func dropStaleArtwork() {
+        guard isArtworkStale else { return }
+        isArtworkStale = false
+        setArtwork(nil)
+    }
+
+    private func setArtwork(_ source: String?) {
+        artworkSource = source
+        artwork = source.flatMap { Data(base64Encoded: $0) }.flatMap(NSImage.init(data:))
+        artworkColor = artwork.flatMap(Self.readableAverageColor)
     }
 
     func setPlaying(_ playing: Bool) {

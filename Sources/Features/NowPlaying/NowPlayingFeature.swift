@@ -22,6 +22,7 @@ public final class NowPlayingFeature: IslandFeature {
     private var presentedTint: Color?
     private var hideTask: Task<Void, Never>?
     private var lyricsTask: Task<Void, Never>?
+    private var artworkTask: Task<Void, Never>?
     private var lyricsKey: String?
     private var lyricsCache: [String: [LyricLine]] = [:]
 
@@ -40,8 +41,10 @@ public final class NowPlayingFeature: IslandFeature {
             model.apply(snapshot)
             loadLyricsIfNeeded()
             update(context)
+            dropStaleArtwork(context)
         }
         hideTask?.cancel()
+        artworkTask?.cancel()
         lyricsTask?.cancel()
     }
 
@@ -75,6 +78,17 @@ public final class NowPlayingFeature: IslandFeature {
                 guard !Task.isCancelled else { return }
                 self?.hide(context)
             }
+        }
+    }
+
+    private func dropStaleArtwork(_ context: IslandContext) {
+        artworkTask?.cancel()
+        guard model.isArtworkStale else { return }
+        artworkTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1.5))
+            guard !Task.isCancelled, let self else { return }
+            self.model.dropStaleArtwork()
+            if self.presentedTint != nil { self.show(context) }
         }
     }
 
