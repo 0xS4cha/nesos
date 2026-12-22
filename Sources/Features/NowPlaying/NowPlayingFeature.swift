@@ -51,7 +51,7 @@ public final class NowPlayingFeature: IslandFeature {
 
     public func makeHomeTiles() -> [HomeTile] {
         [HomeTile(id: "nowplaying", title: String(localized: "Now Playing"), systemImage: "music.note") { [model, send] size in
-            PlayerTile(model: model, size: size) { send(.togglePlayPause) }
+            PlayerTile(model: model, size: size, send: send)
         }]
     }
 

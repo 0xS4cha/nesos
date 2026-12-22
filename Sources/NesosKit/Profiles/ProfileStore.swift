@@ -61,7 +61,8 @@ public final class ProfileStore {
     private static let returnKey = "profiles.return"
 
     static let scoped = [
-        IslandSettings.featureOrder, IslandSettings.pageOrder, IslandSettings.hiddenPages, IslandSettings.home, IslandSettings.look,
+        IslandSettings.featureOrder, IslandSettings.pageOrder, IslandSettings.hiddenPages, IslandSettings.shownPages,
+        IslandSettings.home, IslandSettings.look,
         IslandSettings.widgetStyle, IslandSettings.headerClock, IslandSettings.levelStyle,
     ].map(\.key)
 

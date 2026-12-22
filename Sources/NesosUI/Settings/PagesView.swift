@@ -7,20 +7,22 @@ struct PagesView: View {
     @AppStorage(IslandSettings.pageOrder.key) private var order = IslandSettings.pageOrder.defaultValue
     @AppStorage(IslandSettings.hiddenPages.key) private var hidden = IslandSettings.hiddenPages.defaultValue
 
-    private var arrangement: PageArrangement { PageArrangement(pages: order, hidden: hidden) }
+    @AppStorage(IslandSettings.shownPages.key) private var shown = IslandSettings.shownPages.defaultValue
+
+    private var arrangement: PageArrangement { PageArrangement(order: order, hidden: hidden, shown: shown) }
 
     var body: some View {
         let pages = Dictionary(host.pages().map { ($0.id, $0) }) { first, _ in first }
         let ids = arrangement.sorted(host.pages().map(\.id))
         VStack(alignment: .leading, spacing: 10) {
-            Text("Only features that are on have a page. What is live, such as a call or a timer, always comes first. The blocks of At a Glance are chosen in the island, with its pencil.")
+            Text("Only features that are on have a page. What is live, such as a call or a timer, always comes first. At a Glance is a page of blocks to choose in the island, with its pencil.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .lineLimit(4)
             List {
                 ForEach(ids, id: \.self) { id in
                     if let page = pages[id] {
-                        let isShown = !arrangement.hidden.contains(id)
+                        let isShown = arrangement.isVisible(id)
                         HStack {
                             Label { Text(verbatim: page.title) } icon: { Image(systemName: page.systemImage) }
                                 .foregroundStyle(isShown ? .primary : .tertiary)
@@ -46,16 +48,18 @@ struct PagesView: View {
                 Button("Reset") {
                     order = ""
                     hidden = ""
+                    shown = ""
                 }
-                .disabled(order.isEmpty && hidden.isEmpty)
+                .disabled(order.isEmpty && hidden.isEmpty && shown.isEmpty)
             }
         }
         .padding(20)
     }
 
     private func show(_ id: FeatureID, _ isShown: Bool) {
-        var ids = arrangement.hidden
-        if isShown { ids.remove(id) } else { ids.insert(id) }
-        hidden = PageArrangement.text(ids.sorted { $0.rawValue < $1.rawValue })
+        var next = arrangement
+        next.setVisible(id, isShown)
+        hidden = PageArrangement.text(next.hidden)
+        shown = PageArrangement.text(next.shown)
     }
 }

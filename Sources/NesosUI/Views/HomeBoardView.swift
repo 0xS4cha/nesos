@@ -2,32 +2,18 @@ import NesosKit
 import SwiftUI
 
 extension FeatureHost {
-    static let homeID: FeatureID = "home"
-
-    /// The blocks to choose from. The clock needs no feature.
-    var tiles: [HomeTile] {
-        [HomeTile(id: HomeTile.clockID, title: String(localized: "Clock"), systemImage: "clock") { ClockTile(size: $0) }] + homeTiles
-    }
-
     /// Every page but the live activity.
-    func pages(isEditing: Binding<Bool> = .constant(false)) -> [HomePage] {
+    func pages(isEditing: Binding<Bool> = .constant(false), height: CGFloat = 0) -> [HomePage] {
         [HomePage(
-            id: Self.homeID, title: String(localized: "At a Glance"), systemImage: "square.grid.2x2.fill",
-            view: AnyView(HomeBoardView(host: self, isEditing: isEditing))
+            id: PageArrangement.home, title: String(localized: "At a Glance"), systemImage: "square.grid.2x2.fill",
+            view: AnyView(HomeBoardView(host: self, rowHeight: HomeBoardView.rowHeight(in: height), isEditing: isEditing))
         )] + homePages
-    }
-}
-
-extension PageArrangement {
-    /// The home page comes first until it is moved.
-    init(pages order: String, hidden: String) {
-        self.init(order: order, hidden: hidden)
-        if !self.order.contains(FeatureHost.homeID) { self.order.insert(FeatureHost.homeID, at: 0) }
     }
 }
 
 struct HomeBoardView: View {
     let host: FeatureHost
+    let rowHeight: CGFloat
     @Binding var isEditing: Bool
 
     @AppStorage(IslandSettings.home.key) private var home = IslandSettings.home.defaultValue
@@ -40,11 +26,22 @@ struct HomeBoardView: View {
     }
 
     private static let gap: CGFloat = 8
+    private static let margin: CGFloat = 4
+
+    static func rowHeight(in height: CGFloat) -> CGFloat {
+        let rows = CGFloat(HomeBoard.rows)
+        return max((height - ExpandedView.footerHeight - 2 * margin - gap * (rows - 1)) / rows, 0)
+    }
+
+    /// What the rows in use need out of the full height. An empty page keeps one, for its hint.
+    static func fittingHeight(rows: Int, in height: CGFloat) -> CGFloat {
+        height - CGFloat(HomeBoard.rows - max(rows, 1)) * (rowHeight(in: height) + gap)
+    }
 
     private var board: HomeBoard { HomeBoard(home) }
 
     var body: some View {
-        let tiles = Dictionary(host.tiles.map { ($0.id, $0) }) { first, _ in first }
+        let tiles = Dictionary(host.homeTiles.map { ($0.id, $0) }) { first, _ in first }
         let available = Set(tiles.keys)
         let places = board.places(available: available)
         VStack(spacing: 6) {
@@ -67,8 +64,8 @@ struct HomeBoardView: View {
             }
             if isEditing {
                 Tray(
-                    tiles: host.tiles.filter { tile in !places.contains { $0.id == tile.id } },
-                    discover: host.features.first { $0.makeHub(host: host) != nil }.map { hub in
+                    tiles: host.homeTiles.filter { tile in !places.contains { $0.id == tile.id } },
+                    discover: host.features.first { $0.descriptor.id == "widgets" }.map { hub in
                         { host.openSettings(of: hub.descriptor.id) }
                     },
                     canAdd: { board.adding($0, available: available) != nil }
@@ -78,13 +75,14 @@ struct HomeBoardView: View {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, Self.margin)
     }
 
     private func cell(in size: CGSize) -> CGSize {
         CGSize(
             width: (size.width - Self.gap * CGFloat(HomeBoard.columns - 1)) / CGFloat(HomeBoard.columns),
-            height: (size.height - Self.gap * CGFloat(HomeBoard.rows - 1)) / CGFloat(HomeBoard.rows)
+            // The tray takes some of the height. Otherwise rows keep theirs while the island resizes.
+            height: isEditing ? (size.height - Self.gap * CGFloat(HomeBoard.rows - 1)) / CGFloat(HomeBoard.rows) : rowHeight
         )
     }
 
@@ -92,7 +90,7 @@ struct HomeBoardView: View {
         let cell = cell(in: size)
         return CGRect(
             x: CGFloat(place.column) * (cell.width + Self.gap), y: CGFloat(place.row) * (cell.height + Self.gap),
-            width: place.item.size == .wide ? cell.width * 2 + Self.gap : cell.width, height: cell.height
+            width: CGFloat(place.item.size.columns) * (cell.width + Self.gap) - Self.gap, height: cell.height
         )
     }
 
@@ -111,8 +109,8 @@ struct HomeBoardView: View {
             .overlay {
                 if isEditing {
                     EditHandles(
+                        next: board.resizing(place.id, available: available)?.items.first { $0.id == place.id }?.size,
                         size: place.item.size,
-                        canResize: board.resizing(place.id, available: available) != nil,
                         remove: { change(board.removing(place.id, available: available)) },
                         resize: { change(board.resizing(place.id, available: available)) }
                     )
@@ -162,7 +160,7 @@ private struct EmptyCells: View {
         let free = (0..<(HomeBoard.columns * HomeBoard.rows)).filter { index in
             !places.contains { place in
                 let first = place.row * HomeBoard.columns + place.column
-                return index == first || (place.item.size == .wide && index == first + 1)
+                return (first..<(first + place.item.size.columns)).contains(index)
             }
         }
         ForEach(free, id: \.self) { index in
@@ -178,8 +176,9 @@ private struct EmptyCells: View {
 }
 
 private struct EditHandles: View {
+    /// Nil when no other size fits.
+    let next: HomeTile.Size?
     let size: HomeTile.Size
-    let canResize: Bool
     let remove: () -> Void
     let resize: () -> Void
 
@@ -188,10 +187,11 @@ private struct EditHandles: View {
             .strokeBorder(.white.opacity(0.3), lineWidth: 1)
             .overlay(alignment: .topTrailing) { handle("minus", help: "Remove", action: remove) }
             .overlay(alignment: .bottomTrailing) {
-                handle(size == .wide ? "arrow.right.and.line.vertical.and.arrow.left" : "arrow.left.and.right",
-                       help: size == .wide ? "Smaller" : "Larger", action: resize)
-                    .opacity(canResize ? 1 : 0.3)
-                    .disabled(!canResize)
+                let shrinks = (next?.columns ?? 0) < size.columns
+                handle(shrinks ? "arrow.right.and.line.vertical.and.arrow.left" : "arrow.left.and.right",
+                       help: shrinks ? "Smaller" : "Larger", action: resize)
+                    .opacity(next == nil ? 0.3 : 1)
+                    .disabled(next == nil)
             }
     }
 
@@ -233,7 +233,7 @@ private struct Tray: View {
                     .buttonStyle(PressStyle())
                     .disabled(!canAdd(tile.id))
                     .opacity(canAdd(tile.id) ? 1 : 0.35)
-                    .help(canAdd(tile.id) ? "Add this block" : "No room left: remove or shrink a block")
+                    .help(canAdd(tile.id) ? "Add this block" : "No room left: remove a block")
                 }
                 if let discover {
                     Button(action: discover) {
@@ -250,22 +250,5 @@ private struct Tray: View {
         }
         .scrollIndicators(.never)
         .frame(height: 22)
-    }
-}
-
-private struct ClockTile: View {
-    let size: HomeTile.Size
-
-    var body: some View {
-        TimelineView(.everyMinute) { timeline in
-            TileFace(
-                systemImage: "clock", tint: .white,
-                title: Text(timeline.date, format: size == .wide
-                    ? .dateTime.weekday(.wide).day().month(.wide) : .dateTime.weekday(.abbreviated).day())
-            ) {
-                Text(timeline.date, format: .dateTime.hour().minute())
-                    .font(.system(size: size == .wide ? 28 : 21, weight: .semibold, design: .rounded))
-            }
-        }
     }
 }

@@ -121,10 +121,10 @@ struct ProfileTests {
 
 struct PageArrangementTests {
     @Test func movedPagesComeFirst() {
-        let arrangement = PageArrangement(order: "c\ngone\na", hidden: "b")
+        let arrangement = PageArrangement(order: "c\ngone\na", hidden: "b", shown: "")
         #expect(arrangement.sorted(["a", "b", "c", "d"]) == ["c", "a", "b", "d"])
         #expect(arrangement.visible(["a", "b", "c", "d"]) == ["c", "a", "d"])
-        #expect(PageArrangement(order: "", hidden: "").visible(["a", "b"]) == ["a", "b"])
+        #expect(PageArrangement(order: "", hidden: "", shown: "").visible(["a", "b"]) == ["a", "b"])
         #expect(PageArrangement.text(["widgets/a, b.sh", "c"]) == "widgets/a, b.sh\nc")
     }
 }

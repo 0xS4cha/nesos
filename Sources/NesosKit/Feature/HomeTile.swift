@@ -2,16 +2,29 @@ import SwiftUI
 
 /// A block a feature offers for the home page of the island.
 public struct HomeTile: Identifiable {
-    nonisolated public enum Size: String, Sendable {
+    nonisolated public enum Size: String, CaseIterable, Sendable {
         case small
         /// Twice as wide.
         case wide
+        /// The whole width of the page.
+        case full
 
-        var columns: Int { self == .wide ? 2 : 1 }
-        public var other: Size { self == .wide ? .small : .wide }
+        public var columns: Int {
+            switch self {
+            case .small: 1
+            case .wide: 2
+            case .full: HomeBoard.columns
+            }
+        }
+
+        var next: Size {
+            switch self {
+            case .small: .wide
+            case .wide: .full
+            case .full: .small
+            }
+        }
     }
-
-    public static let clockID = "clock"
 
     /// Kept in the user's settings: do not change it once released.
     public let id: String
@@ -79,6 +92,11 @@ nonisolated public struct HomeBoard: Equatable, Sendable {
         }
     }
 
+    /// The rows in use: an empty one takes no space in the island.
+    public func rowCount(available: Set<String>) -> Int {
+        (places(available: available).map(\.row).max() ?? -1) + 1
+    }
+
     /// Before a change by hand: what does not fit must not pop up in the place just freed.
     /// Blocks of features that are off stay, for when they come back.
     private func pruned(available: Set<String>) -> HomeBoard {
@@ -94,32 +112,36 @@ nonisolated public struct HomeBoard: Equatable, Sendable {
         return copy
     }
 
-    /// Nil when there is no room.
+    /// Adds a block as wide as it can be without starting a new row, or on a row of its own.
+    /// When the page is full, the others shrink from the end. Nil when even that leaves no room.
     public func adding(_ id: String, available: Set<String>) -> HomeBoard? {
         var copy = pruned(available: available)
         guard !copy.items.contains(where: { $0.id == id }) else { return nil }
-        copy.items.append(Item(id: id, size: .small))
-        return copy.places(available: available).contains { $0.id == id } ? copy : nil
-    }
-
-    /// Adds a block, shrinking wide ones from the end when that makes room for it.
-    public func makingRoom(for id: String, available: Set<String>) -> HomeBoard? {
-        var copy = pruned(available: available)
         while true {
-            if let added = copy.adding(id, available: available) { return added }
+            let rows = copy.rowCount(available: available)
+            let fitting = HomeTile.Size.allCases.reversed().map { size in
+                var next = copy
+                next.items.append(Item(id: id, size: size))
+                return next
+            }.filter { $0.places(available: available).contains { $0.id == id } }
+            if let next = fitting.first(where: { $0.rowCount(available: available) == rows }) ?? fitting.first { return next }
             let shown = Set(copy.places(available: available).map(\.id))
-            guard !shown.contains(id), let index = copy.items.lastIndex(where: { $0.size == .wide && shown.contains($0.id) }) else { return nil }
-            copy.items[index].size = .small
+            guard let index = copy.items.lastIndex(where: { $0.size != .small && shown.contains($0.id) }) else { return nil }
+            copy.items[index].size = copy.items[index].size == .full ? .wide : .small
         }
     }
 
-    /// Nil when the others would no longer fit.
+    /// The next size that leaves room for the others. Nil when there is none.
     public func resizing(_ id: String, available: Set<String>) -> HomeBoard? {
         var copy = pruned(available: available)
         guard let index = copy.items.firstIndex(where: { $0.id == id }) else { return nil }
         let count = copy.places(available: available).count
-        copy.items[index].size = copy.items[index].size.other
-        return copy.places(available: available).count == count ? copy : nil
+        let size = copy.items[index].size
+        while true {
+            copy.items[index].size = copy.items[index].size.next
+            if copy.items[index].size == size { return nil }
+            if copy.places(available: available).count == count { return copy }
+        }
     }
 
     /// Puts a block where another one stands. Nil when that order would push one out.

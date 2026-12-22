@@ -134,8 +134,8 @@ public final class FeatureHost {
             .flatMap { $0.makeHomeTiles() }
     }
 
-    /// The blocks that can be on the home page. The clock needs no feature.
-    public var availableTiles: Set<String> { Set(homeTiles.map(\.id)).union([HomeTile.clockID]) }
+    /// The blocks that can be on the home page.
+    public var availableTiles: Set<String> { Set(homeTiles.map(\.id)) }
 
     public func openSettings(of feature: FeatureID, item: String? = nil) {
         settingsRequest = SettingsRequest(feature: feature, item: item)

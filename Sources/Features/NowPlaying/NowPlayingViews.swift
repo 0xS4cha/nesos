@@ -318,13 +318,24 @@ struct TrackLine: View {
 struct PlayerTile: View {
     let model: NowPlayingModel
     let size: HomeTile.Size
-    let toggle: () -> Void
+    let send: (MediaCommand) -> Void
 
     var body: some View {
-        if model.hasTrack {
+        if model.hasTrack, size == .full {
+            HStack(spacing: 12) {
+                Button(action: model.openSourceApp) { ArtworkImage(model: model).aspectRatio(1, contentMode: .fit) }
+                    .buttonStyle(PressStyle())
+                    .help("Open the app that is playing")
+                names.lineLimit(1)
+                TransportControls(model: model, send: send, size: 16)
+            }
+            .padding(8)
+            .padding(.trailing, 6)
+            .frame(maxHeight: .infinity)
+        } else if model.hasTrack {
             Button {
                 Feedback.play(.tick)
-                toggle()
+                send(.togglePlayPause)
             } label: {
                 HStack(spacing: 10) {
                     ArtworkImage(model: model)
@@ -336,14 +347,7 @@ struct PlayerTile: View {
                                 .frame(width: 28, height: 28)
                                 .background(.black.opacity(0.55), in: .circle)
                         }
-                    if size == .wide {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: model.title ?? "").font(.system(size: 13, weight: .semibold)).lineLimit(2)
-                            Text(verbatim: model.artist ?? "").font(.system(size: 11)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
-                        }
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
+                    if size == .wide { names }
                 }
                 .padding(8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -356,5 +360,14 @@ struct PlayerTile: View {
                 Text("Not playing").font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.5))
             }
         }
+    }
+
+    private var names: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: model.title ?? "").font(.system(size: 13, weight: .semibold)).lineLimit(2)
+            Text(verbatim: model.artist ?? "").font(.system(size: 11)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -164,32 +164,63 @@ private struct TimerTile: View {
     @AppStorage(TimerFeature.lastMinutes.key) private var minutes = TimerFeature.lastMinutes.defaultValue
 
     var body: some View {
-        Button {
-            Feedback.play(.tick)
-            send(state.end == nil ? .start(minutes: minutes) : .cancel)
-        } label: {
-            TileFace(systemImage: "timer", tint: TimerFeature.tint, title: Text("Timer")) {
-                HStack(spacing: 0) {
-                    Group {
-                        if let end = state.end {
-                            CountdownText(until: end)
-                        } else {
-                            Text(verbatim: CountdownText.format(minutes * 60))
+        HStack(spacing: 6) {
+            Button {
+                Feedback.play(.tick)
+                send(state.end == nil ? .start(minutes: minutes) : .cancel)
+            } label: {
+                TileFace(systemImage: "timer", tint: TimerFeature.tint, title: Text("Timer")) {
+                    HStack(spacing: 0) {
+                        Group {
+                            if let end = state.end {
+                                CountdownText(until: end)
+                            } else {
+                                Text(verbatim: CountdownText.format(minutes * 60))
+                            }
                         }
-                    }
-                    .foregroundStyle(TimerFeature.tint)
-                    Spacer(minLength: 4)
-                    Image(systemName: state.end == nil ? "play.fill" : "stop.fill")
-                        .contentTransition(.symbolEffect(.replace))
-                        .font(.system(size: size == .wide ? 13 : 10, weight: .bold))
                         .foregroundStyle(TimerFeature.tint)
-                        .frame(width: size == .wide ? 30 : 22, height: size == .wide ? 30 : 22)
-                        .background(TimerFeature.tint.opacity(0.18), in: .circle)
+                        Spacer(minLength: 4)
+                        Image(systemName: state.end == nil ? "play.fill" : "stop.fill")
+                            .contentTransition(.symbolEffect(.replace))
+                            .font(.system(size: size == .small ? 10 : 13, weight: .bold))
+                            .foregroundStyle(TimerFeature.tint)
+                            .frame(width: size == .small ? 22 : 30, height: size == .small ? 22 : 30)
+                            .background(TimerFeature.tint.opacity(0.18), in: .circle)
+                    }
                 }
             }
+            .buttonStyle(PressStyle())
+            .help(state.end == nil ? "Start Timer" : "Stop")
+            if size == .full {
+                Group {
+                    if state.end == nil {
+                        ForEach([5, 15, 25], id: \.self) { choice in
+                            shortcut("\(choice) min") { send(.start(minutes: choice)) }
+                        }
+                    } else {
+                        shortcut("+1 min") { send(.adjust(seconds: 60)) }
+                        shortcut("+5 min") { send(.adjust(seconds: 300)) }
+                    }
+                }
+                .padding(.vertical, 10)
+            }
+        }
+        .padding(.trailing, size == .full ? 10 : 0)
+    }
+
+    private func shortcut(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+        Button {
+            Feedback.play(.tick)
+            action()
+        } label: {
+            Text(title)
+                .font(.system(size: 12, weight: .semibold))
+                .frame(width: 58)
+                .frame(maxHeight: .infinity)
+                .background(.white.opacity(0.08), in: .rect(cornerRadius: 10, style: .continuous))
+                .contentShape(.rect)
         }
         .buttonStyle(PressStyle())
-        .help(state.end == nil ? "Start Timer" : "Stop")
     }
 }
 

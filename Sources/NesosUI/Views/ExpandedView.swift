@@ -11,9 +11,13 @@ struct ExpandedView: View {
     var pageMoves = IslandController.PageMoves()
     var isEditingHome: Binding<Bool> = .constant(false)
 
+    static let footerHeight: CGFloat = 20
+
     @State private var selection: FeatureID?
     @AppStorage(IslandSettings.pageOrder.key) private var pageOrder = IslandSettings.pageOrder.defaultValue
     @AppStorage(IslandSettings.hiddenPages.key) private var hiddenPages = IslandSettings.hiddenPages.defaultValue
+    @AppStorage(IslandSettings.shownPages.key) private var shownPages = IslandSettings.shownPages.defaultValue
+    @AppStorage(IslandSettings.home.key) private var home = IslandSettings.home.defaultValue
     @AppStorage(IslandSettings.headerClock.key) private var headerClock = IslandSettings.headerClock.defaultValue
 
     struct Page: Identifiable {
@@ -28,8 +32,8 @@ struct ExpandedView: View {
             let feature = current.id.feature
             pages.append(Page(id: feature, systemImage: host.descriptor(for: feature)?.systemImage ?? "circle", view: expanded))
         }
-        let home = host.pages(isEditing: isEditingHome)
-        for id in PageArrangement(pages: pageOrder, hidden: hiddenPages).visible(home.map(\.id)) where !pages.contains(where: { $0.id == id }) {
+        let home = host.pages(isEditing: isEditingHome, height: geometry.expandedContentSize.height)
+        for id in PageArrangement(order: pageOrder, hidden: hiddenPages, shown: shownPages).visible(home.map(\.id)) where !pages.contains(where: { $0.id == id }) {
             guard let page = home.first(where: { $0.id == id }) else { continue }
             pages.append(Page(id: page.id, systemImage: page.systemImage, view: page.view))
         }
@@ -37,7 +41,14 @@ struct ExpandedView: View {
     }
 
     private func fittingHeight(_ selected: FeatureID?) -> CGFloat? {
-        guard let current, !isDraggingFiles, selected == current.id.feature else { return nil }
+        guard !isDraggingFiles else { return nil }
+        if selected == PageArrangement.home {
+            guard !isEditingHome.wrappedValue else { return nil }
+            return HomeBoardView.fittingHeight(
+                rows: HomeBoard(home).rowCount(available: host.availableTiles), in: geometry.expandedContentSize.height
+            )
+        }
+        guard let current, selected == current.id.feature else { return nil }
         return current.activity.expandedHeight
     }
 
@@ -55,7 +66,7 @@ struct ExpandedView: View {
                 .padding(.horizontal, 26)
                 .frame(height: geometry.headerHeight)
                 .overlay(alignment: .trailing) {
-                    if selected == FeatureHost.homeID, !isDraggingFiles {
+                    if selected == PageArrangement.home, !isDraggingFiles {
                         EditButton(isEditing: isEditingHome).padding(.trailing, 22)
                     }
                 }
@@ -76,7 +87,7 @@ struct ExpandedView: View {
                 withAnimation(IslandAnimation.content) { selection = id }
             }
             .opacity(pages.count > 1 && !isDraggingFiles && !isEditing ? 1 : 0)
-            .frame(height: isEditing ? 4 : 16)
+            .frame(height: isEditing ? 4 : Self.footerHeight - 4)
             .padding(.bottom, 4)
         }
         .foregroundStyle(.white)
@@ -86,7 +97,7 @@ struct ExpandedView: View {
             selection = pages.first { $0.id == page }?.id ?? pages.first?.id
         }
         .onChange(of: selection) { old, new in
-            if new != FeatureHost.homeID { isEditingHome.wrappedValue = false }
+            if new != PageArrangement.home { isEditingHome.wrappedValue = false }
             if old != nil { Feedback.play(.tick) }
         }
         .onChange(of: pageMoves) { _, moves in

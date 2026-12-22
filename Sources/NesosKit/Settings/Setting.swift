@@ -70,10 +70,8 @@ nonisolated public enum WidgetStyle: String, CaseIterable, Sendable {
 
 public enum IslandSettings {
     public static let hoverDelayMilliseconds = Setting(key: "island.hoverDelay", default: 80.0)
-    /// The blocks of the home page, see `HomeBoard`. The last ones only show when an earlier one is not there.
-    public static let home = Setting(
-        key: "island.home", default: "wide nowplaying\nwide clock\nwide timer\nwide calendar\nwide battery\nsmall stats.cpu\nsmall stats.memory"
-    )
+    /// The blocks of the home page, see `HomeBoard`. The timer only shows when an earlier one is not there.
+    public static let home = Setting(key: "island.home", default: "full nowplaying\nfull calendar\nfull timer")
     public static let peeks = Setting(key: "island.peeks", default: true)
     public static let opensOnHover = Setting(key: "island.opensOnHover", default: true)
     public static let style = Setting(key: "island.style", default: IslandStyle.automatic.rawValue)
@@ -89,6 +87,8 @@ public enum IslandSettings {
     /// Page ids, one per line: a widget's id holds its file name, which may contain commas.
     public static let pageOrder = Setting(key: "island.pageOrder", default: "")
     public static let hiddenPages = Setting(key: "island.hiddenPages", default: "")
+    /// Pages that are off by default and were turned on.
+    public static let shownPages = Setting(key: "island.shownPages", default: "")
     public static let look = Setting(key: "island.look", default: IslandLook.minimal.rawValue)
     public static let widgetStyle = Setting(key: "island.widgetStyle", default: WidgetStyle.followSystem.rawValue)
     public static let showsMenuBarIcon = Setting(key: "app.menuBarIcon", default: true)

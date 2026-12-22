@@ -122,8 +122,8 @@ struct HomeBoardTests {
     private let all: Set = ["a", "b", "c", "d", "e"]
 
     @Test func readsAndWritesNamesWithSpaces() {
-        let board = HomeBoard("wide a\nsmall widgets/my page.sh\nhuge b\nsmall a\nnonsense")
-        #expect(board.items == [.init(id: "a", size: .wide), .init(id: "widgets/my page.sh", size: .small)])
+        let board = HomeBoard("wide a\nsmall widgets/my page.sh\nhuge b\nsmall a\nfull c\nnonsense")
+        #expect(board.items == [.init(id: "a", size: .wide), .init(id: "widgets/my page.sh", size: .small), .init(id: "c", size: .full)])
         #expect(HomeBoard(board.text) == board)
     }
 
@@ -147,18 +147,36 @@ struct HomeBoardTests {
 
     @Test func refusesWhatDoesNotFit() throws {
         let full = HomeBoard("wide a\nwide b\nwide c\nwide d")
-        #expect(full.adding("e", available: all) == nil)
-        let smaller = try #require(full.resizing("a", available: all))
-        #expect(smaller.adding("e", available: all)?.places(available: all).count == 5)
+        #expect(full.resizing("a", available: all)?.items.first?.size == .small, "the whole width does not fit")
         #expect(HomeBoard("small a\nwide b\nsmall e\nwide c\nwide d").resizing("a", available: all) == nil)
+        #expect(HomeBoard("wide a").resizing("a", available: all)?.items == [.init(id: "a", size: .full)])
+        #expect(HomeBoard("full a\nfull b\nwide c").places(available: all).map(\.id) == ["a", "b"])
+    }
+
+    @Test func aNewBlockFillsTheRowBeforeStartingAnother() {
+        func added(to text: String) -> HomeBoard.Item? { HomeBoard(text).adding("e", available: all)?.items.last }
+        #expect(added(to: "")?.size == .full)
+        #expect(added(to: "wide a")?.size == .wide)
+        #expect(added(to: "wide a\nsmall b")?.size == .small)
+        #expect(added(to: "full a")?.size == .full)
+    }
+
+    @Test func emptyRowsAreNotCounted() {
+        #expect(HomeBoard("").rowCount(available: all) == 0)
+        #expect(HomeBoard("wide a\nwide b").rowCount(available: all) == 1)
+        #expect(HomeBoard("full a\nsmall b").rowCount(available: all) == 2)
+        #expect(HomeBoard("full a\nsmall b").rowCount(available: ["b"]) == 1, "a block that is off leaves no hole")
+        #expect(HomeBoardView.fittingHeight(rows: 2, in: 176) == 176)
+        #expect(HomeBoardView.fittingHeight(rows: 1, in: 176) == 98)
+        #expect(HomeBoardView.fittingHeight(rows: 0, in: 176) == 98)
     }
 
     @Test func wideBlocksShrinkToMakeRoom() throws {
-        let board = try #require(HomeBoard("wide a\nwide b\nwide c\nwide d").makingRoom(for: "e", available: all))
+        let board = try #require(HomeBoard("wide a\nwide b\nwide c\nwide d").adding("e", available: all))
         #expect(board.places(available: all).map(\.id) == ["a", "b", "c", "d", "e"])
         #expect(board.items.first { $0.id == "a" }?.size == .wide, "the last ones shrink first")
         let full = HomeBoard((1...8).map { "small \($0)" }.joined(separator: "\n"))
-        #expect(full.makingRoom(for: "9", available: Set((1...9).map(String.init))) == nil)
+        #expect(full.adding("9", available: Set((1...9).map(String.init))) == nil)
     }
 
     @Test func movesTakeTheTargetsPlace() {
@@ -169,8 +187,17 @@ struct HomeBoardTests {
     }
 
     @MainActor @Test func theHomePageComesFirstUntilMoved() {
-        #expect(PageArrangement(pages: "x", hidden: "").sorted(["home", "x"]) == ["home", "x"])
-        #expect(PageArrangement(pages: "x\nhome", hidden: "").sorted(["home", "x"]) == ["x", "home"])
+        #expect(PageArrangement(order: "x", hidden: "", shown: "").sorted(["home", "x"]) == ["home", "x"])
+        #expect(PageArrangement(order: "x\nhome", hidden: "", shown: "").sorted(["home", "x"]) == ["x", "home"])
+    }
+
+    @Test func theHomePageIsOffUntilTurnedOn() {
+        var pages = PageArrangement(order: "", hidden: "home", shown: "")
+        #expect(pages.visible(["home", "x"]) == ["x"])
+        pages.setVisible("home", true)
+        pages.setVisible("x", false)
+        #expect(pages.visible(["home", "x"]) == ["home"])
+        #expect(pages.hidden == ["x"] && pages.shown == ["home"])
     }
 }
 
@@ -194,6 +221,6 @@ struct SettingsRequestTests {
         host.openSettings(of: "widgets", item: "weather.sh")
         #expect(opened == 1)
         #expect(host.settingsRequest == FeatureHost.SettingsRequest(feature: "widgets", item: "weather.sh"))
-        #expect(host.availableTiles == [HomeTile.clockID])
+        #expect(host.availableTiles.isEmpty)
     }
 }

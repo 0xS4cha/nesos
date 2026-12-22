@@ -12,6 +12,8 @@ struct WidgetDetail: View {
     let back: () -> Void
 
     @AppStorage(IslandSettings.home.key) private var home = IslandSettings.home.defaultValue
+    @AppStorage(IslandSettings.hiddenPages.key) private var hiddenPages = IslandSettings.hiddenPages.defaultValue
+    @AppStorage(IslandSettings.shownPages.key) private var shownPages = IslandSettings.shownPages.defaultValue
     @State private var isWorking = false
     @State private var failure: String?
     @State private var isRemoving = false
@@ -115,15 +117,23 @@ struct WidgetDetail: View {
     @ViewBuilder
     private var homeRow: some View {
         let available = host.availableTiles
-        let board = HomeBoard(home)
-        let isPlaced = board.places(available: available).contains { $0.id == tileID }
+        let pages = PageArrangement(order: "", hidden: hiddenPages, shown: shownPages)
+        let isOn = pages.isVisible(PageArrangement.home)
+        // Turning the page on for one widget must not bring the default blocks along.
+        let board = HomeBoard(isOn || home != IslandSettings.home.defaultValue ? home : "")
+        let isPlaced = isOn && board.places(available: available).contains { $0.id == tileID }
         LabeledContent {
             if isPlaced {
                 Button("Remove") { home = board.removing(tileID, available: available).text }
             } else {
                 Button("Add") {
-                    if let next = board.makingRoom(for: tileID, available: available.union([tileID])) {
+                    let all = available.union([tileID])
+                    if let next = board.places(available: all).contains(where: { $0.id == tileID }) ? board : board.adding(tileID, available: all) {
                         home = next.text
+                        var pages = pages
+                        pages.setVisible(PageArrangement.home, true)
+                        hiddenPages = PageArrangement.text(pages.hidden)
+                        shownPages = PageArrangement.text(pages.shown)
                     } else {
                         failure = String(localized: "At a Glance is full: remove a block with its pencil first.")
                     }
@@ -131,7 +141,7 @@ struct WidgetDetail: View {
             }
         } label: {
             Text("Block in At a Glance")
-            Text("Besides its own page.")
+            Text(isOn ? "Besides its own page." : "Besides its own page. Adding it turns At a Glance on.")
         }
     }
 

@@ -203,18 +203,34 @@ private struct EventTile: View {
 
     var body: some View {
         TimelineView(.everyMinute) { timeline in
-            if let event = model.today.first(where: { $0.end > timeline.date }) {
-                TileFace(
-                    systemImage: "calendar", tint: event.color, title: Text(event.start, format: .dateTime.hour().minute()),
-                    detail: size == .wide ? Text(verbatim: event.start.formatted(.relative(presentation: .numeric))) : nil
-                ) {
-                    Text(verbatim: event.title).font(.system(size: size == .wide ? 15 : 13, weight: .semibold))
+            let events = model.today.filter { $0.end > timeline.date }
+            if let event = events.first {
+                HStack(spacing: 0) {
+                    face(event)
+                    if size == .full {
+                        if let url = event.joinURL {
+                            Button("Join") { NSWorkspace.shared.open(url) }.buttonStyle(.bordered).controlSize(.small).padding(.trailing, 10)
+                        }
+                        if events.count > 1 {
+                            Rectangle().fill(.white.opacity(0.12)).frame(width: 1).padding(.vertical, 12)
+                            face(events[1])
+                        }
+                    }
                 }
             } else {
                 TileFace(systemImage: "calendar", tint: .red, title: Text("Today")) {
                     Text("Nothing else today").font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.5))
                 }
             }
+        }
+    }
+
+    private func face(_ event: CalendarEvent) -> some View {
+        TileFace(
+            systemImage: "calendar", tint: event.color, title: Text(event.start, format: .dateTime.hour().minute()),
+            detail: size == .small ? nil : Text(verbatim: event.start.formatted(.relative(presentation: .numeric)))
+        ) {
+            Text(verbatim: event.title).font(.system(size: size == .small ? 13 : 15, weight: .semibold))
         }
     }
 }

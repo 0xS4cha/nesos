@@ -226,6 +226,35 @@ struct WidgetTile: View {
     let size: HomeTile.Size
 
     var body: some View {
+        HStack(spacing: 0) {
+            face
+            if size == .full { lines }
+        }
+    }
+
+    /// Up to two lines beside the value. The first is already there when the widget has no value.
+    @ViewBuilder
+    private var lines: some View {
+        let rows = (content?.rows ?? []).dropFirst(content?.value == nil ? 1 : 0).prefix(2)
+        if !rows.isEmpty {
+            VStack(spacing: 6) {
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                    HStack(spacing: 6) {
+                        Text(verbatim: row.label.text).foregroundStyle(.white.opacity(0.6))
+                        Spacer(minLength: 4)
+                        if let value = row.value { Text(verbatim: value.text).monospacedDigit().foregroundStyle(row.color?.tint ?? .white) }
+                    }
+                }
+            }
+            .font(.system(size: 12, weight: .medium))
+            .lineLimit(1)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: 170)
+        }
+    }
+
+    @ViewBuilder
+    private var face: some View {
         let row = content?.rows?.first
         let tint = content?.color?.tint ?? .white
         let detail = content?.value == nil ? row?.label : content?.caption
@@ -237,7 +266,7 @@ struct WidgetTile: View {
         ) {
             HStack(spacing: 8) {
                 Text(verbatim: content?.value?.text ?? row?.value?.text ?? "–").foregroundStyle(tint)
-                if size == .wide, let content, !content.points.isEmpty { Line(points: content.points, tint: tint) }
+                if size != .small, let content, !content.points.isEmpty { Line(points: content.points, tint: tint) }
             }
         }
     }

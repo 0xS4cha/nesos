@@ -80,6 +80,22 @@
         }
       }
     },
+    "%lld min": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      }
+    },
     "%lld min before": {
       "localizations": {
         "es": {
@@ -127,6 +143,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "+%lld de plus"
+          }
+        }
+      }
+    },
+    "+1 min": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+1 min"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+1 min"
+          }
+        }
+      }
+    },
+    "+5 min": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+5 min"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+5 min"
           }
         }
       }
@@ -261,16 +309,16 @@
     },
     "8 widgets are already on: turn one off first.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "8 widgets sont déjà activés : désactives-en un d’abord."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Ya hay 8 widgets activados: desactiva uno primero."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "8 widgets sont déjà activés : désactives-en un d’abord."
           }
         }
       }
@@ -352,16 +400,16 @@
     },
     "A new version is available.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une nouvelle version est disponible."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Hay una versión nueva."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une nouvelle version est disponible."
           }
         }
       }
@@ -496,32 +544,32 @@
     },
     "Add a Date": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajouter une date"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Añadir una fecha"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une date"
           }
         }
       }
     },
     "Add a city": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajouter une ville"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Añadir una ciudad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter une ville"
           }
         }
       }
@@ -971,16 +1019,16 @@
     },
     "At a Glance is full: remove a block with its pencil first.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "« En un coup d’œil » est plein : retire d’abord un bloc avec son crayon."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "«De un vistazo» está lleno: quita antes un bloque con su lápiz."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« En un coup d’œil » est plein : retire d’abord un bloc avec son crayon."
           }
         }
       }
@@ -1083,32 +1131,48 @@
     },
     "Besides its own page.": {
       "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Además de su propia página."
+          }
+        },
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "En plus de sa propre page."
           }
-        },
+        }
+      }
+    },
+    "Besides its own page. Adding it turns At a Glance on.": {
+      "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Además de su propia página."
+            "value": "Además de su propia página. Al añadirlo se activa «De un vistazo»."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En plus de sa propre page. L’ajouter active « En un coup d’œil »."
           }
         }
       }
     },
     "Block in At a Glance": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bloc dans « En un coup d’œil »"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Bloque en «De un vistazo»"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloc dans « En un coup d’œil »"
           }
         }
       }
@@ -1259,32 +1323,32 @@
     },
     "Calls %@": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contacte %@"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Se conecta a %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacte %@"
           }
         }
       }
     },
     "Calls no website": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ne contacte aucun site"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "No se conecta a ningún sitio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ne contacte aucun site"
           }
         }
       }
@@ -1668,22 +1732,6 @@
         }
       }
     },
-    "Clock": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reloj"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Horloge"
-          }
-        }
-      }
-    },
     "Close": {
       "localizations": {
         "es": {
@@ -1718,16 +1766,16 @@
     },
     "Commands: %@": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Commandes : %@"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Comandos: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commandes : %@"
           }
         }
       }
@@ -2054,16 +2102,16 @@
     },
     "Declared by its author and read by someone before publication.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Déclaré par son auteur et relu par quelqu’un avant publication."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Declarado por su autor y revisado por alguien antes de publicarse."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déclaré par son auteur et relu par quelqu’un avant publication."
           }
         }
       }
@@ -2182,32 +2230,32 @@
     },
     "Discover": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Découvrir"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Descubrir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Découvrir"
           }
         }
       }
     },
     "Discover more…": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "En découvrir plus…"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Descubrir más…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En découvrir plus…"
           }
         }
       }
@@ -3393,16 +3441,16 @@
     },
     "Installed (%lld)": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installés (%lld)"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Instalados (%lld)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installés (%lld)"
           }
         }
       }
@@ -3425,16 +3473,16 @@
     },
     "Installed, but 8 widgets are already on: turn one off first.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installé, mais 8 widgets sont déjà activés : désactives-en un d’abord."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Instalado, pero ya hay 8 widgets activados: desactiva uno primero."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installé, mais 8 widgets sont déjà activés : désactives-en un d’abord."
           }
         }
       }
@@ -3489,16 +3537,16 @@
     },
     "Its script goes to the Trash, and its settings are forgotten.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Son script part à la corbeille et ses réglages sont oubliés."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Su script va a la papelera y sus ajustes se olvidan."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son script part à la corbeille et ses réglages sont oubliés."
           }
         }
       }
@@ -3777,16 +3825,16 @@
     },
     "Made one yourself?": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu en as créé un ?"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "¿Has creado uno?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu en as créé un ?"
           }
         }
       }
@@ -4017,16 +4065,16 @@
     },
     "Move up": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Monter"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Subir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monter"
           }
         }
       }
@@ -4453,18 +4501,18 @@
         }
       }
     },
-    "No room left: remove or shrink a block": {
+    "No room left: remove a block": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No queda sitio: quita o reduce un bloque"
+            "value": "No queda sitio: quita un bloque"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plus de place : retire ou réduis un bloc"
+            "value": "Plus de place : retire un bloc"
           }
         }
       }
@@ -4519,16 +4567,16 @@
     },
     "Not on this Mac: %@": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Absent de ce Mac : %@"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "No está en este Mac: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Absent de ce Mac : %@"
           }
         }
       }
@@ -4647,16 +4695,16 @@
     },
     "Now also calls %@": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Contacte désormais aussi %@"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Ahora también se conecta a %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contacte désormais aussi %@"
           }
         }
       }
@@ -4679,16 +4727,16 @@
     },
     "Off, no script runs.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Désactivé, aucun script ne tourne."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Desactivado, no se ejecuta ningún script."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Désactivé, aucun script ne tourne."
           }
         }
       }
@@ -4853,18 +4901,18 @@
         }
       }
     },
-    "Only features that are on have a page. What is live, such as a call or a timer, always comes first. The blocks of At a Glance are chosen in the island, with its pencil.": {
+    "Only features that are on have a page. What is live, such as a call or a timer, always comes first. At a Glance is a page of blocks to choose in the island, with its pencil.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Solo las funciones activadas tienen una página. Lo que está en curso, como una llamada o un temporizador, siempre va primero. Los bloques de «De un vistazo» se eligen en la isla, con su lápiz."
+            "value": "Solo las funciones activadas tienen una página. Lo que está en directo, como una llamada o un temporizador, siempre va primero. «De un vistazo» es una página de bloques que eliges en la isla, con su lápiz."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seules les features activées ont une page. Ce qui est en cours, comme un appel ou un minuteur, passe toujours en premier. Les blocs de « En un coup d’œil » se choisissent dans l’île, avec son crayon."
+            "value": "Seules les fonctions activées ont une page. Ce qui est en direct, comme un appel ou un minuteur, passe toujours en premier. « En un coup d’œil » est une page de blocs à choisir dans l’île, avec son crayon."
           }
         }
       }
@@ -5159,16 +5207,16 @@
     },
     "Pages and blocks for the island, made by the community or by you.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Des pages et des blocs pour l’île, créés par la communauté ou par toi."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Páginas y bloques para la isla, creados por la comunidad o por ti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des pages et des blocs pour l’île, créés par la communauté ou par toi."
           }
         }
       }
@@ -5361,22 +5409,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jouer un son"
-          }
-        }
-      }
-    },
-    "Plugged in": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enchufado"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Branché"
           }
         }
       }
@@ -5783,32 +5815,32 @@
     },
     "Remove this widget?": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Supprimer ce widget ?"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "¿Eliminar este widget?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer ce widget ?"
           }
         }
       }
     },
     "Remove…": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Supprimer…"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Eliminar…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer…"
           }
         }
       }
@@ -5895,16 +5927,16 @@
     },
     "Runs under your account, like in Terminal, but without the permissions you gave Nesos.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tourne avec ton compte, comme dans le Terminal, mais sans les autorisations données à Nesos."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Se ejecuta con tu cuenta, como en Terminal, pero sin los permisos que diste a Nesos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tourne avec ton compte, comme dans le Terminal, mais sans les autorisations données à Nesos."
           }
         }
       }
@@ -6007,32 +6039,32 @@
     },
     "See What Changes": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voir ce qui change"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Ver qué cambia"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir ce qui change"
           }
         }
       }
     },
     "See the Code": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voir le code"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Ver el código"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voir le code"
           }
         }
       }
@@ -6135,16 +6167,16 @@
     },
     "Show": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher"
           }
         }
       }
@@ -6183,16 +6215,16 @@
     },
     "Show in the island": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Afficher dans l’île"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Mostrar en la isla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher dans l’île"
           }
         }
       }
@@ -6695,16 +6727,16 @@
     },
     "Suggestions": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suggestions"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Sugerencias"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggestions"
           }
         }
       }
@@ -7047,16 +7079,16 @@
     },
     "This is all the code it runs.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "C’est tout le code qu’il exécute."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Este es todo el código que ejecuta."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C’est tout le code qu’il exécute."
           }
         }
       }
@@ -7282,16 +7314,16 @@
     },
     "Turn On": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activer"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Activar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer"
           }
         }
       }
@@ -7714,16 +7746,16 @@
     },
     "What it uses": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ce qu’il utilise"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Lo que usa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qu’il utilise"
           }
         }
       }
@@ -7890,16 +7922,16 @@
     },
     "Widget settings": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réglages du widget"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Ajustes del widget"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages du widget"
           }
         }
       }
@@ -7922,13 +7954,13 @@
     },
     "Widgets": {
       "localizations": {
-        "fr": {
+        "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Widgets"
           }
         },
-        "es": {
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Widgets"
@@ -7938,32 +7970,32 @@
     },
     "Widgets are off in the island.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les widgets sont désactivés dans l’île."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Los widgets están desactivados en la isla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les widgets sont désactivés dans l’île."
           }
         }
       }
     },
     "Widgets in the island": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Widgets dans l’île"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Widgets en la isla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widgets dans l’île"
           }
         }
       }
@@ -7986,16 +8018,16 @@
     },
     "With example data.": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avec des données d’exemple."
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Con datos de ejemplo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec des données d’exemple."
           }
         }
       }
@@ -8066,16 +8098,16 @@
     },
     "Write your own": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Écrire le tien"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Escribe el tuyo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écrire le tien"
           }
         }
       }
@@ -8242,16 +8274,16 @@
     },
     "Yours": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les tiens"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Los tuyos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les tiens"
           }
         }
       }

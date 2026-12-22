@@ -15,16 +15,9 @@ public final class BatteryFeature: IslandFeature {
     static let lowThreshold = Setting.feature("battery", "lowThreshold", default: 20)
     static let announcesFullCharge = Setting.feature("battery", "fullCharge", default: true)
 
-    private let model = BatteryModel()
 
     public init() {}
 
-    public func makeHomeTiles() -> [HomeTile] {
-        guard model.status != nil else { return [] }
-        return [HomeTile(id: "battery", title: String(localized: "Battery"), systemImage: "battery.100percent") { [model] size in
-            BatteryTile(model: model, size: size)
-        }]
-    }
 
     public func makeSettingsView() -> AnyView? {
         AnyView(BatterySettings())
@@ -46,37 +39,6 @@ public final class BatteryFeature: IslandFeature {
                 context.dismiss(IslandActivity.lowBatteryKey)
             }
             previous = status
-            model.status = status
-        }
-        model.status = nil
-    }
-}
-
-@MainActor
-@Observable
-private final class BatteryModel {
-    var status: BatteryStatus?
-}
-
-private struct BatteryTile: View {
-    let model: BatteryModel
-    let size: HomeTile.Size
-
-    var body: some View {
-        if let status = model.status {
-            let tint: Color = status.isPluggedIn ? .green : status.level <= BatteryFeature.lowThreshold.value ? .red : .white
-            TileFace(
-                systemImage: status.isPluggedIn ? "bolt.fill" : "battery.75percent", tint: tint, title: Text("Battery"),
-                detail: size == .wide ? Text(status.isCharging ? "Charging" : status.isPluggedIn ? "Plugged in" : "On Battery") : nil
-            ) {
-                HStack(spacing: 8) {
-                    Text(Double(status.level) / 100, format: .percent.precision(.fractionLength(0)))
-                    if size == .wide {
-                        Spacer(minLength: 4)
-                        BatteryGlyph(level: Double(status.level) / 100, tint: tint).frame(width: 44, height: 20)
-                    }
-                }
-            }
         }
     }
 }

@@ -12,9 +12,11 @@ sets which feature wins the notch when several are live.
 - **Peek, then open**: rest the pointer on the notch and one line shows: the track,
   when the timer ends, the next event. Stay a little longer, or click, and it opens.
   Settings › General opens it at once instead, or only on click.
-- **At a Glance**: a page of blocks you choose. The pencil adds, removes, resizes and
-  moves them: player, clock, timer, next event, battery, CPU, memory, stay awake and
-  your script widgets, in one or two columns, up to eight places.
+- **At a Glance**: a page of blocks you choose, off until you turn it on in Settings ›
+  Pages. The pencil adds, removes, resizes and moves them: player, next event,
+  timer, CPU, memory, stay awake and your widgets. A block takes a quarter,
+  half or all of the width, on one or two rows; the island is only as tall as the rows
+  in use.
 - **Pages**: the live activity, then each feature's page. Swipe with two
   fingers or click the dots.
 - **Hide**: the island follows your fingers, and a tick tells when letting go is
