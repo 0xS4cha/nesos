@@ -23,6 +23,8 @@ public final class ClipboardFeature: IslandFeature {
         AnyView(ClipboardPage(model: model))
     }
 
+    public var pageHeight: CGFloat? { CardHeight.list(model.items.count, rowHeight: 32, spacing: 2, padding: 6) }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(ClipboardSettings(model: model))
     }
@@ -192,9 +194,7 @@ private struct ClipboardPage: View {
 
     var body: some View {
         if model.items.isEmpty {
-            Label("What you copy appears here", systemImage: "doc.on.clipboard")
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            EmptyPage(systemImage: "doc.on.clipboard", text: "What you copy appears here")
         } else {
             ScrollView {
                 LazyVStack(spacing: 2) {
@@ -202,9 +202,10 @@ private struct ClipboardPage: View {
                         ClipRow(item: item, model: model)
                     }
                 }
-                .padding(.vertical, 4)
+                .padding(.vertical, 6)
             }
             .scrollIndicators(.never)
+            .scrollBounceBehavior(.basedOnSize)
         }
     }
 }

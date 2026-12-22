@@ -23,6 +23,8 @@ public final class AppVolumeFeature: IslandFeature {
         AnyView(AppVolumePage(model: model))
     }
 
+    public var pageHeight: CGFloat? { model.pageHeight }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(AppVolumeSettings(model: model))
     }
@@ -55,12 +57,33 @@ final class AppVolumeModel {
     private(set) var apps: [AudioApp] = []
     private(set) var volumes: [String: Double] = AppVolumeModel.volumes.value
     private(set) var failure: String?
+    /// Of the Mac. Nil when the output has no volume, such as most screens.
+    private(set) var master: VolumeLevel?
     @ObservationIgnored var logger: Logger?
     @ObservationIgnored private var taps: [String: AnyObject] = [:]
     @ObservationIgnored private var outputUID: String?
 
     var isSupported: Bool {
         if #available(macOS 14.2, *) { true } else { false }
+    }
+
+    var pageHeight: CGFloat {
+        CardHeight.list(max(apps.count, 1) + 1 + (failure == nil ? 0 : 1), rowHeight: 24, spacing: 8, padding: 8)
+    }
+
+    func setMaster(_ value: Double) {
+        SystemVolume.set(value)
+        readMaster()
+    }
+
+    func toggleMasterMute() {
+        SystemVolume.setMuted(!(master?.isMuted ?? false))
+        readMaster()
+    }
+
+    private func readMaster() {
+        let level = SystemVolume.level()
+        if level != master { master = level }
     }
 
     func volume(for app: AudioApp) -> Double {
@@ -91,6 +114,7 @@ final class AppVolumeModel {
     }
 
     func refresh() {
+        readMaster()
         guard #available(macOS 14.2, *) else { return }
         let output = CaptureDevices.defaultOutputDevice().flatMap(CaptureDevices.uid(of:))
         if output != outputUID {
@@ -159,77 +183,86 @@ private struct AppVolumePage: View {
     let model: AppVolumeModel
 
     var body: some View {
-        Group {
-            if !model.isSupported {
-                empty("Needs macOS 14.2 or later")
-            } else if model.apps.isEmpty {
-                empty("No app is playing sound")
-            } else {
-                ScrollView {
-                    VStack(spacing: 8) {
-                        ForEach(model.apps) { app in
-                            AppVolumeRow(model: model, app: app)
-                        }
-                        if let failure = model.failure {
-                            Text(failure)
-                                .font(.system(size: 11))
-                                .foregroundStyle(.orange)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+        ScrollView {
+            VStack(spacing: 8) {
+                VolumeRow(
+                    name: Text("Mac volume"), volume: model.master.map { $0.isMuted ? 0 : $0.value },
+                    change: model.setMaster, mute: model.toggleMasterMute
+                ) {
+                    Image(systemName: "laptopcomputer").font(.system(size: 15)).foregroundStyle(.white.opacity(0.7))
+                }
+                ForEach(model.apps) { app in
+                    VolumeRow(name: Text(verbatim: app.name), volume: model.volume(for: app)) {
+                        model.setVolume($0, for: app)
+                    } mute: {
+                        model.toggleMute(app)
+                    } icon: {
+                        if let icon = app.icon {
+                            Image(nsImage: icon).resizable().opacity(app.isPlaying ? 1 : 0.5)
+                        } else {
+                            Image(systemName: "app.fill").resizable()
                         }
                     }
-                    .padding(.vertical, 8)
                 }
-                .scrollIndicators(.never)
+                if !model.isSupported {
+                    note("One volume per app needs macOS 14.2 or later")
+                } else if model.apps.isEmpty {
+                    note("Apps that play sound appear here")
+                }
+                if let failure = model.failure {
+                    Text(verbatim: failure)
+                        .font(.system(size: 11))
+                        .foregroundStyle(.orange)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
+            .padding(.vertical, 8)
         }
+        .scrollIndicators(.never)
+        .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func empty(_ text: LocalizedStringKey) -> some View {
-        VStack(spacing: 8) {
-            Image(systemName: "speaker.slash")
-                .font(.system(size: 26))
-                .foregroundStyle(.secondary)
-            Text(text).foregroundStyle(.secondary)
-        }
+    private func note(_ text: LocalizedStringKey) -> some View {
+        Text(text)
+            .font(.system(size: 12))
+            .foregroundStyle(.white.opacity(0.5))
+            .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+            .padding(.leading, 34)
     }
 }
 
-private struct AppVolumeRow: View {
-    let model: AppVolumeModel
-    let app: AudioApp
+private struct VolumeRow<Icon: View>: View {
+    let name: Text
+    let volume: Double?
+    let change: (Double) -> Void
+    let mute: () -> Void
+    @ViewBuilder let icon: Icon
 
     var body: some View {
-        let volume = model.volume(for: app)
         HStack(spacing: 10) {
-            Group {
-                if let icon = app.icon {
-                    Image(nsImage: icon).resizable()
-                } else {
-                    Image(systemName: "app.fill").resizable()
-                }
-            }
-            .frame(width: 24, height: 24)
-            .opacity(app.isPlaying ? 1 : 0.5)
-            Text(app.name)
+            icon.frame(width: 24, height: 24)
+            name
                 .font(.system(size: 13, weight: .medium))
                 .lineLimit(1)
                 .frame(width: 96, alignment: .leading)
-            Slider(value: Binding { volume } set: { model.setVolume($0, for: app) }, in: 0...1)
-                .controlSize(.small)
-                .tint(.white)
-            Text(volume, format: .percent.precision(.fractionLength(0)))
+            LevelSlider(value: volume ?? 1, change: change)
+            Text(verbatim: volume?.formatted(.percent.precision(.fractionLength(0))) ?? "–")
                 .font(.system(size: 11, weight: .semibold))
                 .monospacedDigit()
                 .foregroundStyle(.secondary)
                 .frame(width: 36, alignment: .trailing)
-            Button { model.toggleMute(app) } label: {
+            Button(action: mute) {
                 Image(systemName: volume == 0 ? "speaker.slash.fill" : "speaker.wave.2.fill")
                     .foregroundStyle(volume == 0 ? .red : .white)
                     .frame(width: 22, height: 22)
+                    .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .help(volume == 0 ? "Unmute" : "Mute")
         }
+        .disabled(volume == nil)
+        .opacity(volume == nil ? 0.4 : 1)
     }
 }
 

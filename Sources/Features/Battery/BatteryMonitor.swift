@@ -5,6 +5,8 @@ nonisolated struct BatteryStatus: Equatable, Sendable {
     var level: Int
     var isCharging: Bool
     var isPluggedIn: Bool
+    /// Until empty, or until full on a charger. Nil while macOS works it out.
+    var minutesLeft: Int?
 }
 
 nonisolated enum BatteryMonitor {
@@ -20,10 +22,13 @@ nonisolated enum BatteryMonitor {
                   let maxCapacity = description[kIOPSMaxCapacityKey] as? Int, maxCapacity > 0
             else { continue }
 
+            let isPluggedIn = description[kIOPSPowerSourceStateKey] as? String == kIOPSACPowerValue
+            let minutes = description[isPluggedIn ? kIOPSTimeToFullChargeKey : kIOPSTimeToEmptyKey] as? Int
             return BatteryStatus(
                 level: capacity * 100 / maxCapacity,
                 isCharging: description[kIOPSIsChargingKey] as? Bool ?? false,
-                isPluggedIn: description[kIOPSPowerSourceStateKey] as? String == kIOPSACPowerValue
+                isPluggedIn: isPluggedIn,
+                minutesLeft: minutes.flatMap { $0 > 0 ? $0 : nil }
             )
         }
         return nil

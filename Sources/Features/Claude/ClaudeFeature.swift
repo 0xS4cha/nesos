@@ -27,6 +27,10 @@ public final class ClaudeFeature: IslandFeature {
         AnyView(ClaudePage(model: model))
     }
 
+    public var pageHeight: CGFloat? { ClaudePage.height(for: model.sessions.count) }
+
+    public var isPageIdle: Bool { model.sessions.isEmpty }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(ClaudeSettings(model: model))
     }

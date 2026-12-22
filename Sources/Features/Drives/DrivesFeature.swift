@@ -20,6 +20,8 @@ public final class DrivesFeature: IslandFeature {
         AnyView(DrivesPage(model: model))
     }
 
+    public var pageHeight: CGFloat? { model.pageHeight }
+
     public func run(in context: IslandContext) async {
         model.reload()
         let center = NSWorkspace.shared.notificationCenter
@@ -63,6 +65,8 @@ struct Drive: Identifiable, Equatable {
 @Observable
 final class DrivesModel {
     private(set) var drives: [Drive] = []
+    /// The disk of the Mac, so that the page always has something to say.
+    private(set) var startup: Drive?
     private(set) var ejecting: Set<URL> = []
     var error: String?
 
@@ -71,7 +75,24 @@ final class DrivesModel {
         .volumeIsInternalKey, .volumeIsEjectableKey, .volumeIsRemovableKey, .volumeIsBrowsableKey,
     ]
 
+    var pageHeight: CGFloat {
+        CardHeight.list(drives.count + (startup == nil ? 0 : 1) + (error == nil ? 0 : 1), rowHeight: DriveRow.height, spacing: 8, padding: 6)
+    }
+
+    /// Its free space changes all the time, unlike the list of drives.
+    func reloadStartup() {
+        let root = URL(filePath: "/", directoryHint: .isDirectory)
+        let keys: Set<URLResourceKey> = [.volumeLocalizedNameKey, .volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey]
+        guard let values = try? root.resourceValues(forKeys: keys), let capacity = values.volumeTotalCapacity else { return }
+        let drive = Drive(
+            url: root, name: values.volumeLocalizedName ?? "Macintosh HD", capacity: Int64(capacity),
+            available: values.volumeAvailableCapacityForImportantUsage ?? 0
+        )
+        if drive != startup { startup = drive }
+    }
+
     func reload() {
+        reloadStartup()
         let urls = FileManager.default.mountedVolumeURLs(
             includingResourceValuesForKeys: Array(Self.keys),
             options: [.skipHiddenVolumes]
@@ -125,6 +146,7 @@ private extension IslandActivity {
         } expanded: {
             DrivesPage(model: model)
         }
+        .fitted(to: model.pageHeight)
         .peek { Text(verbatim: drive.name).truncationMode(.middle) }
         .announcing()
     }
@@ -144,65 +166,64 @@ private struct DrivesPage: View {
     let model: DrivesModel
 
     var body: some View {
-        if model.drives.isEmpty {
-            Label("No external drive", systemImage: "externaldrive")
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-        } else {
-            ScrollView {
-                VStack(spacing: 10) {
-                    ForEach(model.drives) { drive in
-                        DriveRow(drive: drive, isEjecting: model.ejecting.contains(drive.url)) {
-                            model.eject(drive)
-                        }
-                    }
-                    if let error = model.error {
-                        Text(error).font(.caption).foregroundStyle(.red)
+        ScrollView {
+            VStack(spacing: 8) {
+                ForEach(model.drives) { drive in
+                    DriveRow(drive: drive, systemImage: "externaldrive.fill", isEjecting: model.ejecting.contains(drive.url)) {
+                        model.eject(drive)
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
+                if let startup = model.startup {
+                    DriveRow(drive: startup, systemImage: "internaldrive.fill", isEjecting: false, eject: nil)
+                }
+                if let error = model.error {
+                    Text(verbatim: error).font(.caption).foregroundStyle(.red).lineLimit(2)
+                }
             }
-            .scrollIndicators(.never)
+            .padding(.vertical, 6)
         }
+        .scrollIndicators(.never)
+        .scrollBounceBehavior(.basedOnSize)
+        .onAppear(perform: model.reloadStartup)
     }
 }
 
 private struct DriveRow: View {
+    static let height: CGFloat = 42
+
     let drive: Drive
+    let systemImage: String
     let isEjecting: Bool
-    let eject: () -> Void
+    let eject: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "externaldrive.fill")
-                .font(.system(size: 22))
+            Image(systemName: systemImage)
+                .font(.system(size: 18))
                 .foregroundStyle(.orange)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(drive.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                ProgressView(value: drive.usedFraction).tint(.orange)
-                Text("\(drive.available.formatted(.byteCount(style: .file))) free of \(drive.capacity.formatted(.byteCount(style: .file)))")
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
+                .frame(width: 40, height: 40)
+                .background(.orange.opacity(0.16), in: .rect(cornerRadius: 12, style: .continuous))
+            VStack(alignment: .leading, spacing: 5) {
+                HStack {
+                    Text(verbatim: drive.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                    Spacer(minLength: 8)
+                    Text("\(drive.available.formatted(.byteCount(style: .file))) free of \(drive.capacity.formatted(.byteCount(style: .file)))")
+                        .font(.system(size: 11))
+                        .monospacedDigit()
+                        .foregroundStyle(.white.opacity(0.6))
+                        .fixedSize()
+                }
+                LevelGauge(value: drive.usedFraction, tint: drive.usedFraction > 0.9 ? .red : .orange)
             }
-            Button {
-                NSWorkspace.shared.open(drive.url)
-            } label: {
-                Image(systemName: "folder")
-            }
-            .help("Open in Finder")
-            Button(action: eject) {
+            RoundButton(systemImage: "folder.fill", help: "Open in Finder") { NSWorkspace.shared.open(drive.url) }
+            if let eject {
                 if isEjecting {
-                    ProgressView().controlSize(.small)
+                    ProgressView().controlSize(.small).frame(width: 30, height: 30)
                 } else {
-                    Image(systemName: "eject.fill")
+                    RoundButton(systemImage: "eject.fill", help: "Eject", action: eject)
                 }
             }
-            .disabled(isEjecting)
-            .help("Eject")
         }
-        .buttonStyle(.borderless)
-        .font(.system(size: 15))
-        .foregroundStyle(.white)
+        .frame(height: Self.height)
     }
 }

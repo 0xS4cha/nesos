@@ -29,6 +29,7 @@ public final class PrivacyFeature: IslandFeature {
             }
             try? await Task.sleep(for: .seconds(1))
         }
+        model.giveMicrophoneBack()
     }
 }
 
@@ -54,14 +55,46 @@ nonisolated struct PrivacySnapshot: Equatable, Sendable {
 final class PrivacyModel {
     private(set) var snapshot = PrivacySnapshot()
     private(set) var apps: [NSRunningApplication] = []
+    private(set) var microphoneSince = Date.now
+    private(set) var cameraSince = Date.now
+    private(set) var isMuted = false
+    private(set) var canMute = true
+    @ObservationIgnored private var didMute = false
+
+    var pageHeight: CGFloat {
+        CardHeight.list(snapshot.microphone && snapshot.camera ? 2 : 1, rowHeight: 54, spacing: 10, padding: 10)
+    }
 
     func update(_ new: PrivacySnapshot) -> Bool {
         guard new != snapshot else { return false }
         let changedActivity = new.isActive != snapshot.isActive
+        if new.microphone, !snapshot.microphone {
+            microphoneSince = .now
+            isMuted = SystemMicrophone.isMuted
+        }
+        if new.camera, !snapshot.camera { cameraSince = .now }
+        if !new.microphone { giveMicrophoneBack() }
         snapshot = new
         apps = Array(Set(new.listeners)).sorted().compactMap(NSRunningApplication.init(processIdentifier:))
             .filter { $0.activationPolicy == .regular }
         return changedActivity || new.isActive
+    }
+
+    func toggleMute() {
+        Feedback.play(.tick)
+        let muted = !SystemMicrophone.isMuted
+        canMute = SystemMicrophone.setMuted(muted)
+        guard canMute else { return }
+        isMuted = muted
+        didMute = muted
+    }
+
+    /// The switch is for the whole Mac: it must not stay off once its button is gone.
+    func giveMicrophoneBack() {
+        guard didMute else { return }
+        didMute = false
+        isMuted = false
+        SystemMicrophone.setMuted(false)
     }
 }
 
@@ -75,6 +108,7 @@ private extension IslandActivity {
         } expanded: {
             PrivacyPage(model: model)
         }
+        .fitted(to: model.pageHeight)
     }
 }
 
@@ -113,35 +147,46 @@ private struct PrivacyPage: View {
     let model: PrivacyModel
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(spacing: 10) {
             if model.snapshot.microphone {
-                row(symbol: "mic.fill", tint: .orange, title: "Microphone in use",
-                    detail: model.apps.isEmpty ? nil : ListFormatter.localizedString(byJoining: model.apps.compactMap(\.localizedName)))
-            }
-            if model.snapshot.camera {
-                row(symbol: "video.fill", tint: .green, title: "Camera in use", detail: nil)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-    }
-
-    private func row(symbol: String, tint: Color, title: LocalizedStringKey, detail: String?) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: symbol)
-                .font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(tint)
-                .frame(width: 40, height: 40)
-                .background(tint.opacity(0.18), in: .circle)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 15, weight: .semibold))
-                if let detail {
-                    Text(detail).font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(1)
+                ActivityCard(Text("Microphone in use")) {
+                    if model.apps.count == 1, let icon = model.apps[0].icon {
+                        Image(nsImage: icon).resizable()
+                    } else {
+                        CardIcon(systemImage: model.isMuted ? "mic.slash.fill" : "mic.fill", tint: model.isMuted ? .red : .orange)
+                    }
+                } detail: {
+                    HStack(spacing: 6) {
+                        if !model.apps.isEmpty {
+                            Text(verbatim: ListFormatter.localizedString(byJoining: model.apps.compactMap(\.localizedName)))
+                        }
+                        ElapsedText(since: model.microphoneSince).foregroundStyle(.orange)
+                    }
+                } actions: {
+                    RoundButton(
+                        systemImage: model.isMuted ? "mic.slash.fill" : "mic.fill",
+                        help: model.canMute ? (model.isMuted ? "Unmute" : "Mute") : "This microphone cannot be muted from here",
+                        size: 34, tint: model.isMuted ? .red : nil, action: model.toggleMute
+                    )
+                    .disabled(!model.canMute)
+                    .opacity(model.canMute ? 1 : 0.4)
+                    settings("Privacy_Microphone")
                 }
             }
-            Spacer()
-            if detail != nil {
-                ListenerIcons(apps: model.apps, size: 24)
+            if model.snapshot.camera {
+                ActivityCard(Text("Camera in use")) {
+                    CardIcon(systemImage: "video.fill", tint: .green)
+                } detail: {
+                    ElapsedText(since: model.cameraSince).foregroundStyle(.green)
+                } actions: {
+                    settings("Privacy_Camera")
+                }
             }
         }
+        .padding(.vertical, model.snapshot.microphone && model.snapshot.camera ? 10 : 0)
+    }
+
+    private func settings(_ pane: String) -> some View {
+        RoundButton(systemImage: "gearshape.fill", help: "Choose which apps can", size: 34) { Permission.openPrivacySettings(pane) }
     }
 }

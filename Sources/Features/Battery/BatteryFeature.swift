@@ -1,3 +1,4 @@
+import AppKit
 import NesosKit
 import SwiftUI
 
@@ -15,9 +16,7 @@ public final class BatteryFeature: IslandFeature {
     static let lowThreshold = Setting.feature("battery", "lowThreshold", default: 20)
     static let announcesFullCharge = Setting.feature("battery", "fullCharge", default: true)
 
-
     public init() {}
-
 
     public func makeSettingsView() -> AnyView? {
         AnyView(BatterySettings())
@@ -62,6 +61,7 @@ private extension IslandActivity {
         } expanded: {
             BatteryDetails(status: status, tint: tint)
         }
+        .fitted(to: CardHeight.row)
         .batteryHero(status, tint: tint)
         .peek { Text(status.isPluggedIn ? "Charging" : "On Battery") }
         .announcing()
@@ -93,6 +93,7 @@ private extension IslandActivity {
         } expanded: {
             BatteryDetails(status: status, tint: .red)
         }
+        .fitted(to: CardHeight.row)
         .batteryHero(status, tint: .red)
         .peek { Text("Low Battery") }
         .announcing()
@@ -166,26 +167,32 @@ private struct BatteryDetails: View {
     let tint: Color
 
     var body: some View {
-        HStack(spacing: 22) {
+        ActivityCard(title) {
             BatteryGlyph(level: Double(status.level) / 100, tint: tint)
-                .frame(width: 92, height: 42)
+                .frame(width: 54, height: 26)
                 .islandHero("battery.glyph")
-            VStack(alignment: .leading, spacing: 2) {
-                Text("\(status.level)%")
-                    .font(.system(size: 38, weight: .semibold, design: .rounded))
-                    .monospacedDigit()
-                    .foregroundStyle(tint)
-                Text(caption).foregroundStyle(.secondary)
+        } detail: {
+            if let minutes = status.minutesLeft {
+                let time = Duration.seconds(minutes * 60).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated))
+                Text(status.isPluggedIn ? "Full in \(time)" : "About \(time) left")
+            } else if status.isPluggedIn, !status.isCharging {
+                Text("Plugged in")
+            } else {
+                Text("Working out the time left…")
             }
-            Spacer()
+        } actions: {
+            CardFigure(Text("\(status.level)%"), tint: tint)
+            RoundButton(systemImage: "gearshape.fill", help: "Open Battery settings", size: 34) {
+                if let url = URL(string: "x-apple.systempreferences:com.apple.Battery-Settings.extension") { NSWorkspace.shared.open(url) }
+            }
         }
     }
 
-    private var caption: LocalizedStringKey {
+    private var title: Text {
         switch (status.isPluggedIn, status.isCharging) {
-        case (true, true): "Charging"
-        case (true, false): "Plugged in, not charging"
-        default: "On battery"
+        case (true, true): Text("Charging")
+        case (true, false): Text("Not charging")
+        default: tint == .red ? Text("Low Battery") : Text("On Battery")
         }
     }
 }

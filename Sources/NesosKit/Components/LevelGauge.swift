@@ -3,10 +3,12 @@ import SwiftUI
 public struct LevelGauge: View {
     let value: Double
     let tint: Color
+    let height: CGFloat
 
-    public init(value: Double, tint: Color = .white) {
+    public init(value: Double, tint: Color = .white, height: CGFloat = 6) {
         self.value = min(max(value, 0), 1)
         self.tint = tint
+        self.height = height
     }
 
     public var body: some View {
@@ -18,7 +20,7 @@ public struct LevelGauge: View {
                     .frame(width: value > 0 ? max(proxy.size.height, proxy.size.width * value) : 0)
             }
         }
-        .frame(height: 6)
+        .frame(height: height)
         .animation(.snappy(duration: 0.2), value: value)
     }
 }
@@ -29,7 +31,8 @@ public extension IslandActivity {
         value: Double,
         systemImage: String,
         tint: Color = .white,
-        duration: Duration = .milliseconds(1500)
+        duration: Duration = .milliseconds(1500),
+        adjust: ((Double) -> Void)? = nil
     ) -> IslandActivity {
         IslandActivity(key: key, priority: .critical, lifetime: .transient(duration)) {
             Image(systemName: systemImage)
@@ -52,12 +55,17 @@ public extension IslandActivity {
                 Image(systemName: systemImage)
                     .font(.title2)
                     .frame(width: 32)
-                LevelGauge(value: value, tint: tint)
+                if let adjust {
+                    LevelSlider(value: value, tint: tint, change: adjust)
+                } else {
+                    LevelGauge(value: value, tint: tint)
+                }
                 Text(value, format: .percent.precision(.fractionLength(0)))
                     .monospacedDigit()
                     .frame(width: 48, alignment: .trailing)
             }
             .frame(maxHeight: .infinity)
         }
+        .fitted(to: CardHeight.row)
     }
 }

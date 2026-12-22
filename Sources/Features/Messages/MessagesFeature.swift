@@ -80,6 +80,7 @@ private extension IslandActivity {
         } expanded: {
             MessageCard(notice: notice, showsPreview: preview)
         }
+        .fitted(to: MessageCard.height(for: notice, showsPreview: preview))
         .hero("message.icon") { _ in AppIcon(bundleID: notice.bundleID) }
         .peek {
             HStack(spacing: 6) {
@@ -96,28 +97,32 @@ private struct MessageCard: View {
     let notice: NotificationStore.Notice
     let showsPreview: Bool
 
+    /// A short message keeps a short card.
+    static func height(for notice: NotificationStore.Notice, showsPreview: Bool) -> CGFloat {
+        let isLong = showsPreview && (notice.body.count > 55 || notice.body.contains("\n"))
+        return CardHeight.row + (isLong ? 18 : 0) + (notice.subtitle?.isEmpty == false ? 16 : 0)
+    }
+
     var body: some View {
-        Button(action: open) {
-            HStack(alignment: .top, spacing: 14) {
-                AppIcon(bundleID: notice.bundleID).frame(width: 44, height: 44).islandHero("message.icon")
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(notice.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
-                    if let subtitle = notice.subtitle, !subtitle.isEmpty {
-                        Text(subtitle).font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary).lineLimit(1)
-                    }
-                    Text(showsPreview ? notice.body : String(localized: "New message"))
-                        .font(.system(size: 13))
-                        .foregroundStyle(.white.opacity(0.85))
-                        .lineLimit(3)
-                        .multilineTextAlignment(.leading)
+        HStack(spacing: 14) {
+            AppIcon(bundleID: notice.bundleID).frame(width: 54, height: 54).islandHero("message.icon")
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: notice.title).font(.system(size: 17, weight: .semibold)).lineLimit(1)
+                if let subtitle = notice.subtitle, !subtitle.isEmpty {
+                    Text(verbatim: subtitle).font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary).lineLimit(1)
                 }
-                Spacer(minLength: 0)
+                Text(verbatim: showsPreview ? notice.body : String(localized: "New message"))
+                    .font(.system(size: 13))
+                    .foregroundStyle(.white.opacity(0.85))
+                    .lineLimit(3)
+                    .multilineTextAlignment(.leading)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .contentShape(.rect)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            CardButton("Open", action: open)
         }
-        .buttonStyle(.plain)
-        .help("Open the app")
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(.rect)
+        .onTapGesture(perform: open)
     }
 
     private func open() {

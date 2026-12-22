@@ -1,6 +1,7 @@
 import AppKit
 import NesosKit
 import Observation
+import QuickLookThumbnailing
 import SwiftUI
 
 public final class TransfersFeature: IslandFeature {
@@ -22,8 +23,8 @@ public final class TransfersFeature: IslandFeature {
         guard let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first else { return }
         for await event in TransferMonitor.events(in: downloads) {
             switch event {
-            case let .started(id, name, url, kind, fraction):
-                model.transfers.append(Transfer(id: id, name: name, url: url, kind: kind, fraction: fraction))
+            case let .started(id, name, url, kind, fraction, bytes):
+                model.transfers.append(Transfer(id: id, name: name, url: url, kind: kind, fraction: fraction, bytes: bytes, firstFraction: fraction))
             case let .progressed(id, fraction):
                 if let index = model.transfers.firstIndex(where: { $0.id == id }) {
                     model.transfers[index].fraction = fraction
@@ -49,6 +50,18 @@ struct Transfer: Identifiable {
     let url: URL?
     let kind: TransferKind
     var fraction: Double
+    var bytes: Int64?
+    var started = Date.now
+    /// Where it was when it was first seen, which is not always zero.
+    var firstFraction = 0.0
+
+    /// From its average so far. Nil until that means something.
+    func pace(at now: Date = .now) -> (bytesPerSecond: Double?, secondsLeft: Double)? {
+        let elapsed = now.timeIntervalSince(started), done = fraction - firstFraction
+        guard elapsed >= 2, done > 0.001, fraction < 1 else { return nil }
+        let speed = done / elapsed
+        return (bytes.map { Double($0) * speed }, (1 - fraction) / speed)
+    }
 
     var tint: Color { kind == .receiving ? .cyan : .blue }
     var systemImage: String { kind == .receiving ? AirDrop.systemImage : "arrow.down" }
@@ -58,6 +71,11 @@ struct Transfer: Identifiable {
 final class TransfersModel {
     var transfers: [Transfer] = []
     @ObservationIgnored var isPresented = false
+
+    var pageHeight: CGFloat? {
+        transfers.count < 2 ? CardHeight.rowWithGauge
+            : CardHeight.list(min(transfers.count, 3), rowHeight: TransferList.rowHeight, spacing: 10, padding: 6) + (transfers.count > 3 ? 20 : 0)
+    }
 
     var overall: Double {
         guard !transfers.isEmpty else { return 0 }
@@ -75,6 +93,7 @@ private extension IslandActivity {
         } expanded: {
             TransferList(model: model)
         }
+        .fitted(to: model.pageHeight)
         .peek { TransferLine(model: model) }
     }
 
@@ -90,24 +109,20 @@ private extension IslandActivity {
         } trailing: {
             Text("Done")
         } expanded: {
-            HStack(spacing: 14) {
+            ActivityCard(Text(verbatim: transfer.name)) {
+                FilePreview(transfer: transfer)
+            } detail: {
+                Text(transfer.kind == .receiving ? "Received with AirDrop" : "Downloaded")
+            } actions: {
                 if let url = transfer.url {
-                    Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
-                        .resizable().frame(width: 52, height: 52)
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(transfer.name).font(.headline).lineLimit(1)
-                    Text(transfer.kind == .receiving ? "Received with AirDrop" : "Downloaded")
-                        .foregroundStyle(.secondary)
-                }
-                Spacer()
-                if let url = transfer.url {
-                    Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
-                        .buttonStyle(.bordered)
+                    CardButton("Open") { NSWorkspace.shared.open(url) }
+                    RoundButton(systemImage: "folder.fill", help: "Show in Finder", size: 32) {
+                        NSWorkspace.shared.activateFileViewerSelecting([url])
+                    }
                 }
             }
-            .frame(maxHeight: .infinity)
         }
+        .fitted(to: CardHeight.row)
         .peek { Text(verbatim: transfer.name).truncationMode(.middle) }
         .announcing()
         .arriving(with: .wave)
@@ -131,34 +146,97 @@ private struct TransferGlyph: View {
     }
 }
 
+/// What the file looks like. It can be dragged to another app.
+private struct FilePreview: View {
+    let transfer: Transfer
+    @State private var thumbnail: NSImage?
+
+    var body: some View {
+        if let url = transfer.url {
+            Group {
+                if let thumbnail {
+                    Image(nsImage: thumbnail).resizable().scaledToFit().clipShape(.rect(cornerRadius: 5, style: .continuous))
+                } else {
+                    Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable()
+                }
+            }
+            .frame(width: 54, height: 54)
+            .draggable(url)
+            .help("Drag it to another app")
+            .task {
+                let request = QLThumbnailGenerator.Request(
+                    fileAt: url, size: CGSize(width: 54, height: 54), scale: 2, representationTypes: .thumbnail
+                )
+                let image = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request).cgImage
+                thumbnail = image.map { NSImage(cgImage: $0, size: .zero) }
+            }
+        } else {
+            CardIcon(systemImage: transfer.systemImage, tint: transfer.tint)
+        }
+    }
+}
+
+private struct TransferDetail: View {
+    let transfer: Transfer
+
+    var body: some View {
+        if let pace = transfer.pace() {
+            let left = Duration.seconds(pace.secondsLeft.rounded(.up))
+                .formatted(.units(allowed: [.hours, .minutes, .seconds], width: .abbreviated, maximumUnitCount: 1))
+            if let speed = pace.bytesPerSecond {
+                Text("\(Int64(speed).formatted(.byteCount(style: .file)))/s · \(left) left")
+            } else {
+                Text("\(left) left")
+            }
+        } else {
+            Text(transfer.kind == .receiving ? "Receiving with AirDrop" : transfer.kind == .copying ? "Copying…" : "Downloading…")
+        }
+    }
+}
+
 private struct TransferList: View {
+    static let rowHeight: CGFloat = 34
+
     let model: TransfersModel
 
     var body: some View {
-        VStack(spacing: 12) {
-            ForEach(model.transfers.prefix(3)) { transfer in
-                HStack(spacing: 12) {
-                    Image(systemName: transfer.systemImage)
-                        .foregroundStyle(transfer.tint)
-                        .frame(width: 20)
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text(transfer.name)
-                            .font(.system(size: 13, weight: .semibold))
-                            .lineLimit(1)
-                            .truncationMode(.middle)
-                        LevelGauge(value: transfer.fraction, tint: transfer.tint)
-                    }
-                    Text(transfer.fraction, format: .percent.precision(.fractionLength(0)))
-                        .font(.system(size: 12, weight: .semibold))
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .frame(width: 40, alignment: .trailing)
+        if model.transfers.count == 1, let transfer = model.transfers.first {
+            ActivityCard(Text(verbatim: transfer.name)) {
+                CardIcon(systemImage: transfer.systemImage, tint: transfer.tint)
+            } detail: {
+                TransferDetail(transfer: transfer).monospacedDigit()
+            } actions: {
+                CardFigure(Text(transfer.fraction, format: .percent.precision(.fractionLength(0))), tint: transfer.tint)
+            } footer: {
+                LevelGauge(value: transfer.fraction, tint: transfer.tint)
+            }
+        } else {
+            VStack(spacing: 10) {
+                ForEach(model.transfers.prefix(3)) { row($0).frame(height: Self.rowHeight) }
+                if model.transfers.count > 3 {
+                    Text("+\(model.transfers.count - 3) more").font(.system(size: 11)).foregroundStyle(.secondary).frame(height: 10)
                 }
             }
-            if model.transfers.count > 3 {
-                Text("+\(model.transfers.count - 3) more").font(.caption).foregroundStyle(.secondary)
-            }
+            .frame(maxHeight: .infinity)
         }
-        .frame(maxHeight: .infinity)
+    }
+
+    private func row(_ transfer: Transfer) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: transfer.systemImage).foregroundStyle(transfer.tint).frame(width: 20)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack {
+                    Text(verbatim: transfer.name).font(.system(size: 13, weight: .semibold)).lineLimit(1).truncationMode(.middle)
+                    Spacer(minLength: 8)
+                    TransferDetail(transfer: transfer).font(.system(size: 11)).foregroundStyle(.white.opacity(0.6)).fixedSize()
+                }
+                LevelGauge(value: transfer.fraction, tint: transfer.tint)
+            }
+            Text(transfer.fraction, format: .percent.precision(.fractionLength(0)))
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 40, alignment: .trailing)
+        }
+        .monospacedDigit()
     }
 }

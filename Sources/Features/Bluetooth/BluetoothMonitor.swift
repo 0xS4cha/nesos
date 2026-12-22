@@ -2,7 +2,17 @@ import Foundation
 import IOBluetooth
 
 struct BluetoothDeviceInfo: Equatable, Sendable {
-    enum Kind: Sendable { case airpods, airpodsPro, airpodsMax, headphones, speaker, keyboard, mouse, gameController, other }
+    enum Kind: Sendable {
+        case airpods, airpodsPro, airpodsMax, headphones, speaker, keyboard, mouse, gameController, other
+
+        /// The ones that can be let go in a click. Without its mouse, a Mac may not be able to undo it.
+        var isAudio: Bool {
+            switch self {
+            case .airpods, .airpodsPro, .airpodsMax, .headphones, .speaker: true
+            case .keyboard, .mouse, .gameController, .other: false
+            }
+        }
+    }
 
     let address: String
     let name: String
@@ -71,6 +81,11 @@ final class BluetoothMonitor: NSObject {
     @objc private func disconnected(_ notification: IOBluetoothUserNotification, device: IOBluetoothDevice) {
         notification.unregister()
         continuation?.yield(.disconnected(Self.info(for: device)))
+    }
+
+    /// Closing the connection waits for the device, so it stays off the main thread.
+    static func disconnect(_ address: String) {
+        Task.detached { _ = IOBluetoothDevice(addressString: address)?.closeConnection() }
     }
 
     static func info(for device: IOBluetoothDevice) -> BluetoothDeviceInfo {

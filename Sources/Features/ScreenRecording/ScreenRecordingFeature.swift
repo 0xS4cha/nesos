@@ -42,22 +42,15 @@ private extension IslandActivity {
         } trailing: {
             ElapsedText(since: start)
         } expanded: {
-            HStack(spacing: 16) {
-                Image(systemName: "record.circle")
-                    .font(.system(size: 40))
-                    .foregroundStyle(.red)
+            ActivityCard(Text("Screen Recording")) {
+                CardIcon(systemImage: "record.circle", tint: .red)
                     .symbolEffect(.pulse, options: .repeating)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Screen Recording").font(.system(size: 16, weight: .semibold))
-                    Text("Your screen is being recorded or shared").foregroundStyle(.secondary)
-                }
-                Spacer()
-                Text(start, style: .timer)
-                    .font(.system(size: 30, weight: .light))
-                    .monospacedDigit()
-                    .foregroundStyle(.red)
+            } detail: {
+                Text("Your screen is being recorded or shared")
+            } actions: {
+                CardFigure(Text(start, style: .timer), tint: .red)
             }
-            .frame(maxHeight: .infinity)
         }
+        .fitted(to: CardHeight.row)
     }
 }

@@ -69,6 +69,7 @@ private extension IslandActivity {
         } expanded: {
             DeviceDetails(device: device, connected: connected)
         }
+        .fitted(to: CardHeight.row)
         .peek { Text(verbatim: device.name) }
         .announcing()
     }
@@ -79,23 +80,23 @@ private struct DeviceDetails: View {
     let connected: Bool
 
     var body: some View {
-        HStack(spacing: 18) {
-            Image(systemName: device.systemImage)
-                .font(.system(size: 42))
-                .frame(width: 60)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(device.name).font(.system(size: 16, weight: .semibold)).lineLimit(1)
-                Text(connected ? "Connected" : "Disconnected").foregroundStyle(.secondary)
-            }
-            Spacer()
-            HStack(spacing: 14) {
+        ActivityCard(Text(verbatim: device.name)) {
+            CardIcon(systemImage: device.systemImage, tint: connected ? .blue : .gray)
+        } detail: {
+            Text(connected ? "Connected" : "Disconnected")
+        } actions: {
+            HStack(spacing: 10) {
                 level(device.left, "L")
                 level(device.right, "R")
                 level(device.single, nil)
                 level(device.caseLevel, "Case")
             }
+            .fixedSize()
+            .padding(.trailing, 4)
+            if connected, device.kind.isAudio {
+                RoundButton(systemImage: "xmark", help: "Disconnect", size: 34) { BluetoothMonitor.disconnect(device.address) }
+            }
         }
-        .frame(maxHeight: .infinity)
     }
 
     @ViewBuilder

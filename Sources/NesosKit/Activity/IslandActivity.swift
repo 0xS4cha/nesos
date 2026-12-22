@@ -9,11 +9,12 @@ public struct IslandActivity {
     public var compactWidth: CGFloat?
     public let leading: AnyView
     public let trailing: AnyView
-    public let expanded: AnyView?
+    public private(set) var expanded: AnyView?
     public private(set) var bubble: AnyView?
     public private(set) var stop: (() -> Void)?
     public private(set) var showsOnLockScreen = true
-    public private(set) var expandedHeight: CGFloat?
+    private var fittedHeight: (() -> CGFloat?)?
+    public var expandedHeight: CGFloat? { fittedHeight?() }
     public private(set) var heroes: [IslandHero] = []
     public private(set) var peek: AnyView?
     public private(set) var effect: IslandEffect?
@@ -76,10 +77,17 @@ public struct IslandActivity {
         return copy
     }
 
-    /// Makes the open island shorter than usual while it shows this activity.
-    public func fitted(to height: CGFloat) -> Self {
+    /// Makes the open island shorter than usual while it shows this activity. Read again when what it depends on changes.
+    public func fitted(to height: @autoclosure @escaping () -> CGFloat?) -> Self {
         var copy = self
-        copy.expandedHeight = height
+        copy.fittedHeight = height
+        return copy
+    }
+
+    /// Replaces the page of the open island.
+    public func expanding(@ViewBuilder _ content: () -> some View) -> Self {
+        var copy = self
+        copy.expanded = AnyView(content())
         return copy
     }
 

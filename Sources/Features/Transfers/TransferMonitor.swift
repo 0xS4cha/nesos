@@ -7,7 +7,7 @@ nonisolated enum TransferKind: Sendable {
 }
 
 nonisolated enum TransferEvent: Sendable {
-    case started(id: UUID, name: String, url: URL?, kind: TransferKind, fraction: Double)
+    case started(id: UUID, name: String, url: URL?, kind: TransferKind, fraction: Double, bytes: Int64?)
     case progressed(id: UUID, fraction: Double)
     case ended(id: UUID, completed: Bool)
 }
@@ -28,7 +28,8 @@ nonisolated enum TransferMonitor {
                     name: url?.lastPathComponent ?? progress.localizedDescription ?? "File",
                     url: url,
                     kind: kind,
-                    fraction: progress.fractionCompleted
+                    fraction: progress.fractionCompleted,
+                    bytes: progress.kind == .file && progress.totalUnitCount > 0 ? progress.totalUnitCount : nil
                 ))
                 let observation = progress.observe(\.fractionCompleted) { progress, _ in
                     continuation.yield(.progressed(id: id, fraction: progress.fractionCompleted))

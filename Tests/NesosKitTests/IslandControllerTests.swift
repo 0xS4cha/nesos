@@ -53,6 +53,23 @@ struct IslandControllerTests {
         #expect(controller.current == nil)
     }
 
+    @Test func aCardStaysWhileItIsOpen() async throws {
+        controller.present(activity("a", lifetime: .transient(.milliseconds(20))), from: "one")
+        controller.expand()
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(controller.current != nil, "its buttons must not go away under the pointer")
+        controller.toggleExpanded()
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(controller.current == nil)
+    }
+
+    @Test func aCardThatComesInAnOpenIslandStillGoes() async throws {
+        controller.expand()
+        controller.present(activity("a", lifetime: .transient(.milliseconds(20))), from: "one")
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(controller.current == nil)
+    }
+
     @Test func clickModeIgnoresHoverButClosesOnLeave() async throws {
         controller.expandsOnHover = false
         controller.setHovering(true)

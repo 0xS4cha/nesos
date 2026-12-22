@@ -8,6 +8,12 @@ public protocol IslandFeature: AnyObject {
 
     func makeHomeWidget() -> AnyView?
 
+    /// What the home widget needs of the open island. Nil takes it all.
+    var pageHeight: CGFloat? { get }
+
+    /// True while the home widget has nothing to show: the island skips its page.
+    var isPageIdle: Bool { get }
+
     /// For a feature with several pages. By default, its home widget is the only one.
     func makeHomePages() -> [HomePage]
 
@@ -36,8 +42,10 @@ public protocol IslandFeature: AnyObject {
 public extension IslandFeature {
     func makeHomeWidget() -> AnyView? { nil }
     func makeHomePages() -> [HomePage] {
-        makeHomeWidget().map { [HomePage(id: descriptor.id, title: descriptor.name, systemImage: descriptor.systemImage, view: $0)] } ?? []
+        makeHomeWidget().map { [HomePage(id: descriptor.id, title: descriptor.name, systemImage: descriptor.systemImage, view: $0, height: pageHeight, isIdle: isPageIdle)] } ?? []
     }
+    var pageHeight: CGFloat? { nil }
+    var isPageIdle: Bool { false }
     func makeHomeTiles() -> [HomeTile] { [] }
     func makeLockItems() -> [LockItem] { [] }
     func makeSettingsView() -> AnyView? { nil }

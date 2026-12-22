@@ -44,6 +44,7 @@ extension IslandActivity {
         } expanded: {
             UpdateCard(model: model)
         }
+        .fitted(to: model.pageHeight)
         .hiddenOnLockScreen()
     }
 }
@@ -71,21 +72,20 @@ private struct UpdateCard: View {
             HStack(spacing: 14) {
                 Image(nsImage: NSApplication.shared.applicationIconImage)
                     .resizable()
-                    .frame(width: 44, height: 44)
+                    .frame(width: 54, height: 54)
                 VStack(alignment: .leading, spacing: 3) {
-                    title.font(.system(size: 15, weight: .semibold)).lineLimit(1)
+                    title.font(.system(size: 17, weight: .semibold)).lineLimit(1)
                     detail
                         .font(.system(size: 12))
                         .foregroundStyle(.white.opacity(0.6))
                         .lineLimit(3)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                if model.isWaiting { ProgressView().controlSize(.small).frame(width: 34) }
             }
-            Spacer(minLength: 0)
             footer
         }
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     @ViewBuilder
@@ -145,7 +145,26 @@ private struct UpdateCard: View {
         case .preparing(_, let progress):
             LevelGauge(value: progress, tint: .blue)
         case .installing, .checking, .idle, .upToDate:
-            ProgressView().controlSize(.small).frame(maxWidth: .infinity)
+            EmptyView()
+        }
+    }
+}
+
+private extension UpdatesModel {
+    /// Busy, with no progress to give.
+    var isWaiting: Bool {
+        switch status {
+        case .installing, .checking, .idle, .upToDate: true
+        case .available, .downloading, .preparing, .failed, .replaced: false
+        }
+    }
+
+    var pageHeight: CGFloat {
+        switch status {
+        case .installing, .checking, .idle, .upToDate: CardHeight.row
+        case .downloading, .preparing: CardHeight.rowWithGauge
+        case .available(let release): release.highlights.count > 2 ? 146 : 130
+        case .failed, .replaced: 136
         }
     }
 }

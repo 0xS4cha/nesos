@@ -113,23 +113,25 @@ private struct BuildCard: View {
     }
 }
 
+private extension GitHubModel {
+    var isFailing: Bool { if case .failed = status { true } else { false } }
+
+    var emptyText: LocalizedStringKey {
+        switch status {
+        case .failed(.signedOut): "Sign in first: gh auth login"
+        case .failed: "Could not reach GitHub"
+        case .off, .connecting: "Connecting…"
+        case .connected: "Your next push shows here."
+        }
+    }
+}
+
 struct BuildsPage: View {
     let model: GitHubModel
 
     var body: some View {
         if model.builds.isEmpty {
-            VStack(spacing: 6) {
-                Image(systemName: "checkmark.seal").font(.system(size: 26))
-                switch model.status {
-                case .failed(.signedOut): Text("Sign in first: gh auth login")
-                case .failed: Text("Could not reach GitHub")
-                case .off, .connecting: Text("Connecting…")
-                case .connected: Text("Your next push shows here.")
-                }
-            }
-            .font(.system(size: 13))
-            .foregroundStyle(.white.opacity(0.5))
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            EmptyPage(systemImage: model.isFailing ? "exclamationmark.triangle" : "checkmark.seal", text: model.emptyText)
         } else {
             ScrollView {
                 VStack(spacing: 6) {

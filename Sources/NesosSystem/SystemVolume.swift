@@ -7,6 +7,12 @@ nonisolated public struct VolumeLevel: Equatable, Sendable {
     public var isMuted: Bool
 }
 
+nonisolated public struct AudioOutput: Identifiable, Equatable, Sendable {
+    public let id: AudioObjectID
+    public let name: String
+    public let systemImage: String
+}
+
 nonisolated public enum SystemVolume {
     public static func updates() -> AsyncStream<VolumeLevel> {
         AsyncStream { continuation in
@@ -36,6 +42,37 @@ nonisolated public enum SystemVolume {
         guard let device = defaultDevice() else { return }
         var flag = UInt32(muted ? 1 : 0)
         set(device, VolumeObserver.muteAddress, to: &flag)
+    }
+
+    /// Where macOS can play sound.
+    public static func outputs() -> [AudioOutput] {
+        CaptureDevices.objects(kAudioHardwarePropertyDevices).compactMap { device in
+            var canBeDefault = CaptureDevices.address(kAudioDevicePropertyDeviceCanBeDefaultDevice, scope: kAudioDevicePropertyScopeOutput)
+            var flag = UInt32(0), size = UInt32(MemoryLayout<UInt32>.size)
+            let transport = CaptureDevices.value(kAudioDevicePropertyTransportType, of: device, default: UInt32(0))
+            guard AudioObjectGetPropertyData(device, &canBeDefault, 0, nil, &size, &flag) == noErr, flag != 0,
+                  // Those that Nesos makes to change the volume of one app are among them.
+                  transport != kAudioDeviceTransportTypeAggregate,
+                  let name = CaptureDevices.string(kAudioObjectPropertyName, of: device) else { return nil }
+            return AudioOutput(id: device, name: name, systemImage: symbol(for: transport))
+        }
+    }
+
+    public static var currentOutput: AudioObjectID? { defaultDevice() }
+
+    public static func select(_ output: AudioOutput) {
+        var id = output.id
+        set(AudioObjectID(kAudioObjectSystemObject), VolumeObserver.defaultDeviceAddress, to: &id)
+    }
+
+    private static func symbol(for transport: UInt32) -> String {
+        switch transport {
+        case kAudioDeviceTransportTypeBuiltIn: "laptopcomputer"
+        case kAudioDeviceTransportTypeBluetooth, kAudioDeviceTransportTypeBluetoothLE: "headphones"
+        case kAudioDeviceTransportTypeHDMI, kAudioDeviceTransportTypeDisplayPort: "display"
+        case kAudioDeviceTransportTypeAirPlay: "airplayaudio"
+        default: "hifispeaker.fill"
+        }
     }
 
     static func defaultDevice() -> AudioObjectID? {

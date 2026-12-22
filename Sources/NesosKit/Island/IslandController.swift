@@ -16,10 +16,14 @@ public final class IslandController: ActivitySink {
     public private(set) var isExpanded = false {
         didSet {
             if isExpanded, blocksExpansion { isExpanded = false }
+            if isExpanded != oldValue { openedOn = isExpanded ? current?.id : nil }
             if !isExpanded, focused != nil { focused = nil }
             if isPeeking { isPeeking = false }
         }
     }
+
+    /// What the island was opened for. Its page stays while someone uses it.
+    @ObservationIgnored private var openedOn: ActivityID?
 
     @ObservationIgnored public var blocksExpansion = false {
         didSet {
@@ -293,6 +297,7 @@ public final class IslandController: ActivitySink {
         guard case .transient(let duration) = lifetime else { return }
         expirations[id] = Task { [weak self] in
             try? await Task.sleep(for: duration)
+            while !Task.isCancelled, self?.openedOn == id { try? await Task.sleep(for: .milliseconds(200)) }
             guard !Task.isCancelled else { return }
             self?.dismiss(id)
         }

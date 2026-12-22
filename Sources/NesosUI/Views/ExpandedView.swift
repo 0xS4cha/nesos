@@ -24,30 +24,31 @@ struct ExpandedView: View {
         let id: FeatureID
         let systemImage: String
         let view: AnyView
+        var height: CGFloat?
     }
 
     private var pages: [Page] {
         var pages: [Page] = []
         if let current, let expanded = current.activity.expanded {
             let feature = current.id.feature
-            pages.append(Page(id: feature, systemImage: host.descriptor(for: feature)?.systemImage ?? "circle", view: expanded))
+            pages.append(Page(id: feature, systemImage: host.descriptor(for: feature)?.systemImage ?? "circle", view: expanded, height: current.activity.expandedHeight))
         }
         let home = host.pages(isEditing: isEditingHome, height: geometry.expandedContentSize.height)
         for id in PageArrangement(order: pageOrder, hidden: hiddenPages, shown: shownPages).visible(home.map(\.id)) where !pages.contains(where: { $0.id == id }) {
-            guard let page = home.first(where: { $0.id == id }) else { continue }
-            pages.append(Page(id: page.id, systemImage: page.systemImage, view: page.view))
+            guard let page = home.first(where: { $0.id == id }), !page.isIdle else { continue }
+            pages.append(Page(id: page.id, systemImage: page.systemImage, view: page.view, height: page.height))
         }
         if let first = current?.activity.page {
             if let index = pages.firstIndex(where: { $0.id == first }) {
                 pages.insert(pages.remove(at: index), at: 0)
             } else if let page = home.first(where: { $0.id == first }) {
-                pages.insert(Page(id: page.id, systemImage: page.systemImage, view: page.view), at: 0)
+                pages.insert(Page(id: page.id, systemImage: page.systemImage, view: page.view, height: page.height), at: 0)
             }
         }
         return pages
     }
 
-    private func fittingHeight(_ selected: FeatureID?) -> CGFloat? {
+    private func fittingHeight(_ selected: FeatureID?, in pages: [Page]) -> CGFloat? {
         guard !isDraggingFiles else { return nil }
         if selected == PageArrangement.home {
             guard !isEditingHome.wrappedValue else { return nil }
@@ -55,8 +56,7 @@ struct ExpandedView: View {
                 rows: HomeBoard(home).rowCount(available: host.availableTiles), in: geometry.expandedContentSize.height
             )
         }
-        guard let current, selected == current.id.feature else { return nil }
-        return current.activity.expandedHeight
+        return pages.first { $0.id == selected }?.height
     }
 
     var body: some View {
@@ -86,7 +86,16 @@ struct ExpandedView: View {
                     Text(Date.now, style: .time)
                         .font(.system(size: 44, weight: .semibold, design: .rounded))
                 } else {
-                    PagedView(pages: pages, selection: $selection)
+                    PagedView(
+                        pages: pages.map { page in
+                            var page = page
+                            page.height = fittingHeight(page.id, in: pages)
+                            return page
+                        },
+                        selection: $selection,
+                        fullHeight: geometry.expandedContentSize.height,
+                        footer: isEditing ? 8 : Self.footerHeight
+                    )
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -98,7 +107,7 @@ struct ExpandedView: View {
             .padding(.bottom, 4)
         }
         .foregroundStyle(.white)
-        .onChange(of: fittingHeight(selected), initial: true) { _, height in contentHeight.wrappedValue = height }
+        .onChange(of: fittingHeight(selected, in: pages), initial: true) { _, height in contentHeight.wrappedValue = height }
         .onAppear {
             let page = ProcessInfo.processInfo.environment["NESOS_PAGE"].map { FeatureID($0) }
             selection = pages.first { $0.id == page }?.id ?? pages.first?.id
@@ -144,6 +153,11 @@ private struct EditButton: View {
 private struct PagedView: View {
     let pages: [ExpandedView.Page]
     @Binding var selection: FeatureID?
+    /// The most a page can take. The scroll view keeps this height whatever the island does: resized while it moves
+    /// to a page, it would stop on the next one.
+    let fullHeight: CGFloat
+    /// What the island keeps under the pages.
+    let footer: CGFloat
 
     var body: some View {
         ScrollView(.horizontal) {
@@ -152,6 +166,9 @@ private struct PagedView: View {
                     page.view
                         .padding(.horizontal, 26)
                         .containerRelativeFrame(.horizontal)
+                        .frame(height: max(min(page.height ?? fullHeight, fullHeight) - footer, 0))
+                        .animation(IslandAnimation.content, value: page.height)
+                        .frame(maxHeight: .infinity, alignment: .top)
                         .id(page.id)
                 }
             }
@@ -162,6 +179,8 @@ private struct PagedView: View {
         .scrollIndicators(.never)
         // Heroes start above the page.
         .scrollClipDisabled()
+        .frame(height: max(fullHeight - footer, 0))
+        .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
     }
 }
 

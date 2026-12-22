@@ -22,6 +22,14 @@ public final class GitHubFeature: IslandFeature {
         AnyView(BuildsPage(model: model))
     }
 
+    public var pageHeight: CGFloat? { CardHeight.list(model.builds.count, rowHeight: 30, spacing: 6, padding: 6) }
+
+    /// A failure stays, to say what to do about it.
+    public var isPageIdle: Bool {
+        if case .failed = model.status { return false }
+        return model.builds.isEmpty
+    }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(GitHubSettings(model: model))
     }

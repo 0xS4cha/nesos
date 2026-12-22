@@ -15,24 +15,27 @@ public struct RoundButton: View {
     let systemImage: String
     let help: LocalizedStringKey
     let size: CGFloat
+    let tint: Color?
     let action: () -> Void
 
     @State private var isHovering = false
 
-    public init(systemImage: String, help: LocalizedStringKey, size: CGFloat = 30, action: @escaping () -> Void) {
+    public init(systemImage: String, help: LocalizedStringKey, size: CGFloat = 30, tint: Color? = nil, action: @escaping () -> Void) {
         self.systemImage = systemImage
         self.help = help
         self.size = size
+        self.tint = tint
         self.action = action
     }
 
     public var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
+                .contentTransition(.symbolEffect(.replace))
                 .font(.system(size: size * 0.38, weight: .bold))
-                .foregroundStyle(.white.opacity(isHovering ? 1 : 0.7))
+                .foregroundStyle(tint == nil ? .white.opacity(isHovering ? 1 : 0.7) : .white)
                 .frame(width: size, height: size)
-                .background(.white.opacity(isHovering ? 0.22 : 0.12), in: .circle)
+                .background(tint?.opacity(isHovering ? 1 : 0.85) ?? .white.opacity(isHovering ? 0.22 : 0.12), in: .circle)
                 .contentShape(.circle)
         }
         .buttonStyle(PressStyle())

@@ -49,6 +49,8 @@ public final class TimerFeature: IslandFeature {
         AnyView(TimerPage(state: state) { [send] in send.yield($0) })
     }
 
+    public var pageHeight: CGFloat? { state.end == nil ? nil : CardHeight.rowWithGauge }
+
     public func makeHomeTiles() -> [HomeTile] {
         [HomeTile(id: "timer", title: String(localized: "Timer"), systemImage: "timer") { [state, send] size in
             TimerTile(state: state, size: size) { send.yield($0) }
@@ -144,8 +146,9 @@ public final class TimerFeature: IslandFeature {
         } trailing: {
             CountdownText(until: end, isQuiet: true).fixedSize().islandHero("timer.digits")
         } expanded: { [send] in
-            RunningTimerView(end: end) { send.yield($0) }
+            RunningTimerView(start: start, end: end) { send.yield($0) }
         }
+        .fitted(to: CardHeight.rowWithGauge)
         .hero("timer.digits") { phase in
             CountdownText(until: end)
                 .font(.system(size: phase.mix(13, 52), weight: phase.progress < 0.35 ? .semibold : phase.progress < 0.7 ? .regular : .light))
@@ -258,7 +261,7 @@ private struct TimerPage: View {
 
     var body: some View {
         if let end = state.end {
-            RunningTimerView(end: end, send: send)
+            RunningTimerView(start: state.start, end: end, send: send)
         } else {
             TimerSetupView { send(.start(minutes: $0)) }
         }
@@ -266,20 +269,33 @@ private struct TimerPage: View {
 }
 
 private struct RunningTimerView: View {
+    let start: Date
     let end: Date
     let send: (TimerFeature.Command) -> Void
 
     var body: some View {
-        HStack(alignment: .center, spacing: 14) {
-            CapsuleButton(title: "Stop", tint: .red) { send(.cancel) }
-            Spacer()
-            StepButton(systemImage: "minus") { send(.adjust(seconds: -60)) }
-            CountdownText(until: end)
-                .font(.system(size: 52, weight: .light))
-                .foregroundStyle(TimerFeature.tint)
-                .fixedSize()
-                .islandHero("timer.digits")
-            StepButton(systemImage: "plus") { send(.adjust(seconds: 60)) }
+        VStack(spacing: 8) {
+            HStack(alignment: .center, spacing: 14) {
+                CapsuleButton(title: "Stop", tint: .red) { send(.cancel) }
+                Text("Ends at \(end.formatted(date: .omitted, time: .shortened))")
+                    .font(.system(size: 13))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .lineLimit(2)
+                Spacer(minLength: 0)
+                StepButton(systemImage: "minus") { send(.adjust(seconds: -60)) }
+                CountdownText(until: end)
+                    .font(.system(size: 52, weight: .light))
+                    .foregroundStyle(TimerFeature.tint)
+                    .fixedSize()
+                    .islandHero("timer.digits")
+                StepButton(systemImage: "plus") { send(.adjust(seconds: 60)) }
+            }
+            .frame(height: 58)
+            TimelineView(.periodic(from: start, by: 1)) { timeline in
+                LevelGauge(
+                    value: end.timeIntervalSince(timeline.date) / max(end.timeIntervalSince(start), 1), tint: TimerFeature.tint
+                )
+            }
         }
         .frame(maxHeight: .infinity)
     }
@@ -312,7 +328,7 @@ private struct TimerSetupView: View {
         VStack(spacing: 10) {
             TimerRuler(minutes: $minutes, tint: TimerFeature.tint)
             HStack(alignment: .center, spacing: 12) {
-                CapsuleButton(title: "Start Timer", tint: TimerFeature.tint) { start(minutes) }
+                CapsuleButton(title: "Start", tint: TimerFeature.tint) { start(minutes) }
                 Spacer()
                 StepButton(systemImage: "minus") { minutes = max(minutes - 1, 1) }
                 Text(Duration.seconds(minutes * 60).formatted(.time(pattern: .hourMinuteSecond)))

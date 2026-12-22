@@ -16,7 +16,7 @@ extension IslandActivity {
         .peek { Text(verbatim: model.ordered.filter(\.state.isLive).map(\.folder).joined(separator: ", ")) }
         .mood(model.sessions.contains { $0.state == .working } ? .typing : nil)
         .hiddenOnLockScreen()
-        .fitted(to: count < 2 ? 94 : min(24 + CGFloat(count) * 44, 176))
+        .fitted(to: ClaudePage.height(for: count))
     }
 
     static func claudeNotice(_ session: ClaudeSession, model: ClaudeModel) -> Self {
@@ -112,14 +112,14 @@ private struct ClaudeTrailing: View {
 struct ClaudePage: View {
     let model: ClaudeModel
 
+    static func height(for count: Int) -> CGFloat {
+        CardHeight.list(count, rowHeight: 40, spacing: 4, padding: 2)
+    }
+
     var body: some View {
         let sessions = model.ordered
         if sessions.isEmpty {
-            VStack(spacing: 10) {
-                ClaudeBurst().frame(width: 30, height: 30)
-                Text("No Claude Code session").font(.system(size: 13)).foregroundStyle(.white.opacity(0.6))
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            EmptyPage(systemImage: "sparkles", text: "No Claude Code session")
         } else if sessions.count == 1 {
             SessionRow(session: sessions[0], isLarge: true)
                 .frame(maxHeight: .infinity)

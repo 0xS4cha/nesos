@@ -14,37 +14,8 @@ nonisolated enum CallMonitor {
         State(
             microphoneInUse: CaptureDevices.microphoneInUse,
             cameraInUse: CaptureDevices.cameraInUse,
-            isMuted: defaultInput().map(isMuted) ?? false
+            isMuted: SystemMicrophone.isMuted
         )
-    }
-
-    private static func address(_ selector: AudioObjectPropertySelector, scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal) -> AudioObjectPropertyAddress {
-        AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
-    }
-
-    static func defaultInput() -> AudioDeviceID? {
-        var address = address(kAudioHardwarePropertyDefaultInputDevice)
-        var device = AudioDeviceID(0)
-        var size = UInt32(MemoryLayout<AudioDeviceID>.size)
-        let status = AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &address, 0, nil, &size, &device)
-        return status == noErr && device != 0 ? device : nil
-    }
-
-    private static func isMuted(_ device: AudioDeviceID) -> Bool {
-        var address = address(kAudioDevicePropertyMute, scope: kAudioDevicePropertyScopeInput)
-        var muted: UInt32 = 0
-        var size = UInt32(MemoryLayout<UInt32>.size)
-        return AudioObjectGetPropertyData(device, &address, 0, nil, &size, &muted) == noErr && muted != 0
-    }
-
-    @discardableResult
-    static func setMuted(_ muted: Bool) -> Bool {
-        guard let device = defaultInput() else { return false }
-        var address = address(kAudioDevicePropertyMute, scope: kAudioDevicePropertyScopeInput)
-        var settable: DarwinBoolean = false
-        guard AudioObjectIsPropertySettable(device, &address, &settable) == noErr, settable.boolValue else { return false }
-        var value: UInt32 = muted ? 1 : 0
-        return AudioObjectSetPropertyData(device, &address, 0, nil, UInt32(MemoryLayout<UInt32>.size), &value) == noErr
     }
 
     static let callApps = [

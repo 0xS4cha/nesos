@@ -7,12 +7,18 @@ public struct HomePage: Identifiable {
     public let title: String
     public let systemImage: String
     public let view: AnyView
+    /// What the page needs of the island. Nil takes it all.
+    public let height: CGFloat?
+    /// Nothing to show for now: the island skips the page, and Settings still lists it.
+    public let isIdle: Bool
 
-    public init(id: FeatureID, title: String, systemImage: String, view: AnyView) {
+    public init(id: FeatureID, title: String, systemImage: String, view: AnyView, height: CGFloat? = nil, isIdle: Bool = false) {
         self.id = id
         self.title = title
         self.systemImage = systemImage
         self.view = view
+        self.height = height
+        self.isIdle = isIdle
     }
 }
 

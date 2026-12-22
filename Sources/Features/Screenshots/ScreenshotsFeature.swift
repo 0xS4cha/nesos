@@ -21,6 +21,8 @@ public final class ScreenshotsFeature: IslandFeature {
         AnyView(ScreenshotsPage(model: model))
     }
 
+    public var pageHeight: CGFloat? { model.shots.isEmpty ? CardHeight.row : 150 }
+
     public func run(in context: IslandContext) async {
         for await url in ScreenshotWatcher.newCaptures() {
             let shot = await model.add(url)
@@ -139,9 +141,9 @@ private struct ScreenshotsPage: View {
 
     var body: some View {
         if model.shots.isEmpty {
-            Label("Screenshots you take appear here", systemImage: "camera.viewfinder")
-                .foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            EmptyPage(systemImage: "camera.viewfinder", text: "Screenshots you take appear here") {
+                CardButton("Take One") { Self.openScreenshotApp() }
+            }
         } else {
             ScrollView(.horizontal) {
                 HStack(spacing: 12) {
@@ -149,11 +151,16 @@ private struct ScreenshotsPage: View {
                         ShotTile(shot: shot, model: model)
                     }
                 }
-                .padding(.horizontal, 20)
                 .frame(maxHeight: .infinity)
             }
             .scrollIndicators(.never)
         }
+    }
+
+    /// The panel of macOS, as with ⇧⌘5. Nesos needs no permission for it.
+    private static func openScreenshotApp() {
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.screenshot.launcher") else { return }
+        NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
     }
 }
 

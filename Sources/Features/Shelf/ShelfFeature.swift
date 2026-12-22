@@ -28,6 +28,8 @@ public final class ShelfFeature: IslandFeature {
         AnyView(ShelfView(model: model))
     }
 
+    public var pageHeight: CGFloat? { model.items.isEmpty ? CardHeight.row : 140 }
+
     public func makeDropTargets() -> [DropTarget] {
         [
             DropTarget(id: "shelf", title: "Shelf", systemImage: "tray.and.arrow.down.fill", tint: .blue) { [weak self] urls in
@@ -60,9 +62,9 @@ private struct ShelfView: View {
 
     var body: some View {
         if model.items.isEmpty {
-            VStack(spacing: 8) {
+            HStack(spacing: 12) {
                 Image(systemName: "tray.and.arrow.down")
-                    .font(.system(size: 26))
+                    .font(.system(size: 22))
                 Text("Drag files onto the notch to keep them here")
                     .font(.system(size: 13, weight: .medium))
             }

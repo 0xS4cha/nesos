@@ -21,7 +21,7 @@ public final class BrightnessFeature: IslandFeature {
         var previous = DisplayBrightness.builtInDisplay().flatMap(DisplayBrightness.brightness(of:))
         for await value in DisplayBrightness.updates() {
             if let previous, abs(previous - value) < Self.minimumStep { continue }
-            context.present(.level(value: value, systemImage: value < 0.5 ? "sun.min.fill" : "sun.max.fill"))
+            context.present(.level(value: value, systemImage: value < 0.5 ? "sun.min.fill" : "sun.max.fill", adjust: DisplayBrightness.set))
             previous = value
         }
     }

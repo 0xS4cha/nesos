@@ -69,6 +69,8 @@ public final class CalendarFeature: IslandFeature {
         return AnyView(AgendaView(model: model))
     }
 
+    public var pageHeight: CGFloat? { AgendaView.height(for: model.agenda) }
+
     public func makeHomeTiles() -> [HomeTile] {
         guard model.access == .fullAccess else { return [] }
         return [HomeTile(id: "calendar", title: String(localized: "Next event"), systemImage: "calendar") { [model] size in
@@ -111,12 +113,16 @@ public final class CalendarFeature: IslandFeature {
     private func refresh() {
         guard let context else { return }
         let now = Date.now
-        let endOfDay = Calendar.current.startOfDay(for: now).addingTimeInterval(86_400)
-        let predicate = store.predicateForEvents(withStart: now.addingTimeInterval(-3600), end: endOfDay, calendars: nil)
-        model.today = store.events(matching: predicate)
+        let startOfDay = Calendar.current.startOfDay(for: now)
+        let endOfDay = Calendar.current.date(byAdding: .day, value: 1, to: startOfDay) ?? startOfDay.addingTimeInterval(86_400)
+        let endOfTomorrow = Calendar.current.date(byAdding: .day, value: 2, to: startOfDay) ?? endOfDay.addingTimeInterval(86_400)
+        let predicate = store.predicateForEvents(withStart: now.addingTimeInterval(-3600), end: endOfTomorrow, calendars: nil)
+        let events = store.events(matching: predicate)
             .filter { !$0.isAllDay && $0.endDate > now }
             .sorted { $0.startDate < $1.startDate }
             .map(CalendarEvent.init)
+        model.today = events.filter { $0.start < endOfDay }
+        model.tomorrow = events.filter { $0.start >= endOfDay }
 
         let lead = TimeInterval(Self.leadMinutes.value * 60)
         if let next = model.today.first(where: { $0.start.timeIntervalSince(now) <= lead && now.timeIntervalSince($0.start) < 300 }) {
@@ -161,6 +167,19 @@ struct CalendarEvent: Identifiable, Equatable {
 @Observable
 final class CalendarModel {
     var today: [CalendarEvent] = []
+    var tomorrow: [CalendarEvent] = []
+
+    struct Agenda: Equatable {
+        var today: [CalendarEvent]
+        var tomorrow: [CalendarEvent]
+        var isEmpty: Bool { today.isEmpty && tomorrow.isEmpty }
+    }
+
+    /// As much as the page can show. Tomorrow only takes the room that today leaves, title included.
+    var agenda: Agenda {
+        let today = Array(today.prefix(4))
+        return Agenda(today: today, tomorrow: Array(tomorrow.prefix(max(3 - today.count, 0))))
+    }
     var access: EKAuthorizationStatus = .notDetermined
 }
 
@@ -174,6 +193,7 @@ private extension IslandActivity {
         } expanded: {
             UpcomingEvent(event: event)
         }
+        .fitted(to: CardHeight.row)
         .peek { Text(verbatim: event.title) }
         .announcing()
     }
@@ -195,34 +215,28 @@ private struct UpcomingEvent: View {
     let event: CalendarEvent
 
     var body: some View {
-        HStack(spacing: 16) {
-            RoundedRectangle(cornerRadius: 2).fill(event.color).frame(width: 4, height: 50)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(event.title).font(.system(size: 16, weight: .semibold)).lineLimit(1)
-                Text(event.start.formatted(date: .omitted, time: .shortened) + " – " + event.end.formatted(date: .omitted, time: .shortened))
-                    .foregroundStyle(.secondary)
-                StartsIn(date: event.start)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(event.color)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            Spacer()
+        ActivityCard(Text(verbatim: event.title)) {
+            CardIcon(systemImage: event.joinURL == nil ? "calendar" : "video.fill", tint: event.color)
+        } detail: {
+            Text(verbatim: event.start.formatted(date: .omitted, time: .shortened) + " – " + event.end.formatted(date: .omitted, time: .shortened))
+        } actions: {
+            StartsIn(date: event.start)
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(event.color)
+                .fixedSize()
+                .padding(.trailing, 4)
             if let url = event.joinURL {
-                Button {
-                    NSWorkspace.shared.open(url)
-                } label: {
-                    Label("Join", systemImage: "video.fill")
-                        .font(.system(size: 15, weight: .semibold))
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 11)
-                        .background(Color.green, in: .capsule)
-                        .foregroundStyle(.white)
-                }
-                .buttonStyle(.plain)
+                CardButton("Join", systemImage: "video.fill", tint: .green) { NSWorkspace.shared.open(url) }
+            } else {
+                RoundButton(systemImage: "arrow.up.right", help: "Open Calendar", size: 34, action: openCalendar)
             }
         }
-        .frame(maxHeight: .infinity)
     }
+}
+
+private func openCalendar() {
+    guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.iCal") else { return }
+    NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
 }
 
 private struct EventTile: View {
@@ -266,31 +280,61 @@ private struct EventTile: View {
 private struct AgendaView: View {
     let model: CalendarModel
 
+    private static let rowHeight: CGFloat = 28
+    private static let titleHeight: CGFloat = 16
+    private static let spacing: CGFloat = 7
+
+    static func height(for agenda: CalendarModel.Agenda) -> CGFloat {
+        let rows = agenda.today.count + agenda.tomorrow.count
+        return CardHeight.list(rows, rowHeight: rowHeight, spacing: spacing, padding: 6) + (agenda.tomorrow.isEmpty ? 0 : titleHeight + spacing)
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if model.today.isEmpty {
-                Label("Nothing else today", systemImage: "calendar")
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+        let agenda = model.agenda
+        if agenda.isEmpty {
+            EmptyPage(systemImage: "calendar", text: "Nothing else today, nothing tomorrow") {
+                CardButton("Open Calendar", action: openCalendar)
             }
-            ForEach(model.today.prefix(4)) { event in
-                HStack(spacing: 10) {
-                    Capsule().fill(event.color).frame(width: 3, height: 26)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(event.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                        Text(event.start.formatted(date: .omitted, time: .shortened))
-                            .font(.system(size: 11)).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    if let url = event.joinURL {
-                        Button("Join") { NSWorkspace.shared.open(url) }
-                            .buttonStyle(.bordered)
-                            .controlSize(.small)
-                    }
+        } else {
+            VStack(alignment: .leading, spacing: Self.spacing) {
+                ForEach(agenda.today, content: row)
+                if !agenda.tomorrow.isEmpty {
+                    Text("Tomorrow")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.5))
+                        .frame(height: Self.titleHeight)
+                    ForEach(agenda.tomorrow, content: row)
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private func row(_ event: CalendarEvent) -> some View {
+        HStack(spacing: 10) {
+            Capsule().fill(event.color).frame(width: 3, height: 24)
+            Text(event.start, format: .dateTime.hour().minute())
+                .font(.system(size: 12, weight: .medium))
+                .monospacedDigit()
+                .foregroundStyle(.white.opacity(0.6))
+                .frame(minWidth: 40, alignment: .leading)
+            Text(verbatim: event.title).font(.system(size: 14, weight: .semibold)).lineLimit(1)
+            Spacer(minLength: 8)
+            Text(verbatim: Duration.seconds(event.end.timeIntervalSince(event.start)).formatted(.units(allowed: [.hours, .minutes], width: .narrow)))
+                .font(.system(size: 12))
+                .foregroundStyle(.white.opacity(0.5))
+            if let url = event.joinURL {
+                Button { NSWorkspace.shared.open(url) } label: {
+                    Text("Join")
+                        .font(.system(size: 12, weight: .semibold))
+                        .padding(.horizontal, 10)
+                        .frame(height: 24)
+                        .background(.green.opacity(0.85), in: .capsule)
+                }
+                .buttonStyle(PressStyle())
+            }
+        }
+        .frame(height: Self.rowHeight)
     }
 }
 

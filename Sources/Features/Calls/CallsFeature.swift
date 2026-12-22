@@ -1,6 +1,7 @@
 import AppKit
 import ApplicationServices
 import NesosKit
+import NesosSystem
 import SwiftUI
 
 public final class CallsFeature: IslandFeature {
@@ -139,7 +140,7 @@ final class CallModel {
             return
         }
         let muted = !state.isMuted
-        canMute = CallMonitor.setMuted(muted)
+        canMute = SystemMicrophone.setMuted(muted)
         if canMute { state.isMuted = muted }
     }
 
@@ -170,6 +171,7 @@ private extension IslandActivity {
         } expanded: {
             CallPage(model: model)
         }
+        .fitted(to: CardHeight.row)
         .hero("call.icon") { _ in CallIcon(model: model) }
         .peek { Text(verbatim: model.appName) }
     }
@@ -205,37 +207,26 @@ private struct CallPage: View {
     let model: CallModel
 
     var body: some View {
-        HStack(spacing: 16) {
-            Button(action: model.showApp) {
-                CallIcon(model: model).frame(width: 54, height: 54).islandHero("call.icon")
+        ActivityCard(Text(verbatim: model.appName)) {
+            CallIcon(model: model).frame(width: 54, height: 54).islandHero("call.icon")
+        } detail: {
+            HStack(spacing: 8) {
+                ElapsedText(since: model.since).fontWeight(.medium).foregroundStyle(.green)
+                Indicator(systemImage: "mic.fill", isOn: model.state.microphoneInUse && !model.isMuted)
+                Indicator(systemImage: "video.fill", isOn: model.state.cameraInUse)
             }
-            .buttonStyle(.plain)
-            .help("Show the call")
-            VStack(alignment: .leading, spacing: 4) {
-                Text(model.appName).font(.system(size: 16, weight: .semibold))
-                Text(model.since, style: .timer)
-                    .font(.system(size: 13, weight: .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(.green)
-                HStack(spacing: 10) {
-                    Indicator(systemImage: "mic.fill", isOn: model.state.microphoneInUse && !model.isMuted)
-                    Indicator(systemImage: "video.fill", isOn: model.state.cameraInUse)
-                }
+        } actions: {
+            if model.app != nil {
+                RoundButton(systemImage: "arrow.up.right", help: "Show the call", size: 40, action: model.showApp)
             }
-            Spacer()
-            Button(action: model.toggleMute) {
-                Image(systemName: model.isMuted ? "mic.slash.fill" : "mic.fill")
-                    .font(.system(size: 20, weight: .semibold))
-                    .foregroundStyle(model.isMuted ? .white : .black)
-                    .frame(width: 52, height: 52)
-                    .background(model.isMuted ? Color.red : Color.white, in: .circle)
-                    .contentTransition(.symbolEffect(.replace))
-            }
-            .buttonStyle(.plain)
+            RoundButton(
+                systemImage: model.isMuted ? "mic.slash.fill" : "mic.fill",
+                help: model.canMute ? (model.isMuted ? "Unmute" : "Mute") : "This microphone cannot be muted from here",
+                size: 40, tint: model.isMuted ? .red : nil, action: model.toggleMute
+            )
             .disabled(!model.canMute)
-            .help(model.canMute ? (model.isMuted ? "Unmute" : "Mute") : "This microphone cannot be muted from here")
+            .opacity(model.canMute ? 1 : 0.4)
         }
-        .frame(maxHeight: .infinity)
     }
 }
 
