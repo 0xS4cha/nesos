@@ -843,6 +843,22 @@
         }
       }
     },
+    "Alerts": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertes"
+          }
+        }
+      }
+    },
     "All": {
       "localizations": {
         "es": {
@@ -8383,6 +8399,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le délai de survol est le temps que le pointeur reste sur l'île avant qu'elle réagisse. Balaie l'île vers le haut à deux doigts pour masquer une activité, vers le bas pour la ramener."
+          }
+        }
+      }
+    },
+    "The island shows a line for a moment when something new happens.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La isla muestra una línea un momento cuando pasa algo nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’île affiche une ligne un instant quand il se passe quelque chose de nouveau."
           }
         }
       }

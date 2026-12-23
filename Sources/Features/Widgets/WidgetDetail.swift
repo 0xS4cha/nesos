@@ -117,6 +117,12 @@ struct WidgetDetail: View {
                 Text("In the closed island")
                 Text("Its value stays beside the notch when nothing else is going on. One widget at a time.")
             }
+            if model.states[file]?.content?.alerts != nil || model.muted.contains(file) {
+                Toggle(isOn: Binding { !model.muted.contains(file) } set: { model.setMuted(file, !$0) }) {
+                    Text("Alerts")
+                    Text("The island shows a line for a moment when something new happens.")
+                }
+            }
         }
         if let failure { Text(verbatim: failure).foregroundStyle(.red) }
     }

@@ -21,6 +21,10 @@ public final class WidgetsFeature: IslandFeature {
 
     private static let pinned = Setting.feature("widgets", "pinned", default: "")
 
+    private static let muted = Setting.feature("widgets", "muted", default: [String]())
+
+    private static let alerts = Setting.feature("widgets", "alerts", default: Data())
+
     private let model: WidgetsModel
     private let desktop: DesktopWidgets
 
@@ -33,6 +37,9 @@ public final class WidgetsFeature: IslandFeature {
             desktop: DesktopBoard((try? JSONDecoder().decode([DesktopPlace].self, from: Self.desktop.value)) ?? []) {
                 Self.desktop.value = (try? JSONEncoder().encode($0)) ?? Data()
             },
+            muted: Self.muted.value, alerts: (try? JSONDecoder().decode([String: AlertMemory].self, from: Self.alerts.value)) ?? [:],
+            saveMuted: { Self.muted.value = $0 },
+            saveAlerts: { Self.alerts.value = (try? JSONEncoder().encode($0)) ?? Data() },
             savePinned: { Self.pinned.value = $0 ?? "" },
             saveInstalled: { Self.installed.value = $0 },
             saveLibrary: { Self.library.value = (try? JSONEncoder().encode($0)) ?? Data() },
@@ -79,6 +86,11 @@ public final class WidgetsFeature: IslandFeature {
     public func run(in context: IslandContext) async {
         var shown: WidgetPin?
         model.scan()
+        model.announce = { alerts, script, content in
+            guard let activity = IslandActivity.alerts(alerts, of: script, content: content) else { return }
+            context.present(activity)
+            Feedback.play(.alert)
+        }
         desktop.start { context.openSettings(item: $0) }
         while !Task.isCancelled {
             model.scan()
@@ -91,6 +103,7 @@ public final class WidgetsFeature: IslandFeature {
             }
             try? await Task.sleep(for: .seconds(1))
         }
+        model.announce = { _, _, _ in }
         desktop.stop()
         model.stop()
     }
