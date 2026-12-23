@@ -26,6 +26,7 @@ struct WidgetPage: View {
             refresh: hasControls ? { model.run(script) } : nil,
             settings: canSet && hasControls ? host.map { host in { host.openSettings(of: "widgets", item: script.id) } } : nil
         )
+        .watching(script.id, in: model)
     }
 }
 
@@ -102,6 +103,13 @@ struct WidgetFace: View {
     }
 }
 
+private extension View {
+    /// Tells the model that someone can see this widget, so that it keeps its rhythm.
+    func watching(_ id: String, in model: WidgetsModel) -> some View {
+        onAppear { model.watch(id) }.onDisappear { model.unwatch(id) }
+    }
+}
+
 enum Symbol {
     static func valid(_ name: String?) -> String? {
         guard let name, NSImage(systemSymbolName: name, accessibilityDescription: nil) != nil else { return nil }
@@ -140,8 +148,8 @@ private struct Summary: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if let value = content.value {
-                Text(verbatim: value.text)
+            if content.value != nil || content.until != nil {
+                WidgetValue(content.value?.text, until: content.until?.date)
                     .font(.system(size: 30, weight: .light))
                     .monospacedDigit()
                     .lineLimit(1)
@@ -240,8 +248,8 @@ private struct RowList: View {
             if let progress = row.progress {
                 LevelGauge(value: progress, tint: row.color?.tint ?? tint).frame(width: 60)
             }
-            if let value = row.value {
-                Text(verbatim: value.text).monospacedDigit().lineLimit(1)
+            if row.value != nil || row.until != nil {
+                WidgetValue(row.value?.text, until: row.until?.date).monospacedDigit().lineLimit(1)
                     .foregroundStyle(row.color?.tint ?? .white.opacity(0.6))
             }
             if isLink {
@@ -280,6 +288,7 @@ struct ScriptTile: View {
     var body: some View {
         let state = model.states[script.id] ?? .init()
         WidgetTile(content: state.content, failure: state.failure, name: script.name, size: size)
+            .watching(script.id, in: model)
     }
 }
 
@@ -300,14 +309,14 @@ struct WidgetTile: View {
     /// Up to two lines beside the value. The first is already there when the widget has no value.
     @ViewBuilder
     private var lines: some View {
-        let rows = (content?.rows ?? []).dropFirst(content?.value == nil ? 1 : 0).prefix(2)
+        let rows = (content?.rows ?? []).dropFirst(content?.value == nil && content?.until == nil ? 1 : 0).prefix(2)
         if !rows.isEmpty {
             VStack(spacing: 6) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     HStack(spacing: 6) {
                         Text(verbatim: row.label.text).foregroundStyle(.white.opacity(0.6))
                         Spacer(minLength: 4)
-                        if let value = row.value { Text(verbatim: value.text).monospacedDigit().foregroundStyle(row.color?.tint ?? .white) }
+                        if row.value != nil || row.until != nil { WidgetValue(row.value?.text, until: row.until?.date).monospacedDigit().foregroundStyle(row.color?.tint ?? .white) }
                     }
                 }
             }
@@ -320,9 +329,9 @@ struct WidgetTile: View {
 
     @ViewBuilder
     private var face: some View {
-        let row = content?.rows?.first
+        let row = content?.value == nil && content?.until == nil ? content?.rows?.first : nil
         let tint = content?.color?.tint ?? .white
-        let detail = content?.value == nil ? row?.label : content?.caption
+        let detail = row != nil ? row?.label : content?.caption
         TileFace(
             systemImage: failure == nil ? Symbol.valid(content?.icon) ?? "curlybraces" : "exclamationmark.triangle.fill",
             tint: failure == nil ? tint : .orange,
@@ -330,7 +339,7 @@ struct WidgetTile: View {
             detail: detail.map { Text(verbatim: $0.text) }
         ) {
             HStack(spacing: 8) {
-                Text(verbatim: content?.value?.text ?? row?.value?.text ?? "–").foregroundStyle(tint)
+                WidgetValue(content?.value?.text ?? row?.value?.text, until: content?.until?.date ?? row?.until?.date).foregroundStyle(tint)
                 if size != .small, let content, !content.points.isEmpty { Line(points: content.points, tint: tint) }
             }
         }

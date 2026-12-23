@@ -39,6 +39,10 @@ final class WidgetsModel {
     }
 
     static let maximumActive = 8
+    /// How often a widget nobody can see runs, unless it asks for less.
+    static let hiddenInterval = Duration.seconds(15 * 60)
+    /// A countdown that ends does not run the script more often than this.
+    static let shortestInterval = Duration.seconds(5)
 
     let folder: URL
     private(set) var scripts: [WidgetScript] = []
@@ -72,7 +76,17 @@ final class WidgetsModel {
     @ObservationIgnored private let cache = Cache()
     @ObservationIgnored private let secretStore: any SecretStore
     @ObservationIgnored private let save: ([String]) -> Void
-    @ObservationIgnored private var due: [String: ContinuousClock.Instant] = [:]
+    /// The end of the last run of each script.
+    @ObservationIgnored private var ran: [String: (instant: ContinuousClock.Instant, date: Date)] = [:]
+    /// How many views show each widget.
+    @ObservationIgnored private var watchers: [String: Int] = [:]
+
+    /// The widgets whose alerts the user turned off.
+    private(set) var muted: Set<String>
+    @ObservationIgnored private var alerts: [String: AlertMemory]
+    @ObservationIgnored private let saveMuted: ([String]) -> Void
+    @ObservationIgnored private let saveAlerts: ([String: AlertMemory]) -> Void
+    @ObservationIgnored var announce: ([WidgetAlert], WidgetScript, WidgetContent) -> Void = { _, _, _ in }
     @ObservationIgnored private var tasks: [String: Task<Void, Never>] = [:]
     /// What the user asked for while the script was running, in order.
     @ObservationIgnored private var waiting: [String: [[String]]] = [:]
@@ -84,6 +98,8 @@ final class WidgetsModel {
     init(
         folder: URL, active: [String], pinned: String? = nil, installed: [String: String] = [:], library: Library = Library(),
         desktop: DesktopBoard = DesktopBoard(), secretStore: any SecretStore = KeychainStore(),
+        muted: [String] = [], alerts: [String: AlertMemory] = [:],
+        saveMuted: @escaping ([String]) -> Void = { _ in }, saveAlerts: @escaping ([String: AlertMemory]) -> Void = { _ in },
         savePinned: @escaping (String?) -> Void = { _ in },
         saveInstalled: @escaping ([String: String]) -> Void = { _ in }, saveLibrary: @escaping (Library) -> Void = { _ in },
         save: @escaping ([String]) -> Void
@@ -91,6 +107,10 @@ final class WidgetsModel {
         self.desktop = desktop
         self.pinned = pinned
         self.savePinned = savePinned
+        self.muted = Set(muted)
+        self.alerts = alerts
+        self.saveMuted = saveMuted
+        self.saveAlerts = saveAlerts
         self.installed = installed
         self.library = library
         self.secretStore = secretStore
@@ -127,10 +147,11 @@ final class WidgetsModel {
     func setActive(_ id: String, _ isActive: Bool) {
         if isActive {
             active.insert(id)
-            due[id] = nil
+            ran[id] = nil
         } else {
             active.remove(id)
             forget(id)
+            if alerts.removeValue(forKey: id) != nil { saveAlerts(alerts) }
         }
         save(active.sorted())
     }
@@ -144,7 +165,52 @@ final class WidgetsModel {
 
     /// Runs the scripts whose time has come.
     func tick() {
-        for script in pages where due[script.id].map({ $0 <= .now }) ?? true { run(script) }
+        for script in pages where isDue(script.id) { run(script) }
+    }
+
+    func isDue(_ id: String, at now: ContinuousClock.Instant = .now, date: Date = .now) -> Bool {
+        guard let ran = ran[id] else { return true }
+        let content = states[id]?.content
+        let interval = content?.interval ?? .seconds(60)
+        let elapsed = now - ran.instant
+        if elapsed >= (keepsRhythm(id) ? interval : max(interval, Self.hiddenInterval)) { return true }
+        return elapsed >= Self.shortestInterval && content?.ends.contains { $0 > ran.date && $0 <= date } == true
+    }
+
+    /// Whether someone can see the widget or waits for its alerts. The user's own scripts always keep it: what
+    /// they do besides printing is unknown.
+    private func keepsRhythm(_ id: String) -> Bool {
+        let content = states[id]?.content
+        return watchers[id] != nil || pinned == id || desktop.place(of: id) != nil || installed[id] == nil
+            || content?.background == true || (content?.alerts != nil && !muted.contains(id))
+    }
+
+    /// A view shows the widget. An old value is replaced at once.
+    func watch(_ id: String) {
+        watchers[id, default: 0] += 1
+        if !ScreenLock.isLocked, let script = pages.first(where: { $0.id == id }), isDue(id) { run(script) }
+    }
+
+    func unwatch(_ id: String) {
+        guard let count = watchers[id] else { return }
+        watchers[id] = count > 1 ? count - 1 : nil
+    }
+
+    func setMuted(_ id: String, _ isMuted: Bool) {
+        if isMuted { muted.insert(id) } else { muted.remove(id) }
+        saveMuted(muted.sorted())
+    }
+
+    private func notice(_ content: WidgetContent, from script: WidgetScript) {
+        let current = content.alerts ?? []
+        let old = alerts[script.id]
+        var memory = old ?? AlertMemory(knowing: current)
+        let news = memory.take(current, isMuted: muted.contains(script.id))
+        if memory != old {
+            alerts[script.id] = memory
+            saveAlerts(alerts)
+        }
+        if !news.isEmpty { announce(news, script, content) }
     }
 
     func run(_ script: WidgetScript, action: String, text: String? = nil) {
@@ -168,7 +234,8 @@ final class WidgetsModel {
             case .failure(let failure): state.failure = failure
             }
             if states[script.id] != state { states[script.id] = state }
-            due[script.id] = .now + (state.content?.interval ?? .seconds(60))
+            ran[script.id] = (.now, .now)
+            if case .success(let content) = result { notice(content, from: script) }
             if let next = waiting[script.id]?.first {
                 waiting[script.id]?.removeFirst()
                 run(script, next)
@@ -268,6 +335,7 @@ final class WidgetsModel {
         try FileManager.default.trashItem(at: folder.appending(path: file), resultingItemURL: &trashed)
         setActive(file, false)
         if pinned == file { setPinned(nil) }
+        if muted.contains(file) { setMuted(file, false) }
         desktop.remove(file)
         for option in options(of: file) where option.type == .secret {
             let account = Self.account(option, of: file)
@@ -315,7 +383,7 @@ final class WidgetsModel {
         tasks.removeValue(forKey: id)?.cancel()
         states[id] = nil
         waiting[id] = nil
-        due[id] = nil
+        ran[id] = nil
     }
 
     nonisolated static func execute(

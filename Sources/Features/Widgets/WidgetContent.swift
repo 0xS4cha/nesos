@@ -6,6 +6,8 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
     struct Row: Decodable, Equatable, Sendable {
         var label: WidgetText
         var value: WidgetText?
+        /// A countdown, in place of the value.
+        var until: WidgetDate?
         var icon: String?
         var color: WidgetColor?
         var progress: Double?
@@ -36,6 +38,8 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
     var icon: String?
     var color: WidgetColor?
     var value: WidgetText?
+    /// A countdown, in place of the value.
+    var until: WidgetDate?
     var caption: WidgetText?
     /// What the closed island shows, when the value is too long for it.
     var compact: WidgetText?
@@ -47,6 +51,9 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
     var rows: [Row]?
     var buttons: [Action]?
     var refresh: Double?
+    /// Keeps its rhythm even when nothing shows it, such as to build a chart.
+    var background: Bool?
+    var alerts: [WidgetAlert]?
 
     var interval: Duration {
         .seconds(min(max(refresh ?? 60, Self.refreshRange.lowerBound), Self.refreshRange.upperBound))
@@ -57,7 +64,16 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
         (compact ?? value ?? rows?.first?.value).map { String($0.text.prefix(16)) }
     }
 
-    var hasSummary: Bool { value != nil || caption != nil || progress != nil || chart != nil }
+    /// The countdown of the closed island, unless the script gave it a text.
+    var glanceUntil: Date? {
+        guard compact == nil else { return nil }
+        return until?.date ?? (value == nil ? rows?.first?.until?.date : nil)
+    }
+
+    /// The moments a countdown ends: the script then has something new to say.
+    var ends: [Date] { ([until] + (rows ?? []).map(\.until)).compactMap { $0?.date } }
+
+    var hasSummary: Bool { value != nil || until != nil || caption != nil || progress != nil || chart != nil }
 
     /// The chart scaled to 0...1, lowest to highest.
     var points: [Double] {
@@ -71,6 +87,7 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
         do {
             var content = try JSONDecoder().decode(WidgetContent.self, from: data)
             content.rows = content.rows.map { Array($0.prefix(maximumRows)) }
+            content.alerts = content.alerts.map { Array($0.prefix(WidgetAlert.maximum)) }
             content.buttons = content.buttons.map { Array($0.prefix(maximumButtons)) }
             return content
         } catch let error as DecodingError {

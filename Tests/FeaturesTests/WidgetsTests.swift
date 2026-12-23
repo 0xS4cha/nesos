@@ -1,6 +1,8 @@
 @testable import FeatureWidgets
 import Foundation
+import NesosKit
 import NesosSystem
+import SwiftUI
 import Testing
 
 @MainActor
@@ -118,6 +120,153 @@ struct WidgetsTests {
         for _ in 0..<60 where (try? String(contentsOf: log, encoding: .utf8))?.contains("two") != true { try await Task.sleep(for: .milliseconds(50)) }
         #expect(try String(contentsOf: log, encoding: .utf8) == "add:one; $(id)\nadd:-n two\n")
         #expect(model.states["test.sh"]?.content?.input?.action == "add")
+    }
+
+    @Test func aCountdownTakesTheTwoFormsOfADate() throws {
+        let content = try read(#"{"value":"soon","until":1798740000,"rows":[{"label":"A","until":"2026-12-31T18:00:00Z"},{"label":"B","until":"2026-12-31T18:00:00.000Z"}]}"#)
+        #expect(content.ends == Array(repeating: Date(timeIntervalSince1970: 1_798_740_000), count: 3))
+        #expect(content.glanceUntil == content.until?.date)
+        #expect(try read(#"{"until":1798740000,"compact":"NYE"}"#).glanceUntil == nil)
+        #expect(try read(#"{"value":1,"rows":[{"label":"A","until":1798740000}]}"#).glanceUntil == nil)
+        for bad in [#""tomorrow""#, "1798740000000", "-1", "true"] {
+            #expect(throws: WidgetFailure.self) { try read(#"{"until":\#(bad)}"#) }
+        }
+    }
+
+    @Test(arguments: [
+        (0, "0:00"), (59, "0:59"), (3599, "59:59"), (3600, "1h"), (3660, "1h 1m"), (86399, "23h 59m"),
+        (86400, "1d"), (2 * 86400 + 3 * 3600 + 3599, "2d 3h"),
+    ])
+    func countdownsAreShort(_ left: Int, _ text: String) {
+        #expect(WidgetCountdown.text(left, locale: Locale(identifier: "en_US")) == text)
+    }
+
+    @Test func countdownsRedrawOnlyWhenTheirTextChanges() {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        let all = Array(WidgetCountdown(end: start + 3725.5).entries(from: start, mode: .normal))
+        #expect(all.last == .distantFuture)
+        let dates = all.dropLast()
+        // 1 h 2, 1 h 1, 1 h, then each second of the last hour, 59:59 to 0:00.
+        #expect(dates.count == 3 + 3600)
+        let texts = dates.map { WidgetCountdown.text(WidgetCountdown.left(until: start + 3725.5, at: $0)) }
+        #expect(Set(texts).count == texts.count)
+        #expect(texts.last == "0:00")
+        #expect(Array(WidgetCountdown(end: start - 5).entries(from: start, mode: .normal)) == [start, .distantFuture])
+    }
+
+    private func alerts(_ ids: String...) throws -> [WidgetAlert] {
+        try read(#"{"alerts":[\#(ids.map { #"{"id":"\#($0)","title":"\#($0)"}"# }.joined(separator: ","))]}"#).alerts ?? []
+    }
+
+    @Test func anAlertShowsOnce() throws {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        var memory = AlertMemory(knowing: try alerts("old"), at: start)
+        #expect(memory.take(try alerts("old"), at: start) == [])
+        #expect(memory.take(try alerts("old", "a", "b"), at: start + 60).map(\.key) == ["a", "b"])
+        #expect(memory.take(try alerts("old", "a", "b"), at: start + 200) == [])
+        // Gone, then back too soon.
+        #expect(memory.take([], at: start + 300) == [])
+        #expect(memory.take(try alerts("a"), at: start + 600) == [])
+        // Still there after a night asleep: not new.
+        #expect(memory.take(try alerts("a"), at: start + 40000) == [])
+        #expect(memory.take([], at: start + 50000) == [])
+        #expect(memory.take(try alerts("a"), at: start + 50100).map(\.key) == ["a"])
+        #expect(try JSONDecoder().decode(AlertMemory.self, from: JSONEncoder().encode(memory)) == memory)
+    }
+
+    @Test func alertsCannotFlood() throws {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        var memory = AlertMemory(knowing: [], at: start)
+        #expect(memory.take(try alerts("a"), at: start).count == 1)
+        // Too soon: kept for later, as it still holds.
+        #expect(memory.take(try alerts("a", "b"), at: start + 10) == [])
+        #expect(memory.take(try alerts("a", "b"), at: start + 61).map(\.key) == ["b"])
+        let shown = try (0..<50).filter { try !memory.take(alerts("n\($0)"), at: start + 200 + Double($0) * 61).isEmpty }
+        #expect(shown.count == AlertMemory.hourly - 2)
+        // Turned off, they are seen but not shown: turning them on again brings none back.
+        var quiet = AlertMemory(knowing: [], at: start)
+        #expect(quiet.take(try alerts("a"), isMuted: true, at: start) == [])
+        #expect(quiet.take(try alerts("a"), at: start + 1000) == [])
+        #expect(try read(#"{"alerts":[{"title":1},{"title":2},{"title":3},{"title":4},{"title":5},{"title":6}]}"#).alerts?.count == 5)
+    }
+
+    /// A model whose script, from the gallery or not, ran once and printed this.
+    private func ran(_ json: String, isListed: Bool = true, in folder: URL) async throws -> WidgetsModel {
+        _ = try script("echo '\(json)'", in: folder)
+        let model = WidgetsModel(folder: folder, active: ["test.sh"], installed: isListed ? ["test.sh": "x"] : [:]) { _ in }
+        model.scan()
+        #expect(model.isDue("test.sh"))
+        model.tick()
+        for _ in 0..<100 where model.states["test.sh"]?.isRunning != false { try await Task.sleep(for: .milliseconds(30)) }
+        #expect(model.states["test.sh"]?.content != nil)
+        return model
+    }
+
+    @Test func whatNobodySeesRunsLessOften() async throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        func due(_ model: WidgetsModel, in seconds: Int) -> Bool { model.isDue("test.sh", at: .now + .seconds(seconds)) }
+
+        let model = try await ran(#"{"refresh":60}"#, in: folder)
+        #expect(!due(model, in: 61))
+        #expect(due(model, in: 901))
+        model.watch("test.sh")
+        model.watch("test.sh")
+        model.unwatch("test.sh")
+        #expect(due(model, in: 61))
+        model.unwatch("test.sh")
+        model.unwatch("test.sh")
+        #expect(!due(model, in: 61))
+        model.setPinned("test.sh")
+        #expect(due(model, in: 61))
+        model.setPinned(nil)
+        model.desktop.add("test.sh", screen: "x", area: CGSize(width: 1000, height: 800))
+        #expect(due(model, in: 61))
+
+        let alerting = try await ran(#"{"refresh":60,"alerts":[]}"#, in: folder)
+        #expect(due(alerting, in: 61))
+        alerting.setMuted("test.sh", true)
+        #expect(!due(alerting, in: 61))
+        #expect(due(try await ran(#"{"refresh":60,"background":true}"#, in: folder), in: 61))
+        #expect(due(try await ran(#"{"refresh":60}"#, isListed: false, in: folder), in: 61))
+        #expect(!due(try await ran(#"{"refresh":3600}"#, in: folder), in: 901))
+    }
+
+    @Test func theEndOfACountdownRunsTheScriptOnce() async throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let end = Date.now + 100
+        let model = try await ran(#"{"refresh":3600,"rows":[{"label":"A","until":\#(end.timeIntervalSince1970)}]}"#, in: folder)
+        #expect(!model.isDue("test.sh", at: .now + .seconds(99), date: end - 1))
+        #expect(model.isDue("test.sh", at: .now + .seconds(101), date: end + 1))
+        let late = try await ran(#"{"refresh":3600,"until":1000}"#, in: folder)
+        #expect(!late.isDue("test.sh", at: .now + .seconds(101), date: end))
+    }
+
+    @Test func alertsReachTheIslandOnceTheyAreNew() async throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        _ = try script(#"[ -e now ] && echo '{"alerts":[{"title":"Down"}]}' || echo '{"alerts":[]}'"#, in: folder)
+        var saved: [String: AlertMemory] = [:]
+        let model = WidgetsModel(folder: folder, active: ["test.sh"], saveAlerts: { saved = $0 }) { _ in }
+        var said: [String] = []
+        model.announce = { alerts, script, content in
+            said += alerts.map(\.title.text)
+            #expect(IslandActivity.alerts(alerts, of: script, content: content)?.page?.rawValue == "widgets/test.sh")
+        }
+        model.scan()
+        func run() async throws {
+            model.run(try #require(model.pages.first))
+            for _ in 0..<100 where model.states["test.sh"]?.isRunning != false { try await Task.sleep(for: .milliseconds(30)) }
+        }
+        try await run()
+        try Data().write(to: folder.appending(path: "now"))
+        try await run()
+        try await run()
+        #expect(said == ["Down"])
+        #expect(saved.keys.sorted() == ["test.sh"])
+        model.setActive("test.sh", false)
+        #expect(saved.isEmpty)
     }
 
     @Test func newScriptsWaitForPermission() throws {

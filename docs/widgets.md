@@ -53,15 +53,18 @@ Print one JSON object. Every key is optional.
 | `icon` | text | an SF Symbol name |
 | `color` | text | white, red, orange, yellow, green, mint, teal, cyan, blue, indigo, purple or pink |
 | `value` | text or number | shown large |
+| `until` | date | a countdown in place of `value`, see [Countdowns](#countdowns) |
 | `caption` | text or number | shown under the value |
 | `compact` | text or number | what the closed island shows when the widget is there, `value` by default; keep it under 8 characters |
 | `text` | text | a paragraph, above the rows |
 | `progress` | 0 to 1 | a gauge |
 | `chart` | list of numbers | a line, scaled from the lowest to the highest; the last 120 are kept |
-| `rows` | list, up to 20 | lines with `label` (required), `value`, `icon`, `color`, `progress`, and `url` or `action` |
+| `rows` | list, up to 20 | lines with `label` (required), `value` or `until`, `icon`, `color`, `progress`, and `url` or `action` |
 | `buttons` | list, up to 3 | `title` (required), with `action`, `url` or both |
 | `input` | object | a line to type in, with `action` (required) and `placeholder` |
+| `alerts` | list, up to 5 | what is worth a look right now, see [Alerts](#alerts) |
 | `refresh` | seconds, 5 to 86400 | time until the next run, 60 by default |
+| `background` | true or false | keeps that rhythm when nothing shows the widget, see [When scripts run](#when-scripts-run) |
 
 Links must start with `http://` or `https://`.
 
@@ -94,6 +97,39 @@ The island takes the keyboard only once you click the line, and gives it back wi
 a click elsewhere, or when it closes. `compact`, `text`, `input` and the `action` of a row need Nesos 0.10.0;
 older versions leave them out.
 
+## Countdowns
+
+`until` is a moment, as Unix time in seconds or as `2027-01-31T18:00:00Z`. Nesos counts down to it by
+itself: to the minute, then to the second in the last hour. When it ends, the script runs again.
+
+```bash
+echo "{ \"value\": \"25 min\", \"until\": $(($(date +%s) + 1500)), \"caption\": \"left\" }"
+```
+
+Keep `value` too: versions before 0.14.0 show it instead. In the closed island, `compact` wins over the countdown.
+
+## Alerts
+
+An alert shows a line under the closed island for a few seconds; a click opens the page of the widget.
+Print it for as long as it is true, and an empty list when there is nothing: Nesos remembers what it already showed.
+
+```json
+{ "alerts": [{ "id": "down:example.com", "title": "example.com does not answer", "text": "503", "color": "red" }] }
+```
+
+| Key | Effect |
+|---|---|
+| `title` | required |
+| `id` | what makes it the same alert from one run to the next, `title` by default; leave out of it what changes, such as a time |
+| `text`, `icon`, `color` | more words, and those of the widget by default |
+
+- What is already there on the first run is not announced.
+- One that goes away and comes back within an hour stays quiet.
+- New ones that come together make one alert. A widget shows one a minute and six an hour at most; the others wait for a later run.
+- **Alerts**, on the page of the widget in Settings, turns them off. The switch is there once the script has printed `alerts`.
+
+Needs Nesos 0.14.0; older versions leave them out.
+
 ## On the desktop
 
 **On the desktop**, on the page of a widget in Settings, puts it behind your windows, on every
@@ -118,6 +154,13 @@ The island then opens on its page.
 
 The same widget can be on the card of the lock screen, with its title, value, caption and progress, never its rows or its text.
 It keeps the last value from before the Mac was locked. To leave it out, turn off **Pinned widget** in Settings › Lock Screen.
+
+## When scripts run
+
+Every `refresh` seconds while the widget can be seen (island open on its page or near it, desktop, closed island, Settings),
+or while its alerts are on. Otherwise a widget from the gallery runs every 15 minutes at most, and again as soon as you
+open the island if its value is older than `refresh`. One that builds something over time, such as a chart, prints `"background": true` to keep its rhythm.
+Your own scripts always keep theirs.
 
 ## How scripts run
 
