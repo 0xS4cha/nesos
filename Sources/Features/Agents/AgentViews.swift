@@ -14,7 +14,7 @@ extension IslandActivity {
             AgentPage(model: model)
         }
         .bubble { AgentGlyph(agent: model.agent, isActive: true).frame(width: 17, height: 17) }
-        .peek { Text(verbatim: model.ordered.filter(\.state.isLive).map(\.folder).joined(separator: ", ")) }
+        .peek { Text(verbatim: model.ordered.filter(\.state.isLive).map { model.label(for: $0) }.joined(separator: ", ")) }
         .mood(model.sessions.contains { $0.state == .working } ? .typing : nil)
         .hiddenOnLockScreen()
         .fitted(to: AgentPage.height(for: count))
@@ -32,14 +32,14 @@ extension IslandActivity {
             AgentPage(model: model)
         }
         .bubble { AgentGlyph(agent: model.agent, tint: tint).frame(width: 17, height: 17) }
-        .peek { Text(verbatim: session.folder) }
+        .peek { Text(verbatim: model.label(for: session)) }
         .announcing()
         .mood(session.state.mood)
         .hiddenOnLockScreen()
     }
 
     static func agentQuestion(_ question: AgentQuestion, model: AgentModel) -> Self {
-        let folder = model.session(question.session)?.folder ?? model.agent.shortName
+        let folder = model.session(question.session).map { model.label(for: $0) } ?? model.agent.shortName
         return IslandActivity(key: "question-\(question.id)", priority: .critical, accent: model.agent.tint, compactWidth: 110) {
             AgentGlyph(agent: model.agent).frame(width: 18, height: 18)
         } trailing: {
@@ -122,12 +122,12 @@ struct AgentPage: View {
         if sessions.isEmpty {
             EmptyPage(systemImage: model.agent.symbol, text: "No \(model.agent.name) session")
         } else if sessions.count == 1 {
-            SessionRow(agent: model.agent, session: sessions[0], isLarge: true)
+            SessionRow(model: model, session: sessions[0], isLarge: true)
                 .frame(maxHeight: .infinity)
         } else {
             ScrollView {
                 VStack(spacing: 4) {
-                    ForEach(sessions) { SessionRow(agent: model.agent, session: $0, isLarge: false) }
+                    ForEach(sessions) { SessionRow(model: model, session: $0, isLarge: false) }
                 }
             }
             .scrollIndicators(.never)
@@ -137,7 +137,8 @@ struct AgentPage: View {
 }
 
 private struct SessionRow: View {
-    let agent: CodingAgent
+    let model: AgentModel
+    private var agent: CodingAgent { model.agent }
     let session: AgentSession
     let isLarge: Bool
 
@@ -151,7 +152,7 @@ private struct SessionRow: View {
                 .frame(width: isLarge ? 54 : 30, height: isLarge ? 54 : 30)
                 .background(session.state.tint(of: agent).opacity(0.16), in: .rect(cornerRadius: isLarge ? 16 : 9, style: .continuous))
             VStack(alignment: .leading, spacing: isLarge ? 3 : 0) {
-                Text(verbatim: session.folder)
+                Text(verbatim: model.label(for: session))
                     .font(.system(size: isLarge ? 17 : 13, weight: .semibold))
                     .lineLimit(1)
                 HStack(spacing: 5) {
@@ -166,8 +167,8 @@ private struct SessionRow: View {
                 TwinklingStars(tint: agent.tint).frame(width: isLarge ? 46 : 32, height: isLarge ? 26 : 18)
             }
             if canShow {
-                RoundButton(systemImage: "arrow.up.right", help: "Show its terminal", size: isLarge ? 30 : 24) {
-                    TerminalFocus.show(session)
+                RoundButton(systemImage: "arrow.up.right", help: agent == .codex ? "Show session" : "Show its terminal", size: isLarge ? 30 : 24) {
+                    TerminalFocus.show(session, agent: agent)
                 }
             }
         }
@@ -176,7 +177,7 @@ private struct SessionRow: View {
         .background(.white.opacity(isHovering && canShow && !isLarge ? 0.08 : 0), in: .rect(cornerRadius: 12, style: .continuous))
         .contentShape(.rect)
         .onHover { isHovering = $0 }
-        .onTapGesture { if canShow { TerminalFocus.show(session) } }
+        .onTapGesture { if canShow { TerminalFocus.show(session, agent: agent) } }
     }
 }
 
@@ -447,7 +448,7 @@ private struct PlanCard: View {
             CardText(lines: Invisibles.reveal(plan).split(separator: "\n", omittingEmptySubsequences: false)
                 .map { ToolDetail(kind: .plain, text: String($0)) })
             AnswerButton("Answer in the terminal", isProminent: true, isReady: true) {
-                if let session { TerminalFocus.show(session) }
+                if let session { TerminalFocus.show(session, agent: .claude) }
                 leave()
             }
         }

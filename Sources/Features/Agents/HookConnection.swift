@@ -24,15 +24,28 @@ nonisolated struct HookConnection {
     }
 
     func isOurs(_ command: String) -> Bool {
-        command.contains("/Contents/Helpers/nesos' \(agent.command)")
+        if agent == .codex {
+            return command.hasPrefix("if [ -x '") && command.hasSuffix("/Contents/Helpers/nesos' codex-hook; fi")
+        }
+        return command.contains("/Contents/Helpers/nesos' \(agent.command)")
     }
 
     var status: Status {
         do {
             let json = try read(file)
-            let installed = agent.hooks.map { hook in commands(in: json, event: hook.event).filter(isOurs) }
+            let installed = agent.hooks.map { hook in
+                (json["hooks"]?[hook.event]?.array ?? []).flatMap { group in
+                    (group["hooks"]?.array ?? []).filter { isOurs($0["command"]?.string ?? "") }
+                }
+            }
             if installed.allSatisfy(\.isEmpty) { return .disconnected }
-            return installed.allSatisfy { $0 == [command] } ? .connected : .outdated
+            if agent == .codex, !FileManager.default.isExecutableFile(atPath: helper.path) { return .outdated }
+            for (hook, entries) in zip(agent.hooks, installed) {
+                guard entries.count == 1, let entry = entries.first, entry["command"]?.string == command else { return .outdated }
+                if agent == .codex, entry["type"]?.string != "command" || entry["timeout"]?.integer != hook.timeout
+                    || (entry["async"]?.bool ?? false) != hook.isAsync { return .outdated }
+            }
+            return .connected
         } catch {
             return .unreadable(String(describing: error))
         }
@@ -88,10 +101,6 @@ nonisolated struct HookConnection {
     }
 
     private var malformed: APIError { APIError("The hooks in \(file.lastPathComponent) are not in the expected form.") }
-
-    private func commands(in settings: JSON, event: String) -> [String] {
-        (settings["hooks"]?[event]?.array ?? []).flatMap { $0["hooks"]?.array ?? [] }.compactMap { $0["command"]?.string }
-    }
 
     private func read(_ url: URL) throws -> JSON {
         guard FileManager.default.fileExists(atPath: url.path) else { return .object([]) }

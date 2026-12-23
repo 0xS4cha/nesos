@@ -345,9 +345,10 @@ struct CodingAgentTests {
     }
 
     @Test func sendsWhatAToolReceivesOnlyToAsk() throws {
-        let event = #"{"hook_event_name":"PostToolUse","session_id":"s","cwd":"/a","tool_name":"Bash","tool_input":{"command":"secret"},"tool_response":"secret"}"#
+        let event = #"{"hook_event_name":"PostToolUse","session_id":"s","turn_id":"turn","cwd":"/a","tool_name":"Bash","tool_input":{"command":"secret"},"tool_response":"secret"}"#
         let message = try #require(HookRelay.message(from: Data(event.utf8), caller: nil))
         #expect(!String(decoding: message, as: UTF8.self).contains("secret"))
+        #expect(AgentEvent(message)?.turn == "turn")
     }
 
     @Test func showsAPatch() throws {
@@ -373,6 +374,14 @@ struct CodingAgentTests {
         let hooks = try #require(try JSON(parsing: Data(contentsOf: file))["hooks"])
         #expect(hooks["PostToolUse"]?.array?.first?["hooks"]?.array?.first?["async"]?.bool == true)
         #expect(hooks["PermissionRequest"]?.array?.first?["hooks"]?.array?.first?["command"]?.string?.contains("codex-hook") == true)
+        #expect(!connection.isOurs("echo " + connection.command))
+        let changed = try String(contentsOf: file, encoding: .utf8).replacing("\"async\": true", with: "\"async\": false")
+        try Data(changed.utf8).write(to: file)
+        #expect(connection.status == .outdated)
+        try connection.connect()
+        #expect(connection.status == .connected)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: helper.path)
+        #expect(connection.status == .outdated)
         #expect(HookConnection(.claude, file: file, helper: helper).status == .disconnected)
         try connection.disconnect()
         #expect(connection.status == .disconnected)
@@ -432,5 +441,114 @@ struct CodexModelTests {
         #expect(model.session("s")?.state == .working)
         _ = await model.receive(event("SessionStart", #","source":"clear""#))
         #expect(model.session("s")?.state == .idle)
+    }
+
+    @Test func lateHooksCannotDisturbAnotherTurn() async {
+        let old = #","turn_id":"old""#, current = #","turn_id":"current""#
+        _ = await model.receive(event("UserPromptSubmit", old))
+        let task = await ask()
+        _ = await model.receive(event("UserPromptSubmit", current))
+        #expect(model.questions.isEmpty)
+        #expect(await task.value.isEmpty)
+        let next = await ask()
+        model.leave(model.questions[0].id)
+        #expect(await next.value.isEmpty)
+        for name in ["PostToolUse", "Stop", "Interrupt"] {
+            _ = await model.receive(event(name, old))
+            #expect(model.session("s")?.state == .waiting)
+        }
+        _ = await model.receive(event("PostToolUse", current))
+        #expect(model.session("s")?.state == .working)
+        _ = await model.receive(event("Interrupt", current))
+        _ = await model.receive(event("Stop", current))
+        #expect(model.session("s")?.state == .idle)
+        #expect(controller.entries.isEmpty)
+    }
+
+    @Test func resumingReleasesOldApprovalsButCompactingDoesNot() async {
+        let task = await ask()
+        _ = await model.receive(event("SessionStart", #","source":"compact""#))
+        #expect(model.questions.count == 1)
+        _ = await model.receive(event("SessionStart", #","source":"resume""#))
+        #expect(model.questions.isEmpty && controller.entries.isEmpty)
+        #expect(await task.value.isEmpty)
+    }
+
+    @Test func latePermissionFallsBackToCodexAndFailureClearsTheCurrentRequest() async {
+        _ = await model.receive(event("UserPromptSubmit", #","turn_id":"new""#))
+        let stale = event("PermissionRequest", #","turn_id":"old","tool_name":"Bash","tool_input":{"command":"make"}"#)
+        #expect(await model.receive(stale).isEmpty)
+        #expect(model.questions.isEmpty && model.session("s")?.state == .working)
+        let task = await ask()
+        _ = await model.receive(event("StopFailure", #","turn_id":"new""#))
+        #expect(await task.value.isEmpty)
+        #expect(model.questions.isEmpty && model.session("s")?.state == .failed)
+    }
+
+    @Test func endingOneThreadDoesNotDismissAnotherQuestion() async {
+        let first = await ask()
+        let other = Data(#"{"hook_event_name":"UserPromptSubmit","session_id":"other","cwd":"/a/site"}"#.utf8)
+        _ = await model.receive(other)
+        _ = await model.receive(Data(#"{"hook_event_name":"SessionEnd","session_id":"other"}"#.utf8))
+        #expect(model.questions.map(\.session) == ["s"])
+        _ = await model.receive(event("SessionEnd"))
+        #expect(await first.value.isEmpty)
+        #expect(model.sessions.isEmpty && controller.entries.isEmpty)
+    }
+
+    @Test func disconnectReleasesPermissionsAndIgnoresCachedHooksUntilReconnect() async {
+        let task = await ask()
+        model.setConnected(false)
+        #expect(await task.value.isEmpty)
+        _ = await model.receive(event("UserPromptSubmit"))
+        #expect(model.questions.isEmpty && model.sessions.isEmpty && controller.entries.isEmpty)
+        model.setConnected(true)
+        _ = await model.receive(event("UserPromptSubmit"))
+        #expect(model.session("s")?.state == .working)
+        _ = await model.receive(event("Stop"))
+        #expect(model.session("s")?.state == .done)
+        _ = await model.receive(event("UserPromptSubmit"))
+        #expect(controller.current?.id.key == "sessions")
+    }
+
+    @Test func lockingHandsExistingRequestsBackToCodex() async {
+        let task = await ask()
+        model.isLocked = { true }
+        model.removeDeadSessions()
+        #expect(await task.value.isEmpty)
+        #expect(model.questions.isEmpty)
+        #expect(model.session("s")?.state == .waiting)
+    }
+
+    @Test func missingCommandIsNotApprovable() async {
+        let data = event("PermissionRequest", #","tool_name":"Bash","tool_input":{"description":"no command"}"#)
+        #expect(await model.receive(data).isEmpty)
+        #expect(model.questions.isEmpty)
+        #expect(model.session("s")?.state == .waiting)
+    }
+
+    @Test func sameFolderThreadsHaveDistinctLabelsAndOnlyDesktopGetsLinks() async throws {
+        let id = "01900000-0000-7000-8000-000000000001"
+        for thread in [id, "01900000-0000-7000-8000-000000000002"] {
+            _ = await model.receive(Data(#"{"hook_event_name":"SessionStart","session_id":"\#(thread)","cwd":"/a/site"}"#.utf8))
+        }
+        #expect(Set(model.sessions.map { model.label(for: $0) }).count == 2)
+        var session = try #require(model.session(id))
+        let app = "com.openai.codex"
+        #expect(TerminalFocus.threadURL(for: session, agent: .codex, bundleID: app)?.absoluteString == "codex://threads/\(id)")
+        #expect(TerminalFocus.threadURL(for: session, agent: .claude, bundleID: app) == nil)
+        #expect(TerminalFocus.threadURL(for: session, agent: .codex, bundleID: "com.apple.Terminal") == nil)
+        session.tty = "ttys003"
+        #expect(TerminalFocus.threadURL(for: session, agent: .codex, bundleID: app) == nil)
+        let invalid = AgentSession(id: "../settings", folder: "site", state: .idle)
+        #expect(TerminalFocus.threadURL(for: invalid, agent: .codex, bundleID: app) == nil)
+    }
+
+    @Test func ambiguousServerDoesNotKeepAnOldTerminal() async {
+        _ = await model.receive(event("SessionStart", #","nesos":{"ancestors":[22,33],"tty":"ttys003"}"#))
+        #expect(model.session("s")?.tty == "ttys003")
+        _ = await model.receive(event("UserPromptSubmit", #","nesos":{"ancestors":[44]}"#))
+        #expect(model.session("s")?.tty == nil)
+        #expect(model.session("s")?.ancestors == [44])
     }
 }

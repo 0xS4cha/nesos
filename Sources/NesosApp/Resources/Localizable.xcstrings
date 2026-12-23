@@ -7539,6 +7539,22 @@
         }
       }
     },
+    "Show session": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher la session"
+          }
+        }
+      }
+    },
     "Show synced lyrics": {
       "localizations": {
         "es": {

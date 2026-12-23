@@ -5,6 +5,7 @@ import NesosKit
 nonisolated struct AgentEvent: Sendable {
     let name: String
     let session: String
+    let turn: String?
     let folder: String
     let notification: String?
     /// Why the session starts: startup, resume, compact…
@@ -25,12 +26,13 @@ nonisolated struct AgentEvent: Sendable {
         else { return nil }
         self.name = name
         self.session = session
+        turn = json["turn_id"]?.string.flatMap { $0.isEmpty ? nil : $0 }
         let folder = json["cwd"]?.string.map { URL(filePath: $0).lastPathComponent } ?? ""
         self.folder = Invisibles.reveal(String((folder == "/" ? "" : folder).prefix(80)))
         source = json["source"]?.string
         notification = json["notification_type"]?.string
         tool = json["tool_name"]?.string
-        input = json["tool_input"] ?? .object([])
+        input = json["tool_input"] ?? .null
         suggestions = json["permission_suggestions"]?.array ?? []
         let caller = json["nesos"]
         ancestors = (caller?["ancestors"]?.array ?? []).compactMap { $0.integer.flatMap { Int32(exactly: $0) } }.filter { $0 > 1 }
