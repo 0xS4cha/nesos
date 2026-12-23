@@ -85,7 +85,7 @@ public final class IslandWindowController {
         let panel = self.panel ?? IslandPanel(contentRect: frame)
         panel.typingChanged = { [controller] in controller.isTyping = $0 }
         panel.setFrame(frame, display: true)
-        panel.contentView = IslandHostingView(
+        panel.contentView = FirstClickHostingView(
             rootView: IslandRootView(controller: controller, host: host, geometry: geometry)
         )
         panel.orderFrontRegardless()

@@ -61,6 +61,8 @@ final class WidgetsModel {
 
     /// The widget whose value stays in the closed island.
     private(set) var pinned: String?
+    /// The widgets that are also on the desktop.
+    let desktop: DesktopBoard
     @ObservationIgnored private let savePinned: (String?) -> Void
 
     /// Read once from the keychain, by account.
@@ -81,11 +83,12 @@ final class WidgetsModel {
 
     init(
         folder: URL, active: [String], pinned: String? = nil, installed: [String: String] = [:], library: Library = Library(),
-        secretStore: any SecretStore = KeychainStore(),
+        desktop: DesktopBoard = DesktopBoard(), secretStore: any SecretStore = KeychainStore(),
         savePinned: @escaping (String?) -> Void = { _ in },
         saveInstalled: @escaping ([String: String]) -> Void = { _ in }, saveLibrary: @escaping (Library) -> Void = { _ in },
         save: @escaping ([String]) -> Void
     ) {
+        self.desktop = desktop
         self.pinned = pinned
         self.savePinned = savePinned
         self.installed = installed
@@ -265,6 +268,7 @@ final class WidgetsModel {
         try FileManager.default.trashItem(at: folder.appending(path: file), resultingItemURL: &trashed)
         setActive(file, false)
         if pinned == file { setPinned(nil) }
+        desktop.remove(file)
         for option in options(of: file) where option.type == .secret {
             let account = Self.account(option, of: file)
             secrets[account] = nil

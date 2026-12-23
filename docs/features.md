@@ -88,7 +88,7 @@ track are sent there. Turn "Show synced lyrics" off to stop it.
 | Claude Code | your sessions, and their questions with Allow and Deny. See [its page](claude-code.md) | connect, end alert, keyboard | Automation (Terminal or iTerm2), to select the right tab |
 | Local API | messages and progress sent by your scripts with the [`nesos` command](local-api.md) | install the command | none |
 | GitHub Actions | the builds started by your pushes, then whether they passed; a failure opens on the step that failed. A page lists the last ones. Uses the [`gh` command](https://cli.github.com), signed in; hidden from Settings without it. Looks every 30 seconds, every 10 while a build runs | none | none |
-| Widgets | pages and blocks made by the community, or by your own scripts, from Settings › Widgets. See [their page](widgets.md) | which ones are on, and the options of each | none |
+| Widgets | pages, blocks and [desktop widgets](widgets.md#on-the-desktop) made by the community, or by your own scripts, from Settings › Widgets. See [their page](widgets.md) | which ones are on, and the options of each | none |
 | System Stats | a page with processor, memory, network and free disk space, with the last minute as a graph | none | none |
 | App Volume | a page with the volume of the Mac, then a slider and a mute button for each app playing sound. Apps at 100% are left alone; the others go through a CoreAudio process tap (macOS 14.2 or later) | Reset All | System audio recording, asked on the first change |
 

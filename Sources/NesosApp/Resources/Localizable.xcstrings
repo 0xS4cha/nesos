@@ -1285,6 +1285,22 @@
         }
       }
     },
+    "Behind your windows. Drag it where you want, and right-click it for more.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detrás de tus ventanas. Arrástralo donde quieras y haz clic derecho para ver más opciones."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derrière tes fenêtres. Glisse-le où tu veux, et fais un clic droit pour plus d'options."
+          }
+        }
+      }
+    },
     "Besides its own page.": {
       "localizations": {
         "es": {
@@ -4235,6 +4251,22 @@
         }
       }
     },
+    "Large": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grande"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grand"
+          }
+        }
+      }
+    },
     "Larger": {
       "localizations": {
         "es": {
@@ -4503,6 +4535,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Médias"
+          }
+        }
+      }
+    },
+    "Medium": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediano"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moyen"
           }
         }
       }
@@ -5601,6 +5649,22 @@
         }
       }
     },
+    "On the desktop": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En el escritorio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur le bureau"
+          }
+        }
+      }
+    },
     "Once open this way, the arrow keys change page and Escape closes the island. It closes by itself after 10 seconds.": {
       "localizations": {
         "es": {
@@ -6081,7 +6145,24 @@
         }
       }
     },
+    "Pages and blocks for the island and the desktop, made by the community or by you.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Páginas y bloques para la isla y el escritorio, hechos por la comunidad o por ti."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des pages et des blocs pour l'île et le bureau, faits par la communauté ou par toi."
+          }
+        }
+      }
+    },
     "Pages and blocks for the island, made by the community or by you.": {
+      "extractionState": "stale",
       "localizations": {
         "es": {
           "stringUnit": {
@@ -6797,6 +6878,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tout retirer"
+          }
+        }
+      }
+    },
+    "Remove from Desktop": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar del escritorio"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer du bureau"
           }
         }
       }
@@ -7665,6 +7762,22 @@
         }
       }
     },
+    "Size": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamaño"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taille"
+          }
+        }
+      }
+    },
     "Skip": {
       "localizations": {
         "es": {
@@ -7693,6 +7806,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sommeil"
+          }
+        }
+      }
+    },
+    "Small": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pequeño"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Petit"
           }
         }
       }
@@ -9436,6 +9565,22 @@
         }
       }
     },
+    "Widget Settings…": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes del widget…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages du widget…"
+          }
+        }
+      }
+    },
     "Widget settings": {
       "localizations": {
         "es": {
@@ -9534,16 +9679,16 @@
     },
     "With a companion": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Avec un compagnon"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Con un compañero"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec un compagnon"
           }
         }
       }
@@ -9582,16 +9727,16 @@
     },
     "Without": {
       "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sans"
-          }
-        },
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Sin"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans"
           }
         }
       }

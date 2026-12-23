@@ -7,7 +7,7 @@ public final class WidgetsFeature: IslandFeature {
         id: "widgets",
         name: "Widgets",
         systemImage: "puzzlepiece.extension.fill",
-        summary: "Pages and blocks for the island, made by the community or by you.",
+        summary: "Pages and blocks for the island and the desktop, made by the community or by you.",
         category: .tools,
         tint: .mint
     )
@@ -17,9 +17,12 @@ public final class WidgetsFeature: IslandFeature {
 
     private static let library = Setting.feature("widgets", "library", default: Data())
 
+    private static let desktop = Setting.feature("widgets", "desktop", default: Data())
+
     private static let pinned = Setting.feature("widgets", "pinned", default: "")
 
     private let model: WidgetsModel
+    private let desktop: DesktopWidgets
 
     public init() {
         let folder = ProcessInfo.processInfo.environment["NESOS_WIDGETS"].map { URL(filePath: $0) }
@@ -27,11 +30,15 @@ public final class WidgetsFeature: IslandFeature {
         model = WidgetsModel(
             folder: folder, active: Self.active.value, pinned: Self.pinned.value.isEmpty ? nil : Self.pinned.value, installed: Self.installed.value,
             library: (try? JSONDecoder().decode(WidgetsModel.Library.self, from: Self.library.value)) ?? .init(),
+            desktop: DesktopBoard((try? JSONDecoder().decode([DesktopPlace].self, from: Self.desktop.value)) ?? []) {
+                Self.desktop.value = (try? JSONEncoder().encode($0)) ?? Data()
+            },
             savePinned: { Self.pinned.value = $0 ?? "" },
             saveInstalled: { Self.installed.value = $0 },
             saveLibrary: { Self.library.value = (try? JSONEncoder().encode($0)) ?? Data() },
             save: { Self.active.value = $0 }
         )
+        desktop = DesktopWidgets(model: model)
     }
 
     public func makeHomePages() -> [HomePage] {
@@ -71,9 +78,12 @@ public final class WidgetsFeature: IslandFeature {
 
     public func run(in context: IslandContext) async {
         var shown: WidgetPin?
+        model.scan()
+        desktop.start { context.openSettings(item: $0) }
         while !Task.isCancelled {
             model.scan()
             if !ScreenLock.isLocked { model.tick() }
+            desktop.sync()
             let pin = model.pin
             if pin != shown {
                 if let pin { context.present(pin.activity) } else { context.dismiss(WidgetPin.key) }
@@ -81,6 +91,7 @@ public final class WidgetsFeature: IslandFeature {
             }
             try? await Task.sleep(for: .seconds(1))
         }
+        desktop.stop()
         model.stop()
     }
 }
