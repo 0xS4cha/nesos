@@ -13,6 +13,7 @@ struct ExpandedView: View {
     static let footerHeight: CGFloat = 20
 
     @State private var selection: FeatureID?
+    @State private var automaticSelection: FeatureID?
     @AppStorage(IslandSettings.rememberLastPage.key) private var rememberLastPage = IslandSettings.rememberLastPage.defaultValue
     @AppStorage(IslandSettings.pageOrder.key) private var pageOrder = IslandSettings.pageOrder.defaultValue
     @AppStorage(IslandSettings.hiddenPages.key) private var hiddenPages = IslandSettings.hiddenPages.defaultValue
@@ -47,6 +48,11 @@ struct ExpandedView: View {
             }
         }
         return pages
+    }
+
+    private func openPage(in pages: [Page], requested: FeatureID? = nil) {
+        automaticSelection = controller.openingPage(in: pages.map(\.id), rememberLastPage: rememberLastPage, requested: requested)
+        selection = automaticSelection
     }
 
     private func fittingHeight(_ selected: FeatureID?, in pages: [Page]) -> CGFloat? {
@@ -111,12 +117,13 @@ struct ExpandedView: View {
         .onChange(of: fittingHeight(selected, in: pages), initial: true) { _, height in contentHeight.wrappedValue = height }
         .onAppear {
             let page = ProcessInfo.processInfo.environment["NESOS_PAGE"].map { FeatureID($0) }
-            selection = controller.openingPage(in: pages.map(\.id), rememberLastPage: rememberLastPage, requested: page)
+            openPage(in: pages, requested: page)
         }
         .onChange(of: selection) { old, new in
-            if rememberLastPage, let new, new != controller.priorityPage, !isDraggingFiles {
+            if rememberLastPage, let new, new != automaticSelection, new != controller.priorityPage, !isDraggingFiles {
                 controller.lastPage = new
             }
+            automaticSelection = nil
             if new != PageArrangement.home { isEditingHome.wrappedValue = false }
             if old != nil { Feedback.play(.tick) }
         }
@@ -128,9 +135,9 @@ struct ExpandedView: View {
         .onChange(of: rememberLastPage ? nil : controller.current?.id) {
             if !rememberLastPage, !isEditingHome.wrappedValue { selection = self.pages.first?.id }
         }
-        .onChange(of: rememberLastPage ? controller.priorityPage : nil) {
+        .onChange(of: rememberLastPage ? controller.activityPage : nil) {
             if rememberLastPage, !isEditingHome.wrappedValue {
-                selection = controller.openingPage(in: self.pages.map(\.id), rememberLastPage: true)
+                openPage(in: self.pages)
             }
         }
     }

@@ -31,21 +31,49 @@ struct IslandControllerTests {
         #expect(controller.openingPage(in: [], rememberLastPage: true) == nil)
     }
 
-    @Test func focusedAndUrgentCardsTakePrecedenceOverTheLastPage() {
+    private func card(_ key: String, _ priority: ActivityPriority) -> IslandActivity {
+        IslandActivity(key: key, priority: priority) { Text("L") } trailing: { Text("R") } expanded: { Text("Card") }
+    }
+
+    @Test func liveCardsTakePrecedenceUntilDismissed() {
+        controller.lastPage = "calendar"
+        let pages: [FeatureID] = ["player", "timer", "calendar"]
+        controller.present(card("track", .low), from: "player")
+        #expect(controller.openingPage(in: pages, rememberLastPage: true) == "player")
+        controller.present(card("running", .normal), from: "timer")
+        #expect(controller.openingPage(in: pages, rememberLastPage: true) == "timer")
+        #expect(controller.openingPage(in: pages, rememberLastPage: true, requested: "calendar") == "calendar")
+        #expect(controller.openingPage(in: pages, rememberLastPage: false) == "player")
+        controller.dismissAll(from: "timer")
+        #expect(controller.openingPage(in: pages, rememberLastPage: true) == "player")
+        controller.dismissAll(from: "player")
+        #expect(controller.lastPage == "calendar")
+        #expect(controller.openingPage(in: pages, rememberLastPage: true) == "calendar")
+    }
+
+    @Test func onlyANewActivityRetargetsTheSamePage() {
+        controller.present(card("first", .normal), from: "transfers")
+        let first = controller.activityPage
+        controller.present(card("first", .normal), from: "transfers")
+        #expect(controller.activityPage == first)
+        controller.present(card("second", .normal), from: "transfers")
+        #expect(controller.activityPage != first)
+        #expect(controller.priorityPage == "transfers")
+    }
+
+    @Test func ambientCardsNeedFocusAndCompactAlertsHaveNoPage() {
         controller.lastPage = "calendar"
         let pages: [FeatureID] = ["player", "calendar"]
-        func card(_ priority: ActivityPriority) -> IslandActivity {
-            IslandActivity(key: "track", priority: priority) { Text("L") } trailing: { Text("R") } expanded: { Text("Track") }
-        }
-        controller.present(card(.low), from: "player")
+        controller.present(card("track", .ambient), from: "player")
+        #expect(controller.openingPage(in: pages, rememberLastPage: true) == "calendar")
+        controller.present(activity("volume", .critical), from: "volume")
         #expect(controller.openingPage(in: pages, rememberLastPage: true) == "calendar")
         controller.expand(on: ActivityID(feature: "player", key: "track"))
         #expect(controller.openingPage(in: pages, rememberLastPage: true) == "player")
         controller.collapse()
-        #expect(controller.openingPage(in: pages, rememberLastPage: true) == "calendar")
-        controller.present(card(.critical), from: "player")
+        controller.dismissAll(from: "volume")
+        controller.present(card("track", .critical), from: "player")
         #expect(controller.openingPage(in: pages, rememberLastPage: true) == "player")
-        #expect(controller.openingPage(in: pages, rememberLastPage: true, requested: "calendar") == "calendar")
     }
 
     @Test func pinnedWidgetOpensItsOwnPage() {
