@@ -18,6 +18,16 @@ and the feed, and asks before it pushes to `main` and publishes. It then checks
 that the feed is online. If something fails before that question, `Info.plist`
 goes back to what it was.
 
+Last, it starts the workflow of [nesos-web](https://github.com/0xS4cha/nesos-web)
+that points the download button to the new version and lists it on the site.
+
+## The window of the disk image
+
+`scripts/dmg-settings.py` places the icons, and `scripts/make-dmg-background.sh`
+draws what is behind them. [dmgbuild](https://dmgbuild.readthedocs.io) puts them
+together: `make-dmg.sh` installs it in `.build/dmg-tools`, in the versions and with
+the hashes of `scripts/dmg-requirements.txt`. It needs Python 3.
+
 ## By hand
 
 1. Raise both `CFBundleShortVersionString` and `CFBundleVersion` in

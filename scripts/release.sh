@@ -77,6 +77,9 @@ gh release create "$tag" "$dmg" build/appcast.xml --repo "$repo" --target "$(git
     || fail "The version commit is on GitHub, but the release is not complete. Look at https://github.com/$repo/releases, then publish $dmg and build/appcast.xml by hand: see docs/releasing.md."
 git fetch --quiet --tags origin
 
+# Its download button and its list of versions. It also looks by itself every morning.
+gh workflow run widgets.yml --repo 0xS4cha/nesos-web || echo "The site will show $version tomorrow morning."
+
 # What installed copies will read. GitHub can take a moment to serve it.
 for _ in 1 2 3 4 5 6; do
     if curl -fsSL "https://github.com/$repo/releases/latest/download/appcast.xml" -o "$work/live.xml" \
