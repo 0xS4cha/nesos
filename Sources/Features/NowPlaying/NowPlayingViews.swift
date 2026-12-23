@@ -213,7 +213,6 @@ struct TransportControls: View {
 
     private func button(_ symbol: String, _ command: MediaCommand) -> some View {
         Button {
-            if command == .togglePlayPause { model.setPlaying(!model.isPlaying) }
             send(command)
         } label: {
             Image(systemName: symbol)

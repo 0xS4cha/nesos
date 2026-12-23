@@ -23,6 +23,8 @@ public final class NowPlayingFeature: IslandFeature {
     private var hideTask: Task<Void, Never>?
     private var lyricsTask: Task<Void, Never>?
     private var artworkTask: Task<Void, Never>?
+    private var playTask: Task<Void, Never>?
+    private var context: IslandContext?
     private var lyricsKey: String?
     private var lyricsCache: [String: [LyricLine]] = [:]
 
@@ -35,14 +37,13 @@ public final class NowPlayingFeature: IslandFeature {
             return
         }
         self.bridge = bridge
+        self.context = context
 
         for await snapshot in bridge.snapshots() {
             context.logger.debug("Now playing: \(snapshot.title ?? "-", privacy: .private), playing: \(snapshot.playing)")
-            model.apply(snapshot)
-            loadLyricsIfNeeded()
-            update(context)
-            dropStaleArtwork(context)
+            receive(snapshot, in: context)
         }
+        playTask?.cancel()
         hideTask?.cancel()
         artworkTask?.cancel()
         lyricsTask?.cancel()
@@ -61,6 +62,13 @@ public final class NowPlayingFeature: IslandFeature {
 
     public func makeSettingsView() -> AnyView? {
         AnyView(NowPlayingSettings())
+    }
+
+    private func receive(_ snapshot: NowPlayingSnapshot, in context: IslandContext) {
+        model.apply(snapshot)
+        loadLyricsIfNeeded()
+        update(context)
+        dropStaleArtwork(context)
     }
 
     private func update(_ context: IslandContext) {
@@ -153,7 +161,25 @@ public final class NowPlayingFeature: IslandFeature {
     }
 
     private func send(_ command: MediaCommand) {
-        bridge?.send(command)
+        guard command == .togglePlayPause else {
+            bridge?.send(command)
+            return
+        }
+        guard let bridge else { return }
+        // Shown at once, then corrected if the player did not follow.
+        let playing = !model.isPlaying
+        model.setPlaying(playing)
+        playTask?.cancel()
+        playTask = Task { [weak self] in
+            let state = await bridge.setPlaying(playing)
+            guard !Task.isCancelled, let self, let context = self.context else { return }
+            if let state {
+                if state.playing != playing { context.logger.error("The player ignored \(playing ? "play" : "pause", privacy: .public)") }
+                self.receive(state, in: context)
+            } else {
+                self.model.setPlaying(!playing)
+            }
+        }
     }
 
     private func seek(_ seconds: Double) {
