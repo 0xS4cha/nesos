@@ -111,6 +111,31 @@ static void send(void) {
     CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.3, false);
 }
 
+/// Looks at the player until it does what was asked, then prints its state. A player can ignore a command without a word.
+static void settle(Boolean wanted, int look) {
+    dispatch_queue_t main = dispatch_get_main_queue();
+    MRGetIsPlaying getIsPlaying = symbol("MRMediaRemoteGetNowPlayingApplicationIsPlaying");
+    MRSendCommand sendCommand = symbol("MRMediaRemoteSendCommand");
+    getIsPlaying(main, ^(Boolean playing) {
+        if (playing == wanted || look == 16) {
+            publish();
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 400 * NSEC_PER_MSEC), main, ^{ exit(0); });
+            return;
+        }
+        // Every player knows the toggle. Some only wake up for the command itself.
+        if (look == 0) sendCommand(2, NULL);
+        if (look == 8) sendCommand(wanted ? 0 : 1, NULL);
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 150 * NSEC_PER_MSEC), main, ^{ settle(wanted, look + 1); });
+    });
+}
+
+static void setPlaying(void) {
+    const char *wanted = getenv("NESOS_PLAYING");
+    if (!wanted) exit(1);
+    settle(atoi(wanted) != 0, 0);
+    dispatch_main();
+}
+
 static void seek(void) {
     const char *position = getenv("NESOS_POSITION");
     if (!position) exit(1);
@@ -126,6 +151,8 @@ void nesos_main(void *perl, void *cv) {
         const char *mode = getenv("NESOS_MODE");
         if (mode && strcmp(mode, "send") == 0) {
             send();
+        } else if (mode && strcmp(mode, "playing") == 0) {
+            setPlaying();
         } else if (mode && strcmp(mode, "seek") == 0) {
             seek();
         } else {

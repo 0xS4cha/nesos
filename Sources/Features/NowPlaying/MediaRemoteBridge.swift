@@ -62,6 +62,31 @@ nonisolated struct MediaRemoteBridge: Sendable {
         launch(makeProcess(mode: "send", extra: ["NESOS_COMMAND": String(command.rawValue)]))
     }
 
+    /// Plays or pauses, and gives the state the player ends up in. Nil when it could not be read.
+    func setPlaying(_ playing: Bool) async -> NowPlayingSnapshot? {
+        let output = Pipe()
+        let process = ProcessHandle(makeProcess(mode: "playing", extra: ["NESOS_PLAYING": playing ? "1" : "0"], output: output))
+        do {
+            try process.run()
+        } catch {
+            Self.logger.error("Could not run the MediaRemote helper: \(error)")
+            return nil
+        }
+        return await withTaskCancellationHandler {
+            var last: NowPlayingSnapshot?
+            do {
+                for try await line in output.fileHandleForReading.bytes.lines {
+                    last = (try? JSONDecoder().decode(NowPlayingSnapshot.self, from: Data(line.utf8))) ?? last
+                }
+            } catch {
+                Self.logger.error("MediaRemote helper output failed: \(error)")
+            }
+            return last
+        } onCancel: {
+            process.terminate()
+        }
+    }
+
     func seek(to seconds: Double) {
         launch(makeProcess(mode: "seek", extra: ["NESOS_POSITION": String(seconds)]))
     }
