@@ -112,6 +112,7 @@ struct WidgetDetail: View {
         }
         if script != nil, isActive, host.isEnabled(feature) {
             homeRow
+            desktopRow
             Toggle(isOn: Binding { model.pinned == file } set: { model.setPinned($0 ? file : nil) }) {
                 Text("In the closed island")
                 Text("Its value stays beside the notch when nothing else is going on. One widget at a time.")
@@ -148,6 +149,27 @@ struct WidgetDetail: View {
         } label: {
             Text("Block in At a Glance")
             Text(isOn ? "Besides its own page." : "Besides its own page. Adding it turns At a Glance on.")
+        }
+    }
+
+    private var desktopRow: some View {
+        LabeledContent {
+            if let place = model.desktop.place(of: file) {
+                Picker("Size", selection: Binding { place.size } set: { model.desktop.resize(file, to: $0, area: NSScreen.with(id: place.screen)?.visibleFrame.size) }) {
+                    ForEach(DesktopPlace.Size.allCases, id: \.self) { Text($0.title).tag($0) }
+                }
+                .labelsHidden()
+                .fixedSize()
+                Button("Remove") { model.desktop.remove(file) }
+            } else {
+                Button("Add") {
+                    guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
+                    model.desktop.add(file, screen: screen.id, area: screen.visibleFrame.size)
+                }
+            }
+        } label: {
+            Text("On the desktop")
+            Text("Behind your windows. Drag it where you want, and right-click it for more.")
         }
     }
 

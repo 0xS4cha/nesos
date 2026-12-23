@@ -94,6 +94,22 @@ The island takes the keyboard only once you click the line, and gives it back wi
 a click elsewhere, or when it closes. `compact`, `text`, `input` and the `action` of a row need Nesos 0.10.0;
 older versions leave them out.
 
+## On the desktop
+
+**On the desktop**, on the page of a widget in Settings, puts it behind your windows, on every
+Space. Drag it by any place that is not a button: it sticks to the edges of the screen and of the other widgets.
+A right click changes its size, refreshes it, opens its settings or removes it.
+
+| Size | What it shows |
+|---|---|
+| Small | the value, its caption, the chart and the gauge |
+| Medium | the page of the island, with its buttons and its line to type in |
+| Large | the same, with the rows under the value |
+
+A script runs once for the island and the desktop. Each widget remembers its display: when that
+one is unplugged, it waits on the main one and goes back afterwards. Turning the widget off, or
+switching to a profile without widgets, takes it off the desktop until you turn it on again.
+
 ## In the closed island
 
 **In the closed island**, on the page of a widget in Settings, keeps its value beside the notch

@@ -15,8 +15,10 @@ public struct IslandContext {
     public let featureID: FeatureID
     public let logger: Logger
     private let sink: any ActivitySink
+    private let settings: (String?) -> Void
 
-    public init(featureID: FeatureID, sink: any ActivitySink) {
+    public init(featureID: FeatureID, sink: any ActivitySink, settings: @escaping (String?) -> Void = { _ in }) {
+        self.settings = settings
         self.featureID = featureID
         self.sink = sink
         self.logger = Logger(subsystem: "app.nesos", category: featureID.rawValue)
@@ -39,6 +41,9 @@ public struct IslandContext {
     public func collapseIfIdle() {
         sink.collapseIfIdle()
     }
+
+    /// Opens this feature in Settings, on one of its items if it has some.
+    public func openSettings(item: String? = nil) { settings(item) }
 
     public var companion: Companion { sink.companion }
 

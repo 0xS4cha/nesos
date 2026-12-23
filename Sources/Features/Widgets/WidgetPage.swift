@@ -5,6 +5,9 @@ import SwiftUI
 struct WidgetPage: View {
     let model: WidgetsModel
     let script: WidgetScript
+    /// On the desktop, a right click has them.
+    var hasControls = true
+    var isTall = false
 
     @Environment(\.featureHost) private var host
 
@@ -13,15 +16,15 @@ struct WidgetPage: View {
         let canSet = !model.options(of: script.id).isEmpty || state.failure != nil
         WidgetFace(
             content: state.content, failure: state.failure, isRunning: state.isRunning,
-            name: model.library.cards[script.id]?.card().name ?? script.name,
+            name: model.library.cards[script.id]?.card().name ?? script.name, isTall: isTall,
             press: { button in
                 if let url = button.url?.url { NSWorkspace.shared.open(url) }
                 if let action = button.action { model.run(script, action: action) }
             },
             choose: { model.run(script, action: $0) },
             submit: { action, text in model.run(script, action: action, text: text) },
-            refresh: { model.run(script) },
-            settings: canSet ? host.map { host in { host.openSettings(of: "widgets", item: script.id) } } : nil
+            refresh: hasControls ? { model.run(script) } : nil,
+            settings: canSet && hasControls ? host.map { host in { host.openSettings(of: "widgets", item: script.id) } } : nil
         )
     }
 }
@@ -32,6 +35,8 @@ struct WidgetFace: View {
     var failure: WidgetFailure?
     var isRunning = false
     let name: String
+    /// The rows go under the value instead of beside it.
+    var isTall = false
     var press: (WidgetContent.Action) -> Void = { _ in }
     var choose: (String) -> Void = { _ in }
     /// Without it, the field is only drawn.
@@ -53,8 +58,13 @@ struct WidgetFace: View {
                     .padding(10)
                     .background(.white.opacity(0.06), in: .rect(cornerRadius: 12, style: .continuous))
             } else if let content {
-                HStack(spacing: 12) {
-                    if content.hasSummary { Summary(content: content, tint: tint, isAlone: content.text == nil && content.rows?.isEmpty ?? true) }
+                let isAlone = content.text == nil && content.rows?.isEmpty ?? true
+                let layout = isTall ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                layout {
+                    if content.hasSummary {
+                        Summary(content: content, tint: tint, isAlone: isAlone || isTall)
+                            .frame(height: isTall && !isAlone ? (content.points.isEmpty ? 76 : 120) : nil)
+                    }
                     if content.text != nil || content.rows?.isEmpty == false {
                         RowList(text: content.text?.text, rows: content.rows ?? [], tint: tint, choose: choose)
                     }
@@ -246,7 +256,7 @@ private struct RowList: View {
     }
 }
 
-private struct Line: View {
+struct Line: View {
     let points: [Double]
     let tint: Color
 

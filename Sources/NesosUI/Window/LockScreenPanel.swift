@@ -68,7 +68,7 @@ final class LockScreenPanel {
         panel.canBecomeVisibleWithoutLogin = true
         panel.ignoresMouseEvents = false
         panel.setFrame(frame, display: true)
-        panel.contentView = IslandHostingView(rootView: LockScreenView(host: host))
+        panel.contentView = FirstClickHostingView(rootView: LockScreenView(host: host))
         panel.orderFrontRegardless()
         if self.panel == nil { space?.adopt(panel) }
         self.panel = panel
