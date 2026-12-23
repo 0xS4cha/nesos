@@ -21,6 +21,11 @@ struct HubView: View {
     @State private var search = ""
     @State private var category: String?
     @State private var failure: String?
+    /// The widget a link asks for, until it is found.
+    @State private var linked: String?
+    @State private var isMissing = false
+    /// A site chooses when its link opens this window: a click already on its way must not land on Install.
+    @State private var isShielded = false
 
     var body: some View {
         ZStack {
@@ -37,6 +42,8 @@ struct HubView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
+        .allowsHitTesting(!isShielded)
+        .task(id: linked) { await openLinked() }
         .task {
             model.scan()
             await load()
@@ -49,7 +56,13 @@ struct HubView: View {
         }
         .onChange(of: host.settingsRequest, initial: true) { _, request in
             guard let request, request.feature == feature else { return }
-            if let item = request.item {
+            if request.isFromLink {
+                tab = .discover
+                screen = .list
+                isShielded = true
+                isMissing = false
+                linked = request.item
+            } else if let item = request.item {
                 tab = .installed
                 screen = .widget(item)
             } else {
@@ -61,12 +74,30 @@ struct HubView: View {
     }
 
     private func go(_ next: Screen) {
+        isMissing = false
         withAnimation(.smooth(duration: 0.25)) { screen = next }
+    }
+
+    private func openLinked() async {
+        guard let id = linked else { return }
+        if model.file(ofWidget: id) == nil { await load() }
+        guard !Task.isCancelled else { return }
+        let file = model.file(ofWidget: id)
+        if let file { go(.widget(file)) }
+        // Without the list, the page already says that the gallery is out of reach.
+        isMissing = file == nil && model.listed != nil
+        try? await Task.sleep(for: .seconds(0.7))
+        guard !Task.isCancelled else { return }
+        isShielded = false
+        linked = nil
     }
 
     private func load() async {
         failure = nil
-        do throws(GalleryFailure) { try await model.loadGallery() } catch { failure = error.message }
+        do throws(GalleryFailure) { try await model.loadGallery() } catch {
+            // SwiftUI can start a view's task twice and cancel the first one: that says nothing about the gallery.
+            if !Task.isCancelled { failure = error.message }
+        }
     }
 
     private var list: some View {
@@ -87,6 +118,11 @@ struct HubView: View {
             .padding(.horizontal, 28)
             .padding(.top, 12)
             .padding(.bottom, 8)
+            if isMissing {
+                Label("This widget is not in the gallery.", systemImage: "questionmark.circle")
+                    .foregroundStyle(.orange)
+                    .padding(.bottom, 8)
+            }
             switch tab {
             case .discover: discover
             case .installed: InstalledList(model: model, host: host, feature: feature) { go(.widget($0)) }

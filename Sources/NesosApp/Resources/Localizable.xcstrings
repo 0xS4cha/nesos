@@ -8481,6 +8481,22 @@
         }
       }
     },
+    "This widget is not in the gallery.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este widget no está en la galería."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce widget n'est pas dans la galerie."
+          }
+        }
+      }
+    },
     "Time": {
       "localizations": {
         "es": {

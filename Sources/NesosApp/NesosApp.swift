@@ -98,6 +98,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if IslandSettings.onboardingRevision.value < OnboardingView.revision || ProcessInfo.processInfo.environment["NESOS_WELCOME"] != nil {
             showOnboarding()
         }
+        isReady = true
+        if let link { host.open(link) }
+        link = nil
+    }
+
+    /// A link that starts Nesos arrives before it is ready.
+    private var isReady = false
+    private var link: NesosLink?
+
+    func application(_ application: NSApplication, open urls: [URL]) {
+        guard let asked = urls.lazy.compactMap(NesosLink.init).first else { return }
+        if isReady { host.open(asked) } else { link = asked }
     }
 
     private func followFocus() async {

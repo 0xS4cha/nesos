@@ -150,6 +150,15 @@ struct GalleryTests {
         try body(WidgetsModel(folder: folder, active: ["clock.sh"]) { _ in }, folder)
     }
 
+    @Test func aLinkFindsAnInstalledWidgetWithoutTheList() throws {
+        try withModel { model, _ in
+            #expect(model.file(ofWidget: "clock") == nil)
+            try model.install(widget(code, file: "clock.py"), script: Data(code.utf8))
+            #expect(model.file(ofWidget: "clock") == "clock.py")
+            #expect(model.file(ofWidget: "other") == nil)
+        }
+    }
+
     @Test func installedWidgetsAreOnAtOnce() throws {
         try withModel { model, folder in
             try model.install(widget(code), script: Data(code.utf8))

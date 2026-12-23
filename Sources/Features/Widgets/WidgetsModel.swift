@@ -215,6 +215,11 @@ final class WidgetsModel {
         saveLibrary(library)
     }
 
+    /// The file of a widget of the gallery. One already installed is known without the list.
+    func file(ofWidget id: String) -> String? {
+        listed?.first { $0.id == id }?.file ?? library.cards.first { $0.value.id == id && installed[$0.key] != nil }?.key
+    }
+
     func options(of file: String) -> [WidgetOption] { library.cards[file]?.options ?? [] }
 
     func answer(_ option: WidgetOption, of file: String) -> String {
