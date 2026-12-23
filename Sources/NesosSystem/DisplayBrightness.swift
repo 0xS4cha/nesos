@@ -28,9 +28,17 @@ nonisolated public enum DisplayBrightness {
         return get(display, &value) == 0 ? Double(value) : nil
     }
 
+    /// Glides to the value, as macOS does. A backlight that jumps makes the whole screen flash red on some displays.
     public static func set(_ value: Double) {
-        guard let display = builtInDisplay(), let set = load("DisplayServicesSetBrightness", as: SetBrightness.self) else { return }
-        _ = set(display, Float(min(max(value, 0), 1)))
+        guard let display = builtInDisplay() else { return }
+        let target = Float(min(max(value, 0), 1))
+        // Takes a difference, counted from where the last glide ends: `brightness(of:)` already gives that.
+        if let current = brightness(of: display), let glide = load("DisplayServicesSetBrightnessSmooth", as: SetBrightness.self) {
+            let change = target - Float(current)
+            if change == 0 || glide(display, change) == 0 { return }
+        }
+        guard let set = load("DisplayServicesSetBrightness", as: SetBrightness.self) else { return }
+        _ = set(display, target)
     }
 
     public static func updates() -> AsyncStream<Double> {
