@@ -11,6 +11,12 @@
     <key>SURequireFeedBundleIdentifier</key><true/>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundleName</key><string>Nesos</string>
+    <key>CFBundleURLTypes</key>
+    <array><dict>
+        <key>CFBundleURLName</key><string>app.nesos.link</string>
+        <key>CFBundleTypeRole</key><string>Viewer</string>
+        <key>CFBundleURLSchemes</key><array><string>nesos</string></array>
+    </dict></array>
     <key>NSAudioCaptureUsageDescription</key>
     <string>Nesos adjusts the volume of each app by passing its sound through, then straight back to your speakers. Nothing is recorded.</string>
     <key>NSAppleEventsUsageDescription</key><string>Nesos adds the playing track to your favourites or a playlist in Music, and shows the terminal tab of a Claude Code session.</string>

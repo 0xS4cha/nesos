@@ -20,6 +20,10 @@ Each has a preview drawn from example data, the commands it needs and the sites
 it calls, as declared by its author and read by someone before publication. **See the
 Code** shows the script itself.
 
+A link such as `nesos://widget/weather` opens the page of that widget, as the button of
+[its web page](https://nesos.sacha-dev.me/widgets/weather/) does. A link never installs
+anything: that takes a click on **Install**.
+
 **Install** checks that the script is the one that was reviewed, then turns it on.
 Its options (a city, a currency, dates…) appear under the preview, which follows
 your changes; so does a button to add its block to At a Glance. The gear on a

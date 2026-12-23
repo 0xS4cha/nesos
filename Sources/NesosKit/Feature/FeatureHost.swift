@@ -38,6 +38,8 @@ public final class FeatureHost {
     public struct SettingsRequest: Equatable, Sendable {
         public let feature: FeatureID
         public let item: String?
+        /// Asked by a link, which knows the item by its public name.
+        public var isFromLink = false
     }
 
     public var settingsRequest: SettingsRequest?
@@ -152,6 +154,13 @@ public final class FeatureHost {
 
     public func openSettings(of feature: FeatureID, item: String? = nil) {
         settingsRequest = SettingsRequest(feature: feature, item: item)
+        showSettings()
+    }
+
+    public func open(_ link: NesosLink) {
+        switch link {
+        case .widget(let id): settingsRequest = SettingsRequest(feature: "widgets", item: id, isFromLink: true)
+        }
         showSettings()
     }
 
