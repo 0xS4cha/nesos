@@ -50,4 +50,4 @@ characters.
 
 `Contents/Helpers/nesos claude-hook` passes hook events to the app through
 `~/Library/Application Support/Nesos/claude.sock`, and prints the answer. The
-code is in `Sources/Features/Claude` and `Sources/NesosAPI/ClaudeRelay.swift`.
+code is in `Sources/Features/Agents`, shared with [Codex](codex.md), and `Sources/NesosAPI/HookRelay.swift`.

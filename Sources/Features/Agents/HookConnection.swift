@@ -1,73 +1,69 @@
 import Foundation
 import NesosAPI
 
-/// Adds Nesos to the hooks of Claude Code, and takes it out again.
-nonisolated enum ClaudeConnection {
+/// Adds Nesos to the hooks of a coding agent, and takes it out again.
+nonisolated struct HookConnection {
     enum Status: Equatable {
         case disconnected, outdated, connected, unreadable(String)
     }
 
-    static let events: [(name: String, timeout: Int)] = [
-        ("SessionStart", 5), ("UserPromptSubmit", 5), ("PermissionRequest", 600), ("Notification", 5),
-        ("Stop", 5), ("StopFailure", 5), ("Interrupt", 5), ("SessionEnd", 1),
-    ]
+    let agent: CodingAgent
+    let file: URL
+    let helper: URL
 
-    static var folder: URL {
-        if let path = ProcessInfo.processInfo.environment["CLAUDE_CONFIG_DIR"], !path.isEmpty { return URL(filePath: path) }
-        return URL.homeDirectory.appending(path: ".claude")
+    init(_ agent: CodingAgent, file: URL? = nil, helper: URL = Bundle.main.bundleURL.appending(path: "Contents/Helpers/nesos")) {
+        self.agent = agent
+        self.file = file ?? agent.hooksFile
+        self.helper = helper
     }
-
-    static var settings: URL { folder.appending(path: "settings.json") }
-    static var helper: URL { Bundle.main.bundleURL.appending(path: "Contents/Helpers/nesos") }
-
-    static var isClaudeInstalled: Bool { FileManager.default.fileExists(atPath: folder.path) }
 
     /// Does nothing once Nesos is gone, so a deleted app leaves no error behind.
-    static func command(for helper: URL) -> String {
+    var command: String {
         let path = "'" + helper.path.replacing("'", with: "'\\''") + "'"
-        return "if [ -x \(path) ]; then \(path) claude-hook; fi"
+        return "if [ -x \(path) ]; then \(path) \(agent.command); fi"
     }
 
-    static func isOurs(_ command: String) -> Bool {
-        command.contains("/Contents/Helpers/nesos' claude-hook")
+    func isOurs(_ command: String) -> Bool {
+        command.contains("/Contents/Helpers/nesos' \(agent.command)")
     }
 
-    static func status(at url: URL = settings, helper: URL = helper) -> Status {
+    var status: Status {
         do {
-            let json = try read(url)
-            let installed = events.map { event in commands(in: json, event: event.name).filter(isOurs) }
+            let json = try read(file)
+            let installed = agent.hooks.map { hook in commands(in: json, event: hook.event).filter(isOurs) }
             if installed.allSatisfy(\.isEmpty) { return .disconnected }
-            return installed.allSatisfy { $0 == [command(for: helper)] } ? .connected : .outdated
+            return installed.allSatisfy { $0 == [command] } ? .connected : .outdated
         } catch {
             return .unreadable(String(describing: error))
         }
     }
 
-    static func connect(at url: URL = settings, helper: URL = helper) throws {
+    func connect() throws {
         guard FileManager.default.isExecutableFile(atPath: helper.path) else { throw APIError("The nesos command is missing from the app.") }
         guard !helper.path.contains("/AppTranslocation/") else { throw APIError("Move Nesos to the Applications folder first.") }
-        try edit(url) { try adding(command(for: helper), to: removing(from: $0)) }
+        try edit { try adding(to: removing(from: $0)) }
     }
 
-    static func disconnect(at url: URL = settings) throws {
-        try edit(url) { try removing(from: $0) }
+    func disconnect() throws {
+        try edit { try removing(from: $0) }
     }
 
-    static func adding(_ command: String, to settings: JSON) throws -> JSON {
+    private func adding(to settings: JSON) throws -> JSON {
         var settings = settings
         var hooks = settings["hooks"] ?? .object([])
-        for event in events {
-            guard let groups = (hooks[event.name] ?? .array([])).array else { throw malformed }
-            let hook = JSON.object([
-                .init("type", .string("command")), .init("command", .string(command)), .init("timeout", .number("\(event.timeout)")),
+        for hook in agent.hooks {
+            guard let groups = (hooks[hook.event] ?? .array([])).array else { throw malformed }
+            var entry = JSON.object([
+                .init("type", .string("command")), .init("command", .string(command)), .init("timeout", .number("\(hook.timeout)")),
             ])
-            hooks[event.name] = .array(groups + [.object([.init("hooks", .array([hook]))])])
+            if hook.isAsync { entry["async"] = .bool(true) }
+            hooks[hook.event] = .array(groups + [.object([.init("hooks", .array([entry]))])])
         }
         settings["hooks"] = hooks
         return settings
     }
 
-    static func removing(from settings: JSON) throws -> JSON {
+    private func removing(from settings: JSON) throws -> JSON {
         guard let hooks = settings["hooks"] else { return settings }
         guard let events = hooks.members else { throw malformed }
         var settings = settings
@@ -91,13 +87,13 @@ nonisolated enum ClaudeConnection {
         return settings
     }
 
-    private static var malformed: APIError { APIError("The hooks in settings.json are not in the expected form.") }
+    private var malformed: APIError { APIError("The hooks in \(file.lastPathComponent) are not in the expected form.") }
 
-    private static func commands(in settings: JSON, event: String) -> [String] {
+    private func commands(in settings: JSON, event: String) -> [String] {
         (settings["hooks"]?[event]?.array ?? []).flatMap { $0["hooks"]?.array ?? [] }.compactMap { $0["command"]?.string }
     }
 
-    private static func read(_ url: URL) throws -> JSON {
+    private func read(_ url: URL) throws -> JSON {
         guard FileManager.default.fileExists(atPath: url.path) else { return .object([]) }
         let data = try Data(contentsOf: url)
         if data.allSatisfy({ [0x20, 0x09, 0x0A, 0x0D].contains($0) }) { return .object([]) }
@@ -106,10 +102,10 @@ nonisolated enum ClaudeConnection {
         return json
     }
 
-    private static func edit(_ url: URL, _ change: (JSON) throws -> JSON) throws {
+    private func edit(_ change: (JSON) throws -> JSON) throws {
         let files = FileManager.default
         // The file may be a link into a dotfiles folder: write through it.
-        let target = url.resolvingSymlinksInPath()
+        let target = file.resolvingSymlinksInPath()
         let before = try read(target)
         let after = try change(before)
         guard after != before else { return }

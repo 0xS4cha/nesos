@@ -82,7 +82,7 @@ private struct LockSettings: View {
         Toggle("Play a sound when unlocking", isOn: $sound)
         Toggle(isOn: $isOn) {
             Text("Show a card on the lock screen")
-            Text("Above your password. Anyone in front of your Mac can see it. Messages, Claude Code and builds never show.")
+            Text("Above your password. Anyone in front of your Mac can see it. Messages, coding agents and builds never show.")
         }
         if isOn {
             Toggle("Music", isOn: shows("nowplaying"))

@@ -2,18 +2,21 @@ import Foundation
 import NesosAPI
 import NesosKit
 
-nonisolated struct ClaudeEvent: Sendable {
+nonisolated struct AgentEvent: Sendable {
     let name: String
     let session: String
     let folder: String
     let notification: String?
+    /// Why the session starts: startup, resume, compact…
+    let source: String?
     let tool: String?
     let input: JSON
     let suggestions: [JSON]
     let ancestors: [Int32]
     let pid: Int32?
     let tty: String?
-    let entrypoint: String?
+    /// Nobody watches a scripted run: it must not wait for an answer.
+    let isScripted: Bool
 
     init?(_ data: Data) {
         guard let json = try? JSON(parsing: data),
@@ -23,23 +26,21 @@ nonisolated struct ClaudeEvent: Sendable {
         self.name = name
         self.session = session
         let folder = json["cwd"]?.string.map { URL(filePath: $0).lastPathComponent } ?? ""
-        self.folder = Invisibles.reveal(String((folder.isEmpty || folder == "/" ? "Claude" : folder).prefix(80)))
+        self.folder = Invisibles.reveal(String((folder == "/" ? "" : folder).prefix(80)))
+        source = json["source"]?.string
         notification = json["notification_type"]?.string
         tool = json["tool_name"]?.string
         input = json["tool_input"] ?? .object([])
         suggestions = json["permission_suggestions"]?.array ?? []
         let caller = json["nesos"]
         ancestors = (caller?["ancestors"]?.array ?? []).compactMap { $0.integer.flatMap { Int32(exactly: $0) } }.filter { $0 > 1 }
-        pid = caller?["claude"]?.integer.flatMap { Int32(exactly: $0) }
+        pid = caller?["agent"]?.integer.flatMap { Int32(exactly: $0) }
         tty = caller?["tty"]?.string
-        entrypoint = caller?["entrypoint"]?.string
+        isScripted = caller?["scripted"]?.bool ?? false
     }
-
-    /// Nobody watches a scripted run: it must not wait for an answer.
-    var isScripted: Bool { entrypoint?.hasPrefix("sdk") ?? false }
 }
 
-nonisolated enum ClaudeAnswer: Equatable, Sendable {
+nonisolated enum AgentAnswer: Equatable, Sendable {
     case allow
     case alwaysAllow([JSON])
     case choices(JSON)
@@ -86,7 +87,7 @@ nonisolated struct PermissionRule: Equatable, Sendable {
     }
 }
 
-nonisolated struct ClaudeChoice: Equatable, Sendable {
+nonisolated struct AgentChoice: Equatable, Sendable {
     struct Option: Equatable, Sendable {
         let label: String
         let description: String
@@ -96,15 +97,15 @@ nonisolated struct ClaudeChoice: Equatable, Sendable {
     let options: [Option]
     let allowsSeveral: Bool
 
-    static func list(in input: JSON) -> [ClaudeChoice]? {
+    static func list(in input: JSON) -> [AgentChoice]? {
         guard let questions = input["questions"]?.array, !questions.isEmpty else { return nil }
-        let choices = questions.compactMap { item -> ClaudeChoice? in
+        let choices = questions.compactMap { item -> AgentChoice? in
             guard let question = item["question"]?.string, let options = item["options"]?.array, !options.isEmpty else { return nil }
             let read = options.compactMap { option in
                 option["label"]?.string.map { Option(label: $0, description: option["description"]?.string ?? "") }
             }
             guard read.count == options.count else { return nil }
-            return ClaudeChoice(question: question, options: read, allowsSeveral: item["multiSelect"]?.bool ?? false)
+            return AgentChoice(question: question, options: read, allowsSeveral: item["multiSelect"]?.bool ?? false)
         }
         return choices.count == questions.count ? choices : nil
     }
@@ -139,6 +140,13 @@ nonisolated struct ToolDetail: Equatable, Sendable {
             }
         }
 
+        // The patch of Codex, whose lines say themselves what changes.
+        if tool == "apply_patch", let patch = take("command") {
+            for line in Invisibles.reveal(patch).split(separator: "\n", omittingEmptySubsequences: false) {
+                let kind: Kind = line.hasPrefix("+") ? .added : line.hasPrefix("-") ? .removed : .plain
+                lines.append(ToolDetail(kind: kind, text: String(kind == .plain ? line : line.dropFirst())))
+            }
+        }
         for key in ["command", "file_path", "url", "query"] {
             guard let main = take(key) else { continue }
             add(.plain, main)

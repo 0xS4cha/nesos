@@ -19,7 +19,7 @@
     </dict></array>
     <key>NSAudioCaptureUsageDescription</key>
     <string>Nesos adjusts the volume of each app by passing its sound through, then straight back to your speakers. Nothing is recorded.</string>
-    <key>NSAppleEventsUsageDescription</key><string>Nesos adds the playing track to your favourites or a playlist in Music, and shows the terminal tab of a Claude Code session.</string>
+    <key>NSAppleEventsUsageDescription</key><string>Nesos adds the playing track to your favourites or a playlist in Music, and shows the terminal tab of a Claude Code or Codex session.</string>
     <key>NSCameraUsageDescription</key>
     <string>Nesos shows you in the mirror while you look at it. The picture stays on your Mac and is not recorded.</string>
     <key>NSMicrophoneUsageDescription</key>

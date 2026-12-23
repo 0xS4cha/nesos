@@ -3,6 +3,7 @@
   "strings": {
     "": {},
     "  ·  ": {},
+    "%@": {},
     "%@ allows and %@ denies, only while the question is on screen.": {
       "localizations": {
         "en": {
@@ -21,6 +22,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ autorise et %2$@ refuse, seulement quand la question est à l'écran."
+          }
+        }
+      }
+    },
+    "%@ doesn't know Nesos yet.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ aún no conoce Nesos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ne connaît pas encore Nesos."
           }
         }
       }
@@ -554,18 +571,18 @@
         }
       }
     },
-    "Above your password. Anyone in front of your Mac can see it. Messages, Claude Code and builds never show.": {
+    "Above your password. Anyone in front of your Mac can see it. Messages, coding agents and builds never show.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Encima de tu contraseña. Cualquiera que esté delante de tu Mac puede verla. Los mensajes, Claude Code y las compilaciones nunca aparecen."
+            "value": "Encima de tu contraseña. Cualquiera que esté delante de tu Mac puede verla. Los mensajes, los agentes de código y las compilaciones nunca aparecen."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Au-dessus de ton mot de passe. Toute personne devant ton Mac peut la voir. Les messages, Claude Code et les builds n’y apparaissent jamais."
+            "value": "Au-dessus de ton mot de passe. Toute personne devant ton Mac peut la voir. Les messages, les agents de code et les builds n’y apparaissent jamais."
           }
         }
       }
@@ -1824,38 +1841,6 @@
         }
       }
     },
-    "Claude Code": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code"
-          }
-        }
-      }
-    },
-    "Claude Code doesn't know Nesos yet.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code aún no conoce Nesos."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude Code ne connaît pas encore Nesos."
-          }
-        }
-      }
-    },
     "Claude works": {
       "localizations": {
         "es": {
@@ -2128,18 +2113,18 @@
         }
       }
     },
-    "Connect Nesos to Claude Code?": {
+    "Connect Nesos to %@?": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Conectar Nesos a Claude Code?"
+            "value": "¿Conectar Nesos a %@?"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connecter Nesos à Claude Code ?"
+            "value": "Connecter Nesos à %@ ?"
           }
         }
       }
@@ -5185,18 +5170,18 @@
         }
       }
     },
-    "No Claude Code session": {
+    "No %@ session": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ninguna sesión de Claude Code"
+            "value": "Ninguna sesión de %@"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucune session Claude Code"
+            "value": "Aucune session %@"
           }
         }
       }
@@ -5693,6 +5678,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Une minute de plus"
+          }
+        }
+      }
+    },
+    "One step left: type /hooks in Codex, and trust those of Nesos. Codex ignores them until then.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta un paso: escribe /hooks en Codex y confía en los de Nesos. Hasta entonces, Codex los ignora."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore une étape : tape /hooks dans Codex et approuve ceux de Nesos. D'ici là, Codex les ignore."
           }
         }
       }
@@ -7138,18 +7139,18 @@
         }
       }
     },
-    "Say when Claude finishes": {
+    "Say when %@ finishes": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Avisar cuando Claude termine"
+            "value": "Avisar cuando %@ termine"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Prévenir quand Claude a fini"
+            "value": "Prévenir quand %@ a fini"
           }
         }
       }
@@ -7682,18 +7683,18 @@
         }
       }
     },
-    "Shows your Claude Code sessions, and lets you answer them from the island.": {
+    "Shows your %@ sessions, and lets you answer them from the island.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Muestra tus sesiones de Claude Code y te deja responder desde la isla."
+            "value": "Muestra tus sesiones de %@ y te deja responder desde la isla."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Affiche tes sessions Claude Code et te laisse leur répondre depuis l'île."
+            "value": "Affiche tes sessions %@ et te laisse leur répondre depuis l'île."
           }
         }
       }
@@ -9965,18 +9966,18 @@
         }
       }
     },
-    "Your prompts and Claude's replies never reach the island, only the name of the folder and what needs your answer.": {
+    "Your prompts and the replies of %@ never reach the island, only the name of the folder and what needs your answer.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tus mensajes y las respuestas de Claude nunca llegan a la isla, solo el nombre de la carpeta y lo que necesita tu respuesta."
+            "value": "Tus mensajes y las respuestas de %@ nunca llegan a la isla, solo el nombre de la carpeta y lo que necesita tu respuesta."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tes messages et les réponses de Claude n'arrivent jamais dans l'île, seulement le nom du dossier et ce qui attend ta réponse."
+            "value": "Tes messages et les réponses de %@ n'arrivent jamais dans l'île, seulement le nom du dossier et ce qui attend ta réponse."
           }
         }
       }

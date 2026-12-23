@@ -11,7 +11,7 @@ let strictSwift: [SwiftSetting] = [
 
 func feature(_ name: String) -> Target {
     let extra: [Target.Dependency] = switch name {
-    case "LocalAPI", "Claude": ["NesosAPI"]
+    case "LocalAPI", "Agents": ["NesosAPI"]
     case "Updates": [.product(name: "Sparkle", package: "Sparkle")]
     default: []
     }
@@ -26,7 +26,7 @@ func feature(_ name: String) -> Target {
 let features = [
     "NowPlaying", "Volume", "Brightness", "MediaKeys", "Battery", "Bluetooth", "Network",
     "Transfers", "Shelf", "Calendar", "Focus", "ScreenRecording", "Timer", "Drives",
-    "Screenshots", "LockScreen", "Clipboard", "Calls", "Messages", "Updates", "Privacy", "Toolbox", "Stats", "AppVolume", "LocalAPI", "Claude",
+    "Screenshots", "LockScreen", "Clipboard", "Calls", "Messages", "Updates", "Privacy", "Toolbox", "Stats", "AppVolume", "LocalAPI", "Agents",
     "GitHub", "Widgets", "Companion", "Teleprompter", "Mirror",
 ]
 
@@ -70,6 +70,6 @@ let package = Package(
         ),
 
         .testTarget(name: "NesosKitTests", dependencies: ["NesosKit", "NesosSystem", "NesosUI"], swiftSettings: strictSwift),
-        .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "FeatureClipboard", "FeatureTimer", "FeatureUpdates", "FeatureToolbox", "FeatureStats", "FeaturePrivacy", "FeatureAppVolume", "FeatureLocalAPI", "FeatureClaude", "FeatureGitHub", "FeatureWidgets", "FeatureTeleprompter", "FeatureMirror", "FeatureTransfers", "FeatureCalendar", "NesosAPI", "NesosKit", "NesosUI", "NesosSystem"], swiftSettings: strictSwift),
+        .testTarget(name: "FeaturesTests", dependencies: ["FeatureNowPlaying", "FeatureClipboard", "FeatureTimer", "FeatureUpdates", "FeatureToolbox", "FeatureStats", "FeaturePrivacy", "FeatureAppVolume", "FeatureLocalAPI", "FeatureAgents", "FeatureGitHub", "FeatureWidgets", "FeatureTeleprompter", "FeatureMirror", "FeatureTransfers", "FeatureCalendar", "NesosAPI", "NesosKit", "NesosUI", "NesosSystem"], swiftSettings: strictSwift),
     ] + features.map(feature)
 )

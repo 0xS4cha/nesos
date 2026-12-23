@@ -4,7 +4,7 @@ nonisolated public enum CommandLineAction: Equatable, Sendable {
     case help
     case send(APIRequest)
     case ask(APIRequest)
-    case claudeHook
+    case hook(CodingAgent)
     case run(command: [String], title: String?, icon: String?, color: APIColor?)
 }
 
@@ -22,7 +22,7 @@ nonisolated public enum CommandLineParser {
       nesos clear
       nesos run [--title <text>] -- <command> [arguments]
       nesos ask <question> [--body <details>]
-      nesos claude-hook
+      nesos claude-hook, nesos codex-hook
       nesos ping
 
     Options:
@@ -31,7 +31,7 @@ nonisolated public enum CommandLineParser {
 
     run shows the command while it works, then whether it succeeded, and exits with its status.
     ask waits for the answer and exits with 0 when allowed, 1 when denied, 2 without an answer.
-    claude-hook is what Claude Code runs, once connected in Settings.
+    claude-hook and codex-hook are what Claude Code and Codex run, once connected in Settings.
     """
 
     public static func parse(_ arguments: [String]) throws -> CommandLineAction {
@@ -88,9 +88,9 @@ nonisolated public enum CommandLineParser {
                 guard let seconds = Double(duration) else { throw APIError("The duration must be a number of seconds.") }
                 request.duration = seconds
             }
-        case "claude-hook":
+        case CodingAgent.claude.command, CodingAgent.codex.command:
             try exactly(0)
-            return .claudeHook
+            return .hook(name == CodingAgent.claude.command ? .claude : .codex)
         case "ask":
             return .ask(try APIRequest(.ask, title: text(from: 0), body: options["body"], icon: options["icon"], color: color).validated())
         case "show":

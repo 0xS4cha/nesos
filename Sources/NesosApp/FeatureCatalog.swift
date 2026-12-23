@@ -4,7 +4,7 @@ import FeatureBluetooth
 import FeatureBrightness
 import FeatureCalendar
 import FeatureCalls
-import FeatureClaude
+import FeatureAgents
 import FeatureClipboard
 import FeatureCompanion
 import FeatureDrives
@@ -59,7 +59,8 @@ enum FeatureCatalog {
             LockScreenFeature(),
             TimerFeature(),
             ToolboxFeature(),
-            ClaudeFeature(),
+            AgentFeature.claudeCode(),
+            AgentFeature.codex(),
             GitHubFeature(),
             WidgetsFeature(),
             CompanionFeature(),

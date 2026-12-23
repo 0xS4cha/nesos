@@ -21,7 +21,7 @@ sets which feature wins the notch when several are live.
   shows itself for a few seconds when something happens. The island makes room for it
   beside the notch, on the side you choose, so it covers no window; it can also drip out under the notch, or only
   open its eyes in the edge. It bounces to music, jumps when a timer ends, hops when
-  Claude Code waits for you, cheers after a build and eats the files you drop. In the open
+  Claude Code or Codex waits for you, cheers after a build and eats the files you drop. In the open
   player it sits on the progress bar, dancing or asleep. Rest the pointer just under the notch to see it, and stroke it.
   It can be black like the notch, keep its name to itself, or take the colour of the
   artwork or of a build; each name has its own shape. It stays hidden while the screen is
@@ -29,7 +29,7 @@ sets which feature wins the notch when several are live.
   [blobatar](https://github.com/Alain00/blobatar).
 - **Pages**: the live activity, then each feature's page. Swipe with two
   fingers or click the dots. The island is only as tall as the page needs, and the pages of
-  Claude Code and GitHub Actions stay away while they have nothing to show.
+  Claude Code, Codex and GitHub Actions stay away while they have nothing to show.
 - **Hide**: the island follows your fingers, and a tick tells when letting go is
   enough. Swipe up with two fingers on the closed island to hide the
   activity; swipe down to bring it back. Swipe up on the open island's top row
@@ -86,6 +86,7 @@ track are sent there. Turn "Show synced lyrics" off to stop it.
 | Screen Recording | a red indicator while the screen is recorded or shared | | none |
 | Lock Screen | a lock opening when the Mac unlocks; while locked, a card with your call, timer, music, next event and pinned widget | sound, card, what can be on it, title of the event (hidden by default) | none |
 | Claude Code | your sessions, and their questions with Allow and Deny. See [its page](claude-code.md) | connect, end alert, keyboard | Automation (Terminal or iTerm2), to select the right tab |
+| Codex | the same for Codex. See [its page](codex.md) | connect, end alert, keyboard | Automation (Terminal or iTerm2), to select the right tab |
 | Local API | messages and progress sent by your scripts with the [`nesos` command](local-api.md) | install the command | none |
 | GitHub Actions | the builds started by your pushes, then whether they passed; a failure opens on the step that failed. A page lists the last ones. Uses the [`gh` command](https://cli.github.com), signed in; hidden from Settings without it. Looks every 30 seconds, every 10 while a build runs | none | none |
 | Widgets | pages, blocks and [desktop widgets](widgets.md#on-the-desktop) made by the community, or by your own scripts, from Settings › Widgets. See [their page](widgets.md) | which ones are on, and the options of each | none |
