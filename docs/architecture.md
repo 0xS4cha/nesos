@@ -88,7 +88,7 @@ Feature settings are namespaced as `feature.<id>.<name>`.
 | Feature | Source | Permission |
 |---|---|---|
 | Now Playing | MediaRemote (private) through `/usr/bin/perl` and `libNesosMediaRemoteBridge` (since macOS 15.4 only Apple-signed processes may read it) | none |
-| Lyrics | lrclib.net (title, artist, album, duration are sent) | none, can be turned off |
+| Lyrics | lrclib.net (title, artist, album, duration are sent) | none, can be turned off. Answers stay in memory (`WebCache`) |
 | Volume | CoreAudio | none |
 | Brightness | DisplayServices (private), change notifications | none |
 | Replace macOS indicators | Quartz event tap on the media keys | Accessibility |
