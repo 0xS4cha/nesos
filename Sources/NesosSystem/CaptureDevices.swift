@@ -108,8 +108,9 @@ nonisolated public enum CaptureDevices {
         return owner > 0 ? owner : pid
     }
 
+    /// Where apps play. The "system" output is another setting: it is for alert sounds only.
     public static func defaultOutputDevice() -> AudioDeviceID? {
-        let device = value(kAudioHardwarePropertyDefaultSystemOutputDevice, of: AudioObjectID(kAudioObjectSystemObject), default: AudioDeviceID(0))
+        let device = value(kAudioHardwarePropertyDefaultOutputDevice, of: AudioObjectID(kAudioObjectSystemObject), default: AudioDeviceID(0))
         return device == 0 ? nil : device
     }
 

@@ -77,22 +77,26 @@ nonisolated final class AppVolumeTap: @unchecked Sendable {
         }
     }
 
-    private static func render(input: UnsafePointer<AudioBufferList>, output: UnsafeMutablePointer<AudioBufferList>, gain: Float) {
-        let inputs = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input))
-        let outputs = UnsafeMutableAudioBufferListPointer(output)
-        var gain = gain
-        for index in 0..<outputs.count {
-            let destination = outputs[index]
-            guard let target = destination.mData?.assumingMemoryBound(to: Float.self) else { continue }
-            let capacity = Int(destination.mDataByteSize) / MemoryLayout<Float>.size
-            var written = 0
-            if index < inputs.count, let source = inputs[index].mData?.assumingMemoryBound(to: Float.self) {
-                written = min(capacity, Int(inputs[index].mDataByteSize) / MemoryLayout<Float>.size)
-                vDSP_vsmul(source, 1, &gain, target, 1, vDSP_Length(written))
-            }
-            if written < capacity {
-                (target + written).update(repeating: 0, count: capacity - written)
-            }
+    /// Runs on the audio thread: nothing here may allocate or wait.
+    static func render(input: UnsafePointer<AudioBufferList>, output: UnsafeMutablePointer<AudioBufferList>, gain: Float) {
+        for buffer in UnsafeMutableAudioBufferListPointer(output) {
+            if let data = buffer.mData { memset(data, 0, Int(buffer.mDataByteSize)) }
+        }
+        // The microphone of a headset comes in too, before the tap.
+        guard let app = UnsafeMutableAudioBufferListPointer(UnsafeMutablePointer(mutating: input)).last,
+              let speakers = UnsafeMutableAudioBufferListPointer(output).first,
+              let source = app.mData?.assumingMemoryBound(to: Float.self),
+              let target = speakers.mData?.assumingMemoryBound(to: Float.self),
+              app.mNumberChannels > 0, speakers.mNumberChannels > 0 else { return }
+        let from = Int(app.mNumberChannels), to = Int(speakers.mNumberChannels)
+        let size = MemoryLayout<Float>.size
+        let frames = vDSP_Length(min(Int(app.mDataByteSize) / (size * from), Int(speakers.mDataByteSize) / (size * to)))
+        if to == 1 {
+            var share = gain / Float(from)
+            for channel in 0..<from { vDSP_vsma(source + channel, from, &share, target, 1, target, 1, frames) }
+        } else {
+            var gain = gain
+            for channel in 0..<min(from, to) { vDSP_vsmul(source + channel, from, &gain, target + channel, to, frames) }
         }
     }
 
