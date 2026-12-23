@@ -17,6 +17,43 @@ struct IslandControllerTests {
         #expect(controller.current == nil)
     }
 
+    @Test func remembersOnlyAvailablePagesWhenEnabled() {
+        controller.expand()
+        controller.lastPage = "widgets/weather"
+        controller.collapse()
+        controller.expand()
+        let pages: [FeatureID] = ["timer", "calendar", "widgets/weather"]
+        #expect(!IslandSettings.rememberLastPage.defaultValue)
+        #expect(controller.openingPage(in: pages, rememberLastPage: false) == "timer")
+        #expect(controller.openingPage(in: pages, rememberLastPage: true) == "widgets/weather")
+        #expect(controller.openingPage(in: pages, rememberLastPage: true, requested: "calendar") == "calendar")
+        #expect(controller.openingPage(in: ["calendar"], rememberLastPage: true) == "calendar")
+        #expect(controller.openingPage(in: [], rememberLastPage: true) == nil)
+    }
+
+    @Test func focusedAndUrgentCardsTakePrecedenceOverTheLastPage() {
+        controller.lastPage = "calendar"
+        let pages: [FeatureID] = ["player", "calendar"]
+        func card(_ priority: ActivityPriority) -> IslandActivity {
+            IslandActivity(key: "track", priority: priority) { Text("L") } trailing: { Text("R") } expanded: { Text("Track") }
+        }
+        controller.present(card(.low), from: "player")
+        #expect(controller.openingPage(in: pages, rememberLastPage: true) == "calendar")
+        controller.expand(on: ActivityID(feature: "player", key: "track"))
+        #expect(controller.openingPage(in: pages, rememberLastPage: true) == "player")
+        controller.collapse()
+        #expect(controller.openingPage(in: pages, rememberLastPage: true) == "calendar")
+        controller.present(card(.critical), from: "player")
+        #expect(controller.openingPage(in: pages, rememberLastPage: true) == "player")
+        #expect(controller.openingPage(in: pages, rememberLastPage: true, requested: "calendar") == "calendar")
+    }
+
+    @Test func pinnedWidgetOpensItsOwnPage() {
+        controller.lastPage = "calendar"
+        controller.present(activity("pin", .ambient).opening(page: "widgets/weather"), from: "widgets")
+        #expect(controller.openingPage(in: ["widgets/weather", "calendar"], rememberLastPage: true) == "widgets/weather")
+    }
+
     @Test func highestPriorityWins() {
         controller.present(activity("a", .high), from: "one")
         controller.present(activity("b", .low), from: "two")

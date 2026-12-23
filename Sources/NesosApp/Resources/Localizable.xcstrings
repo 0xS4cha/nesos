@@ -6753,6 +6753,22 @@
         }
       }
     },
+    "Remember last page": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordar la última página"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mémoriser la dernière page"
+          }
+        }
+      }
+    },
     "Remove": {
       "localizations": {
         "es": {

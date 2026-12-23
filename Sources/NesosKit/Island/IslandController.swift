@@ -73,6 +73,25 @@ public final class IslandController: ActivitySink {
     public private(set) var isHoveringBubble = false
     private var focused: ActivityID?
 
+    @ObservationIgnored public var lastPage: FeatureID?
+
+    public var priorityPage: FeatureID? {
+        guard let current else { return nil }
+        let activity = current.activity
+        if let page = activity.page { return page }
+        guard activity.expanded != nil,
+              current.id == focused || activity.banner != nil || activity.priority >= .high else { return nil }
+        return current.id.feature
+    }
+
+    public func openingPage(in pages: [FeatureID], rememberLastPage: Bool, requested: FeatureID? = nil) -> FeatureID? {
+        if let requested, pages.contains(requested) { return requested }
+        guard rememberLastPage else { return pages.first }
+        if let priorityPage, pages.contains(priorityPage) { return priorityPage }
+        if let lastPage, pages.contains(lastPage) { return lastPage }
+        return pages.first
+    }
+
     /// Pages to move by, for a view that follows `total`.
     public private(set) var pageMoves = PageMoves()
 

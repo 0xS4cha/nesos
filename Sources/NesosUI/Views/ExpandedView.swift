@@ -2,18 +2,18 @@ import NesosKit
 import SwiftUI
 
 struct ExpandedView: View {
-    let current: IslandController.Entry?
+    let controller: IslandController
     let host: FeatureHost
     let geometry: NotchGeometry
     var isDraggingFiles = false
     var finishDrop: () -> Void = {}
     var contentHeight: Binding<CGFloat?> = .constant(nil)
-    var pageMoves = IslandController.PageMoves()
     var isEditingHome: Binding<Bool> = .constant(false)
 
     static let footerHeight: CGFloat = 20
 
     @State private var selection: FeatureID?
+    @AppStorage(IslandSettings.rememberLastPage.key) private var rememberLastPage = IslandSettings.rememberLastPage.defaultValue
     @AppStorage(IslandSettings.pageOrder.key) private var pageOrder = IslandSettings.pageOrder.defaultValue
     @AppStorage(IslandSettings.hiddenPages.key) private var hiddenPages = IslandSettings.hiddenPages.defaultValue
     @AppStorage(IslandSettings.shownPages.key) private var shownPages = IslandSettings.shownPages.defaultValue
@@ -28,6 +28,7 @@ struct ExpandedView: View {
     }
 
     private var pages: [Page] {
+        let current = controller.current
         var pages: [Page] = []
         if let current, let expanded = current.activity.expanded {
             let feature = current.id.feature
@@ -110,19 +111,27 @@ struct ExpandedView: View {
         .onChange(of: fittingHeight(selected, in: pages), initial: true) { _, height in contentHeight.wrappedValue = height }
         .onAppear {
             let page = ProcessInfo.processInfo.environment["NESOS_PAGE"].map { FeatureID($0) }
-            selection = pages.first { $0.id == page }?.id ?? pages.first?.id
+            selection = controller.openingPage(in: pages.map(\.id), rememberLastPage: rememberLastPage, requested: page)
         }
         .onChange(of: selection) { old, new in
+            if rememberLastPage, let new, new != controller.priorityPage, !isDraggingFiles {
+                controller.lastPage = new
+            }
             if new != PageArrangement.home { isEditingHome.wrappedValue = false }
             if old != nil { Feedback.play(.tick) }
         }
-        .onChange(of: pageMoves) { _, moves in
+        .onChange(of: controller.pageMoves) { _, moves in
             let ids = self.pages.map(\.id)
             guard let index = ids.firstIndex(where: { $0 == selection }) ?? ids.indices.first else { return }
             withAnimation(IslandAnimation.content) { selection = ids[min(max(index + moves.last, 0), ids.count - 1)] }
         }
-        .onChange(of: current?.id) {
-            if !isEditingHome.wrappedValue { selection = self.pages.first?.id }
+        .onChange(of: rememberLastPage ? nil : controller.current?.id) {
+            if !rememberLastPage, !isEditingHome.wrappedValue { selection = self.pages.first?.id }
+        }
+        .onChange(of: rememberLastPage ? controller.priorityPage : nil) {
+            if rememberLastPage, !isEditingHome.wrappedValue {
+                selection = controller.openingPage(in: self.pages.map(\.id), rememberLastPage: true)
+            }
         }
     }
 }
