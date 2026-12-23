@@ -23,5 +23,6 @@ jobs:
       - run: swift --version
       - name: Build, without warnings
         run: swift build --build-tests -Xswiftc -warnings-as-errors
+      # One at a time: some tests time the island, and the runner has few cores.
       - name: Test
-        run: swift test -Xswiftc -warnings-as-errors
+        run: swift test --no-parallel -Xswiftc -warnings-as-errors

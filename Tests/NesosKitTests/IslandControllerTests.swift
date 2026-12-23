@@ -86,7 +86,7 @@ struct IslandControllerTests {
     @Test func transientActivityExpires() async throws {
         controller.present(activity("a", lifetime: .transient(.milliseconds(20))), from: "one")
         #expect(controller.current != nil)
-        try await Task.sleep(for: .milliseconds(150))
+        try await waitUntil { controller.current == nil }
         #expect(controller.current == nil)
     }
 
@@ -96,14 +96,14 @@ struct IslandControllerTests {
         try await Task.sleep(for: .milliseconds(150))
         #expect(controller.current != nil, "its buttons must not go away under the pointer")
         controller.toggleExpanded()
-        try await Task.sleep(for: .milliseconds(400))
+        try await waitUntil { controller.current == nil }
         #expect(controller.current == nil)
     }
 
     @Test func aCardThatComesInAnOpenIslandStillGoes() async throws {
         controller.expand()
         controller.present(activity("a", lifetime: .transient(.milliseconds(20))), from: "one")
-        try await Task.sleep(for: .milliseconds(150))
+        try await waitUntil { controller.current == nil }
         #expect(controller.current == nil)
     }
 
