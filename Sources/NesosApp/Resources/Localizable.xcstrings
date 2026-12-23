@@ -7201,18 +7201,18 @@
         }
       }
     },
-    "Sends the title and artist of each track to lrclib.net.": {
+    "Sends the title, artist, album and length of what plays to lrclib.net, videos in your browser included.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Envía el título y el artista de cada canción a lrclib.net."
+            "value": "Envía el título, el artista, el álbum y la duración de lo que suena a lrclib.net, incluidos los vídeos del navegador."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Envoie le titre et l'artiste de chaque morceau à lrclib.net."
+            "value": "Envoie le titre, l'artiste, l'album et la durée de ce qui est en lecture à lrclib.net, vidéos du navigateur comprises."
           }
         }
       }

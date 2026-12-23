@@ -197,7 +197,7 @@ private struct NowPlayingSettings: View {
         Toggle("Use the artwork's colour", isOn: $artworkColor)
         Toggle(isOn: $lyrics) {
             Text("Show synced lyrics")
-            Text("Sends the title and artist of each track to lrclib.net.")
+            Text("Sends the title, artist, album and length of what plays to lrclib.net, videos in your browser included.")
         }
         Picker("Keep showing after pause", selection: $hideDelay) {
             Text("Hide at once").tag(0)
