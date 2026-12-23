@@ -35,9 +35,9 @@ nonisolated enum ClaudeConnection {
     static func status(at url: URL = settings, helper: URL = helper) -> Status {
         do {
             let json = try read(url)
-            let commands = events.map { event in commands(in: json, event: event.name).filter(isOurs) }
-            if commands.allSatisfy(\.isEmpty) { return .disconnected }
-            return commands.allSatisfy { $0 == [command(for: helper)] } ? .connected : .outdated
+            let installed = events.map { event in commands(in: json, event: event.name).filter(isOurs) }
+            if installed.allSatisfy(\.isEmpty) { return .disconnected }
+            return installed.allSatisfy { $0 == [command(for: helper)] } ? .connected : .outdated
         } catch {
             return .unreadable(String(describing: error))
         }
