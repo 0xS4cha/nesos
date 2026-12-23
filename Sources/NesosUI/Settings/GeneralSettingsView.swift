@@ -16,6 +16,7 @@ struct GeneralSettingsView: View {
     @AppStorage(Feedback.haptics.key) private var haptics = Feedback.haptics.defaultValue
     @AppStorage(Feedback.sounds.key) private var sounds = Feedback.sounds.defaultValue
     @AppStorage(IslandSettings.peeks.key) private var peeks = IslandSettings.peeks.defaultValue
+    @AppStorage(IslandSettings.rememberLastPage.key) private var rememberLastPage = IslandSettings.rememberLastPage.defaultValue
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
 
@@ -50,6 +51,7 @@ struct GeneralSettingsView: View {
                             .frame(width: 56, alignment: .trailing)
                     }
                 }
+                Toggle("Remember last page", isOn: $rememberLastPage)
                 Toggle(isOn: $opensOnLockScreen) {
                     Text("Open on the lock screen")
                     Text("Off, the island only shows activities while the Mac is locked: its pages, like the clipboard, stay out of reach.")

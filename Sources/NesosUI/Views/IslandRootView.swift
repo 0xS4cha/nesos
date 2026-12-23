@@ -185,13 +185,12 @@ public struct IslandRootView: View {
             }
         case .expanded:
             ExpandedView(
-                current: current,
+                controller: controller,
                 host: host,
                 geometry: geometry,
                 isDraggingFiles: controller.isDraggingFiles,
                 finishDrop: { controller.endFileDrag(dropped: true) },
                 contentHeight: $contentHeight,
-                pageMoves: controller.pageMoves,
                 isEditingHome: $isEditingHome
             )
                 .environment(\.heroPlace, .open)
