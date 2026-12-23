@@ -1,4 +1,5 @@
 import AppKit
+import NesosAPI
 
 /// Brings back the window a session runs in.
 enum TerminalFocus {
@@ -8,8 +9,22 @@ enum TerminalFocus {
             .first { $0.activationPolicy == .regular }
     }
 
-    static func show(_ session: AgentSession) {
+    static func threadURL(for session: AgentSession, agent: CodingAgent, bundleID: String?) -> URL? {
+        guard agent == .codex, session.tty == nil, bundleID == "com.openai.codex",
+              let id = UUID(uuidString: session.id) else { return nil }
+        return URL(string: "codex://threads/\(id.uuidString.lowercased())")
+    }
+
+    static func show(_ session: AgentSession, agent: CodingAgent) {
         guard let app = app(for: session), let url = app.bundleURL else { return }
+        if let thread = threadURL(for: session, agent: agent, bundleID: app.bundleIdentifier) {
+            NSWorkspace.shared.open([thread], withApplicationAt: url, configuration: .init()) { _, error in
+                if error != nil {
+                    Task { @MainActor in NSWorkspace.shared.openApplication(at: url, configuration: .init()) }
+                }
+            }
+            return
+        }
         NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
         guard let tty = session.tty, let script = script(for: app.bundleIdentifier, tty: tty) else { return }
         let process = Process()

@@ -98,7 +98,15 @@ private struct AgentSettings: View {
         LabeledContent {
             HStack {
                 if connection != .disconnected {
-                    Button("Disconnect") { perform { try hooks.disconnect() } }
+                    Button("Disconnect") {
+                        perform {
+                            try hooks.disconnect()
+                            if agent == .codex {
+                                model.setConnected(false)
+                                hasCalled = false
+                            }
+                        }
+                    }
                 }
                 if connection != .connected {
                     Button(connection == .outdated ? "Update…" : "Connect…") { isConfirming = true }
@@ -106,25 +114,25 @@ private struct AgentSettings: View {
             }
         } label: {
             Text("Connection")
-            switch connection {
-            case .connected where agent == .codex && !hasCalled:
-                Text("One step left: type /hooks in Codex, and trust those of Nesos. Codex ignores them until then.").foregroundStyle(.orange)
-            case .connected: Text("Connected. New sessions show in the island.").foregroundStyle(.green)
-            case .disconnected: Text("\(agent.name) doesn't know Nesos yet.")
-            case .outdated: Text("Connected to another copy of Nesos, or to an older version.")
-            case .unreadable(let reason): Text(verbatim: reason).foregroundStyle(.red)
+            if case .failed(let reason) = model.status {
+                Text(verbatim: reason).foregroundStyle(.red)
+            } else {
+                connectionLabel
             }
             if let failure { Text(verbatim: failure).foregroundStyle(.red) }
-            if case .failed(let reason) = model.status { Text(verbatim: reason).foregroundStyle(.red) }
+        }
+        .onAppear { connection = hooks.status }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            connection = hooks.status
         }
         .alert("Connect Nesos to \(agent.name)?", isPresented: $isConfirming) {
-            Button("Connect") { 
-                    perform {
-                        // Codex wants a new look at hooks that change.
-                        hasCalled = false
-                        try hooks.connect()
-                    }
-                 }
+            Button("Connect") {
+                perform {
+                    try hooks.connect()
+                    hasCalled = false
+                    if agent == .codex { model.setConnected(true) }
+                }
+            }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("""
@@ -142,6 +150,18 @@ private struct AgentSettings: View {
         Text("Your prompts and the replies of \(agent.shortName) never reach the island, only the name of the folder and what needs your answer.")
             .font(.caption)
             .foregroundStyle(.secondary)
+    }
+
+    @ViewBuilder private var connectionLabel: some View {
+        let agent = model.agent
+        switch connection {
+        case .connected where agent == .codex && !hasCalled:
+            Text("One step left: type /hooks in Codex, and trust those of Nesos. Codex ignores them until then.").foregroundStyle(.orange)
+        case .connected: Text("Connected. New sessions show in the island.").foregroundStyle(.green)
+        case .disconnected: Text("\(agent.name) doesn't know Nesos yet.")
+        case .outdated: Text("Connected to another copy of Nesos, or to an older version.")
+        case .unreadable(let reason): Text(verbatim: reason).foregroundStyle(.red)
+        }
     }
 
     private func perform(_ change: () throws -> Void) {

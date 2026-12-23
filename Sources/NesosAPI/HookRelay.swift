@@ -7,7 +7,7 @@ nonisolated public enum HookRelay {
 
     /// The parts of the event the island uses. Prompts and answers stay out.
     static let kept = [
-        "hook_event_name", "session_id", "cwd", "source", "notification_type",
+        "hook_event_name", "session_id", "turn_id", "cwd", "source", "notification_type",
     ]
     /// Only for what waits for an answer.
     static let keptToAsk = ["tool_name", "tool_input", "permission_suggestions"]
@@ -57,7 +57,7 @@ nonisolated public enum HookRelay {
                 arguments: caller.agent.map(arguments) ?? [], environment: ProcessInfo.processInfo.environment
             )
             // Codex often works in a server of its own, which no terminal started. Its window is the one open on the same folder.
-            if agent == .codex, caller.tty == nil, let server = caller.agent, caller.ancestors.last == server,
+            if agent == .codex, !caller.isScripted, caller.tty == nil, let server = caller.agent, caller.ancestors.last == server,
                let folder, let window = window(named: "codex", folder: folder) {
                 caller = Caller(around: window)
             }
