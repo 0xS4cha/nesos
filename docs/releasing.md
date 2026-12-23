@@ -4,21 +4,30 @@ Installed copies update themselves with [Sparkle](https://sparkle-project.org).
 They read `appcast.xml` from the latest GitHub release, so each release needs
 two files: the disk image and that feed.
 
+1. Write the release notes in a file outside the repository. The first three
+   points under `## New` show in the island.
+2. From an up-to-date `main`, with nothing left to commit:
+
+   ```sh
+   scripts/release.sh 0.12.0 ~/notes.md --dry-run   # everything but publishing
+   scripts/release.sh 0.12.0 ~/notes.md
+   ```
+
+The script raises the version, runs the tests, builds and signs the disk image
+and the feed, and asks before it pushes to `main` and publishes. It then checks
+that the feed is online. If something fails before that question, `Info.plist`
+goes back to what it was.
+
+## By hand
+
 1. Raise both `CFBundleShortVersionString` and `CFBundleVersion` in
-   `Sources/NesosApp/Info.plist`. Sparkle compares the second one.
-2. Write the release notes in a file. The first three points under `## New`
-   show in the island.
-3. Build and sign:
+   `Sources/NesosApp/Info.plist`. Sparkle compares the second one. Commit and push.
+2. Build, sign and publish both files on a release tagged `v<version>`:
 
    ```sh
    scripts/make-dmg.sh
    scripts/make-appcast.sh notes.md
-   ```
-
-4. Publish both files on a release tagged `v<version>`:
-
-   ```sh
-   gh release create v0.4.0 build/Nesos-0.4.0.dmg build/appcast.xml --title "Nesos 0.4.0" --notes-file notes.md
+   gh release create v0.12.0 build/Nesos-0.12.0.dmg build/appcast.xml --title "Nesos 0.12.0" --notes-file notes.md
    ```
 
 A latest release without `appcast.xml` stops updates until the next one.
