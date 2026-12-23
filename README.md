@@ -26,7 +26,7 @@ under the menu bar.
 | Files | downloads and AirDrop, a shelf for dropped files, screenshots, clipboard history |
 | Communication | calls with a mute button, messages from Messages, WhatsApp, Slack…, a teleprompter and a mirror under the camera |
 | Time | calendar with Join, timer |
-| Tools | stay awake, colour picker, cleaning mode, [Claude Code sessions](docs/claude-code.md), [your own scripts](docs/local-api.md), [widgets](docs/widgets.md), GitHub Actions builds |
+| Tools | stay awake, colour picker, cleaning mode, [Claude Code](docs/claude-code.md) and [Codex](docs/codex.md) sessions, [your own scripts](docs/local-api.md), [widgets](docs/widgets.md), GitHub Actions builds |
 | Updates | new versions installed in one click |
 
 Details, settings and permissions: [docs/features.md](docs/features.md).
@@ -34,7 +34,7 @@ Details, settings and permissions: [docs/features.md](docs/features.md).
 - **Fits your notch**: attached and sized to it, or floating; stays put across Spaces and full-screen apps.
 - **Follows macOS**: widget style (default, dark, clear, tinted), glass or minimal black, trackpad haptics.
 - **Alive**: the artwork grows into the player, a second activity comes off like a drop, and the island gives way under your fingers.
-- **A companion, if you like**: a little blob that lives in the notch and reacts to your music, timers, builds and Claude Code.
+- **A companion, if you like**: a little blob that lives in the notch and reacts to your music, timers, builds and coding agents.
 - **Yours to arrange**: starts with the essentials, the rest is a switch away; a page of blocks to place, and you choose what wins the notch.
 - **Fits the moment**: profiles that follow your Focus, and shortcuts to run the island from the keyboard.
 - **Private**: everything stays on the Mac; only lyrics lookups and requests to GitHub leave it, and they can be turned off.
@@ -62,6 +62,7 @@ Requires Xcode 26 or later. See [Getting started](docs/getting-started.md).
 - [Getting started](docs/getting-started.md)
 - [Features](docs/features.md)
 - [Claude Code in the island](docs/claude-code.md)
+- [Codex in the island](docs/codex.md)
 - [Local API and the `nesos` command](docs/local-api.md)
 - [Script widgets](docs/widgets.md)
 - [Architecture](docs/architecture.md)

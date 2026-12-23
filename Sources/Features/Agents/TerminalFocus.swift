@@ -2,13 +2,13 @@ import AppKit
 
 /// Brings back the window a session runs in.
 enum TerminalFocus {
-    static func app(for session: ClaudeSession) -> NSRunningApplication? {
+    static func app(for session: AgentSession) -> NSRunningApplication? {
         session.ancestors.lazy
             .compactMap { NSRunningApplication(processIdentifier: $0) }
             .first { $0.activationPolicy == .regular }
     }
 
-    static func show(_ session: ClaudeSession) {
+    static func show(_ session: AgentSession) {
         guard let app = app(for: session), let url = app.bundleURL else { return }
         NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration())
         guard let tty = session.tty, let script = script(for: app.bundleIdentifier, tty: tty) else { return }

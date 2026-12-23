@@ -1,4 +1,4 @@
-@testable import FeatureClaude
+@testable import FeatureAgents
 import Foundation
 @testable import NesosAPI
 import NesosKit
@@ -22,19 +22,19 @@ struct JSONTests {
     }
 }
 
-struct ClaudeRelayTests {
+struct HookRelayTests {
     @Test func leavesPromptsAndRepliesOut() throws {
         let event = #"{"hook_event_name":"Stop","session_id":"s","cwd":"/a","prompt":"secret","last_assistant_message":"secret","transcript_path":"/t"}"#
-        let caller = ClaudeRelay.Caller(ancestors: [12, 7], claude: 12, tty: "ttys001", entrypoint: "cli")
-        let message = try #require(ClaudeRelay.message(from: Data(event.utf8), caller: caller))
+        let caller = HookRelay.Caller(ancestors: [12, 7], agent: 12, tty: "ttys001", isScripted: false)
+        let message = try #require(HookRelay.message(from: Data(event.utf8), caller: caller))
         #expect(!String(decoding: message, as: UTF8.self).contains("secret"))
-        let read = try #require(ClaudeEvent(message))
+        let read = try #require(AgentEvent(message))
         #expect(read.ancestors == [12, 7] && read.pid == 12 && read.tty == "ttys001" && !read.isScripted)
-        #expect(ClaudeRelay.message(from: Data("nonsense".utf8), caller: nil) == nil)
+        #expect(HookRelay.message(from: Data("nonsense".utf8), caller: nil) == nil)
     }
 
     @Test func findsTheProcessesAround() {
-        #expect(ClaudeRelay.Caller.current().ancestors.first == getppid())
+        #expect(HookRelay.Caller.current(of: .claude, folder: nil).ancestors.first == getppid())
     }
 }
 
@@ -82,9 +82,9 @@ struct PermissionRuleTests {
 }
 
 @MainActor
-struct ClaudeModelTests {
+struct AgentModelTests {
     let controller = IslandController()
-    let model = ClaudeModel()
+    let model = AgentModel(.claude)
 
     init() { model.context = IslandContext(featureID: "claude", sink: controller) }
 
@@ -163,14 +163,14 @@ struct ClaudeModelTests {
         let task = await ask("s", "AskUserQuestion", input)
         guard case .choices(let choices, let json) = model.questions[0].kind else { Issue.record("no choices"); return }
         #expect(choices[0].allowsSeveral && choices[0].options.map(\.label) == ["A", "B"])
-        model.answer(model.questions[0].id, with: .choices(ClaudeChoice.answered(json, with: [("Which?", ["A", "B"])])))
+        model.answer(model.questions[0].id, with: .choices(AgentChoice.answered(json, with: [("Which?", ["A", "B"])])))
         let updated = try JSON(parsing: await task.value)["hookSpecificOutput"]?["decision"]?["updatedInput"]
         #expect(updated?["answers"]?["Which?"]?.string == "A, B")
         #expect(updated?["questions"] == json["questions"])
     }
 
     @Test func ignoresScriptedRuns() async {
-        let data = event("PermissionRequest", "s", #","tool_name":"Bash","tool_input":{"command":"ls"},"nesos":{"entrypoint":"sdk-cli"}"#)
+        let data = event("PermissionRequest", "s", #","tool_name":"Bash","tool_input":{"command":"ls"},"nesos":{"scripted":true}"#)
         #expect(await model.receive(data).isEmpty)
         #expect(model.sessions.isEmpty)
     }
@@ -183,7 +183,7 @@ struct ClaudeModelTests {
     }
 }
 
-struct ClaudeConnectionTests {
+struct HookConnectionTests {
     private let folder = FileManager.default.temporaryDirectory.appending(path: "nesos-claude-\(UUID())")
     private var url: URL { folder.appending(path: "settings.json") }
 
@@ -219,22 +219,22 @@ struct ClaudeConnectionTests {
         """
         try Data(original.utf8).write(to: url)
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
-        #expect(ClaudeConnection.status(at: url, helper: helper) == .disconnected)
-        try ClaudeConnection.connect(at: url, helper: helper)
-        #expect(ClaudeConnection.status(at: url, helper: helper) == .connected)
+        #expect(HookConnection(.claude, file: url, helper: helper).status == .disconnected)
+        try HookConnection(.claude, file: url, helper: helper).connect()
+        #expect(HookConnection(.claude, file: url, helper: helper).status == .connected)
         let once = try Data(contentsOf: url)
-        try ClaudeConnection.connect(at: url, helper: helper)
+        try HookConnection(.claude, file: url, helper: helper).connect()
         #expect(try Data(contentsOf: url) == once)
         #expect(try JSON(parsing: once)["hooks"]?["Stop"]?.array?.count == 2)
         #expect(try JSON(parsing: once).members?.map(\.key) == ["theme", "hooks", "model"])
         #expect(try FileManager.default.attributesOfItem(atPath: url.path)[.posixPermissions] as? Int == 0o600)
 
         let moved = try self.helper("Moved.app")
-        #expect(ClaudeConnection.status(at: url, helper: moved) == .outdated)
-        try ClaudeConnection.connect(at: url, helper: moved)
-        #expect(ClaudeConnection.status(at: url, helper: moved) == .connected)
+        #expect(HookConnection(.claude, file: url, helper: moved).status == .outdated)
+        try HookConnection(.claude, file: url, helper: moved).connect()
+        #expect(HookConnection(.claude, file: url, helper: moved).status == .connected)
 
-        try ClaudeConnection.disconnect(at: url)
+        try HookConnection(.claude, file: url).disconnect()
         #expect(try String(contentsOf: url, encoding: .utf8) == original)
     }
 
@@ -243,7 +243,7 @@ struct ClaudeConnectionTests {
         let helper = try helper()
         for text in ["{ // mine\n}", #"{"hooks":[]}"#, #"{"hooks":{"Stop":{}}}"#, "[]"] {
             try Data(text.utf8).write(to: url)
-            #expect(throws: APIError.self) { try ClaudeConnection.connect(at: url, helper: helper) }
+            #expect(throws: APIError.self) { try HookConnection(.claude, file: url, helper: helper).connect() }
             #expect(try String(contentsOf: url, encoding: .utf8) == text)
         }
     }
@@ -254,9 +254,9 @@ struct ClaudeConnectionTests {
         let real = folder.appending(path: "dotfiles.json")
         try Data("{}".utf8).write(to: real)
         try FileManager.default.createSymbolicLink(at: url, withDestinationURL: real)
-        try ClaudeConnection.connect(at: url, helper: helper)
+        try HookConnection(.claude, file: url, helper: helper).connect()
         #expect(try FileManager.default.destinationOfSymbolicLink(atPath: url.path) == real.path)
-        #expect(ClaudeConnection.status(at: real, helper: helper) == .connected)
+        #expect(HookConnection(.claude, file: real, helper: helper).status == .connected)
     }
 
     @Test func theCommandRunsAndForgivesAMissingApp() throws {
@@ -271,8 +271,8 @@ struct ClaudeConnectionTests {
             process.waitUntilExit()
             return (String(decoding: output.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self), process.terminationStatus)
         }
-        let command = ClaudeConnection.command(for: helper)
-        #expect(ClaudeConnection.isOurs(command))
+        let command = HookConnection(.claude, helper: helper).command
+        #expect(HookConnection(.claude, helper: helper).isOurs(command))
         #expect(try run(command) == ("ran claude-hook\n", 0))
         try FileManager.default.removeItem(at: helper)
         #expect(try run(command) == ("", 0))
@@ -284,5 +284,153 @@ struct TerminalScriptTests {
         #expect(TerminalFocus.script(for: "com.apple.Terminal", tty: "ttys003")?.contains("/dev/ttys003") == true)
         #expect(TerminalFocus.script(for: "com.apple.Terminal", tty: "ttys\" & quit") == nil)
         #expect(TerminalFocus.script(for: "com.example.other", tty: "ttys003") == nil)
+    }
+}
+
+struct CodingAgentTests {
+    @Test func knowsScriptedRuns() {
+        let cli = ["CLAUDE_CODE_ENTRYPOINT": "cli"], sdk = ["CLAUDE_CODE_ENTRYPOINT": "sdk-cli"]
+        #expect(!CodingAgent.claude.isScripted(arguments: [], environment: cli))
+        #expect(CodingAgent.claude.isScripted(arguments: [], environment: sdk))
+        #expect(CodingAgent.codex.isScripted(arguments: ["-m", "gpt", "exec", "Fix it"], environment: [:]))
+        #expect(CodingAgent.codex.isScripted(arguments: ["e", "Fix it"], environment: [:]))
+        #expect(!CodingAgent.codex.isScripted(arguments: ["Fix the exec command"], environment: sdk))
+    }
+
+    @Test func readsTheWordsOfACommand() throws {
+        let process = Process()
+        process.executableURL = URL(filePath: "/bin/sleep")
+        process.arguments = ["20", "0"]
+        try process.run()
+        defer { process.terminate() }
+        #expect(HookRelay.Caller.arguments(of: process.processIdentifier) == ["20", "0"])
+        #expect(HookRelay.Caller.arguments(of: -1).isEmpty)
+    }
+
+    /// `script` gives the command a terminal of its own.
+    @Test func findsTheWindowOpenOnAFolder() async throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "nesos-window-\(UUID())")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        func open() throws -> Process {
+            let process = Process()
+            process.executableURL = URL(filePath: "/usr/bin/script")
+            process.arguments = ["-q", "/dev/null", "/bin/sleep", "20"]
+            process.currentDirectoryURL = folder
+            process.standardInput = Pipe()
+            process.standardOutput = FileHandle.nullDevice
+            try process.run()
+            return process
+        }
+        let path = folder.path(percentEncoded: false)
+        #expect(HookRelay.Caller.window(named: "sleep", folder: path) == nil)
+        let first = try open()
+        defer { first.terminate() }
+        var found: Int32?
+        for _ in 0..<60 where found == nil {
+            try await Task.sleep(for: .milliseconds(50))
+            found = HookRelay.Caller.window(named: "sleep", folder: path)
+        }
+        let window = HookRelay.Caller(around: try #require(found))
+        #expect(window.tty?.hasPrefix("ttys") == true && window.ancestors.contains(first.processIdentifier))
+        #expect(HookRelay.Caller.window(named: "sleep", folder: "/") == nil)
+        // Two windows on the same folder: neither can be told from the other.
+        let second = try open()
+        defer { second.terminate() }
+        for _ in 0..<60 where found != nil {
+            try await Task.sleep(for: .milliseconds(50))
+            found = HookRelay.Caller.window(named: "sleep", folder: path)
+        }
+        #expect(found == nil)
+    }
+
+    @Test func sendsWhatAToolReceivesOnlyToAsk() throws {
+        let event = #"{"hook_event_name":"PostToolUse","session_id":"s","cwd":"/a","tool_name":"Bash","tool_input":{"command":"secret"},"tool_response":"secret"}"#
+        let message = try #require(HookRelay.message(from: Data(event.utf8), caller: nil))
+        #expect(!String(decoding: message, as: UTF8.self).contains("secret"))
+    }
+
+    @Test func showsAPatch() throws {
+        let input = #"{"command":"*** Update File: a\n@@\n one\n-two\n+2","description":"Why"}"#
+        #expect(ToolDetail.lines(for: "apply_patch", input: try JSON(parsing: Data(input.utf8))) == [
+            .init(kind: .plain, text: "*** Update File: a"), .init(kind: .plain, text: "@@"), .init(kind: .plain, text: " one"),
+            .init(kind: .removed, text: "two"), .init(kind: .added, text: "2"), .init(kind: .note, text: "description: Why"),
+        ])
+    }
+
+    @Test func connectsToAFileOfItsOwn() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "nesos-codex-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let helper = folder.appending(path: "Nesos.app/Contents/Helpers/nesos")
+        try FileManager.default.createDirectory(at: helper.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("#!/bin/sh".utf8).write(to: helper)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: helper.path)
+        let file = folder.appending(path: "hooks.json")
+        let connection = HookConnection(.codex, file: file, helper: helper)
+        #expect(connection.status == .disconnected)
+        try connection.connect()
+        #expect(connection.status == .connected)
+        let hooks = try #require(try JSON(parsing: Data(contentsOf: file))["hooks"])
+        #expect(hooks["PostToolUse"]?.array?.first?["hooks"]?.array?.first?["async"]?.bool == true)
+        #expect(hooks["PermissionRequest"]?.array?.first?["hooks"]?.array?.first?["command"]?.string?.contains("codex-hook") == true)
+        #expect(HookConnection(.claude, file: file, helper: helper).status == .disconnected)
+        try connection.disconnect()
+        #expect(connection.status == .disconnected)
+    }
+}
+
+/// Codex asks in the terminal only once the hook ends: it must never be kept waiting for nothing.
+@MainActor
+struct CodexModelTests {
+    let controller = IslandController()
+    let model = AgentModel(.codex)
+
+    init() { model.context = IslandContext(featureID: "codex", sink: controller) }
+
+    private func event(_ name: String, _ more: String = "") -> Data {
+        Data(#"{"hook_event_name":"\#(name)","session_id":"s","cwd":"/a/site"\#(more)}"#.utf8)
+    }
+
+    private var question: Data { event("PermissionRequest", #","tool_name":"Bash","tool_input":{"command":"make"}"#) }
+
+    private func ask() async -> Task<Data, Never> {
+        let task = Task { await model.receive(question) }
+        while model.questions.isEmpty { await Task.yield() }
+        return task
+    }
+
+    @Test func leavingAQuestionFreesTheTerminal() async {
+        _ = await model.receive(event("UserPromptSubmit"))
+        let task = await ask()
+        model.leave(model.questions[0].id)
+        #expect(await task.value.isEmpty)
+        #expect(model.questions.isEmpty)
+        #expect(model.session("s")?.state == .waiting)
+        _ = await model.receive(event("PostToolUse"))
+        #expect(model.session("s")?.state == .working)
+    }
+
+    @Test func anotherToolDoesNotAnswerForYou() async {
+        let task = await ask()
+        _ = await model.receive(event("PostToolUse"))
+        #expect(model.session("s")?.state == .waiting)
+        model.answer(model.questions[0].id, with: .allow)
+        #expect(String(decoding: await task.value, as: UTF8.self).contains(#""behavior":"allow""#))
+        #expect(model.session("s")?.state == .working)
+    }
+
+    @Test func aLockedMacLeavesTheQuestionToTheTerminal() async {
+        model.isLocked = { true }
+        #expect(await model.receive(question).isEmpty)
+        #expect(model.questions.isEmpty)
+        #expect(model.session("s")?.state == .waiting)
+    }
+
+    @Test func makingRoomInItsMemoryIsNotAPause() async {
+        _ = await model.receive(event("UserPromptSubmit"))
+        _ = await model.receive(event("SessionStart", #","source":"compact""#))
+        #expect(model.session("s")?.state == .working)
+        _ = await model.receive(event("SessionStart", #","source":"clear""#))
+        #expect(model.session("s")?.state == .idle)
     }
 }

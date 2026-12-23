@@ -1,15 +1,64 @@
 import AppKit
+import NesosAPI
 import NesosKit
 import SwiftUI
 
-enum ClaudePalette {
-    static let tint = Color(red: 0.85, green: 0.47, blue: 0.34)
+struct AgentGlyph: View {
+    let agent: CodingAgent
+    var isActive = false
+    var tint: Color?
+
+    var body: some View {
+        switch agent {
+        case .claude: ClaudeBurst(isActive: isActive, tint: tint ?? agent.tint)
+        case .codex: CodexPrompt(isActive: isActive, tint: tint ?? agent.tint)
+        }
+    }
+}
+
+/// The prompt of a terminal, whose cursor blinks while Codex works.
+private struct CodexPrompt: View {
+    let isActive: Bool
+    let tint: Color
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private struct Key: Hashable {
+        let moves: Bool
+        let tint: Color
+    }
+
+    var body: some View {
+        let moves = isActive && !reduceMotion
+        LayerMotion(key: Key(moves: moves, tint: tint)) { size in
+            let side = min(size.width, size.height)
+            func layer(_ points: [(x: Double, y: Double)]) -> CAShapeLayer {
+                let path = CGMutablePath()
+                path.addLines(between: points.map { CGPoint(x: size.width / 2 + ($0.x - 0.5) * side, y: size.height / 2 + ($0.y - 0.5) * side) })
+                let layer = CAShapeLayer()
+                layer.frame = CGRect(origin: .zero, size: size)
+                layer.path = path
+                layer.fillColor = nil
+                layer.strokeColor = NSColor(tint).cgColor
+                layer.lineWidth = side * 0.15
+                layer.lineCap = .round
+                layer.lineJoin = .round
+                return layer
+            }
+            let cursor = layer([(0.56, 0.78), (0.9, 0.78)])
+            if moves {
+                cursor.add(.loop("opacity", period: 1.2, frames: 24) { 0.15 + 0.85 * min(1, max(0, 0.5 + 2.5 * cos($0 / 1.2 * 2 * .pi))) }, forKey: "blink")
+            }
+            return [layer([(0.12, 0.22), (0.44, 0.5), (0.12, 0.78)]), cursor]
+        }
+        .aspectRatio(1, contentMode: .fit)
+    }
 }
 
 /// A hand-drawn burst: uneven rays that breathe while Claude works.
-struct ClaudeBurst: View {
-    var isActive = false
-    var tint = ClaudePalette.tint
+private struct ClaudeBurst: View {
+    let isActive: Bool
+    let tint: Color
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static let lengths: [Double] = [1, 0.82, 0.95, 0.78, 1, 0.86, 0.92, 0.8, 0.98, 0.84, 0.9]
@@ -58,7 +107,7 @@ struct ClaudeBurst: View {
 
 /// Small stars that twinkle in turn.
 struct TwinklingStars: View {
-    var tint = ClaudePalette.tint
+    let tint: Color
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static let stars: [(x: Double, y: Double, size: Double, phase: Double)] = [

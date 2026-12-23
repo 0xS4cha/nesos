@@ -7,19 +7,19 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nesos adds the playing track to your favourites or a playlist in Music, and shows the terminal tab of a Claude Code session."
+            "value": "Nesos adds the playing track to your favourites or a playlist in Music, and shows the terminal tab of a Claude Code or Codex session."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nesos añade la canción actual a tus favoritos o a una lista en Música, y muestra la pestaña del terminal de una sesión de Claude Code."
+            "value": "Nesos añade la canción actual a tus favoritos o a una lista en Música, y muestra la pestaña del terminal de una sesión de Claude Code o Codex."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nesos ajoute le morceau en cours à tes favoris ou à une playlist dans Musique, et affiche l’onglet de terminal d’une session Claude Code."
+            "value": "Nesos ajoute le morceau en cours à tes favoris ou à une playlist dans Musique, et affiche l’onglet de terminal d’une session Claude Code ou Codex."
           }
         }
       }

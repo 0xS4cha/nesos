@@ -16,7 +16,7 @@ id=app.nesos.measure
 work=$(mktemp -d "${TMPDIR:-/tmp}/nesos.XXXXXX")
 app="$work/Nesos.app"
 nesos="$app/Contents/Helpers/nesos"
-export NESOS_SOCKET="$work/s" NESOS_CLAUDE_SOCKET="$work/c" NESOS_WIDGETS="$work/widgets"
+export NESOS_SOCKET="$work/s" NESOS_CLAUDE_SOCKET="$work/c" NESOS_CODEX_SOCKET="$work/x" NESOS_WIDGETS="$work/widgets"
 pid=
 helper=
 stop() {
@@ -50,7 +50,7 @@ codesign --force --sign - "$app" 2>/dev/null
 seconds() { ps -o time= -p "$pid" | awk -F: '{ total = 0; for (i = 1; i <= NF; i++) total = total * 60 + $i; print total }'; }
 hook() { echo "{\"hook_event_name\":\"$1\",\"session_id\":\"m\",\"cwd\":\"/tmp/measure\",\"prompt\":\"Measure\"}" | "$nesos" claude-hook >/dev/null 2>&1 || true; }
 
-all=(appVolume battery bluetooth calls claude clipboard companion drives github localAPI network nowplaying privacy screenrecording screenshots shelf stats timer toolbox transfers widgets)
+all=(appVolume battery bluetooth calls claude clipboard codex companion drives github localAPI network nowplaying privacy screenrecording screenshots shelf stats timer toolbox transfers widgets)
 failed=0
 printf '%-12s %8s %10s %9s\n' situation cpu wakeups memory
 for situation in "${situations[@]}"; do

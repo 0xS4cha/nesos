@@ -1,52 +1,53 @@
 import AppKit
+import NesosAPI
 import NesosKit
 import SwiftUI
 
 extension IslandActivity {
-    static func claudeSessions(_ model: ClaudeModel) -> Self {
+    static func agentSessions(_ model: AgentModel) -> Self {
         let count = model.sessions.count
-        return IslandActivity(key: "sessions", priority: .normal, accent: ClaudePalette.tint, compactWidth: 110) {
-            ClaudeLeading(model: model)
+        return IslandActivity(key: "sessions", priority: .normal, accent: model.agent.tint, compactWidth: 110) {
+            AgentLeading(model: model)
         } trailing: {
-            ClaudeTrailing(model: model)
+            AgentTrailing(model: model)
         } expanded: {
-            ClaudePage(model: model)
+            AgentPage(model: model)
         }
-        .bubble { ClaudeBurst(isActive: true).frame(width: 17, height: 17) }
+        .bubble { AgentGlyph(agent: model.agent, isActive: true).frame(width: 17, height: 17) }
         .peek { Text(verbatim: model.ordered.filter(\.state.isLive).map(\.folder).joined(separator: ", ")) }
         .mood(model.sessions.contains { $0.state == .working } ? .typing : nil)
         .hiddenOnLockScreen()
-        .fitted(to: ClaudePage.height(for: count))
+        .fitted(to: AgentPage.height(for: count))
     }
 
-    static func claudeNotice(_ session: ClaudeSession, model: ClaudeModel) -> Self {
-        let tint = session.state.tint
+    static func agentNotice(_ session: AgentSession, model: AgentModel) -> Self {
+        let tint = session.state.tint(of: model.agent)
         return IslandActivity(
             key: "notice-\(session.id)", priority: .critical, lifetime: .transient(.seconds(5)), accent: tint, compactWidth: 110
         ) {
-            ClaudeBurst(tint: tint).frame(width: 18, height: 18)
+            AgentGlyph(agent: model.agent, tint: tint).frame(width: 18, height: 18)
         } trailing: {
             session.state.label
         } expanded: {
-            ClaudePage(model: model)
+            AgentPage(model: model)
         }
-        .bubble { ClaudeBurst(tint: tint).frame(width: 17, height: 17) }
+        .bubble { AgentGlyph(agent: model.agent, tint: tint).frame(width: 17, height: 17) }
         .peek { Text(verbatim: session.folder) }
         .announcing()
         .mood(session.state.mood)
         .hiddenOnLockScreen()
     }
 
-    static func claudeQuestion(_ question: ClaudeQuestion, model: ClaudeModel) -> Self {
-        let folder = model.session(question.session)?.folder ?? "Claude"
-        return IslandActivity(key: "question-\(question.id)", priority: .critical, accent: ClaudePalette.tint, compactWidth: 110) {
-            ClaudeBurst().frame(width: 18, height: 18)
+    static func agentQuestion(_ question: AgentQuestion, model: AgentModel) -> Self {
+        let folder = model.session(question.session)?.folder ?? model.agent.shortName
+        return IslandActivity(key: "question-\(question.id)", priority: .critical, accent: model.agent.tint, compactWidth: 110) {
+            AgentGlyph(agent: model.agent).frame(width: 18, height: 18)
         } trailing: {
             Text("Needs you")
         } expanded: {
-            ClaudeQuestionCard(question: question, folder: folder, model: model).id(question.id)
+            AgentQuestionCard(question: question, folder: folder, model: model).id(question.id)
         }
-        .bubble { ClaudeBurst().frame(width: 17, height: 17) }
+        .bubble { AgentGlyph(agent: model.agent).frame(width: 17, height: 17) }
         .peek { Text(verbatim: folder) }
         .announcing()
         .mood(.asking)
@@ -54,7 +55,7 @@ extension IslandActivity {
     }
 }
 
-extension ClaudeSession.State {
+extension AgentSession.State {
     var mood: CompanionMood? {
         switch self {
         case .waiting: .asking
@@ -65,9 +66,9 @@ extension ClaudeSession.State {
         }
     }
 
-    var tint: Color {
+    func tint(of agent: CodingAgent) -> Color {
         switch self {
-        case .waiting, .working: ClaudePalette.tint
+        case .waiting, .working: agent.tint
         case .failed: .red
         case .done: .green
         case .idle: .gray
@@ -85,32 +86,32 @@ extension ClaudeSession.State {
     }
 }
 
-private struct ClaudeLeading: View {
-    let model: ClaudeModel
+private struct AgentLeading: View {
+    let model: AgentModel
 
     var body: some View {
         let live = model.ordered.filter(\.state.isLive)
         HStack(spacing: 7) {
-            ClaudeBurst(isActive: live.contains { $0.state == .working }).frame(width: 18, height: 18)
+            AgentGlyph(agent: model.agent, isActive: live.contains { $0.state == .working }).frame(width: 18, height: 18)
             if live.count > 1 { Text(verbatim: "\(live.count)") }
         }
     }
 }
 
-private struct ClaudeTrailing: View {
-    let model: ClaudeModel
+private struct AgentTrailing: View {
+    let model: AgentModel
 
     var body: some View {
         if model.sessions.contains(where: { $0.state == .waiting }) {
             Text("Needs you")
         } else {
-            TwinklingStars().frame(width: 34, height: 18)
+            TwinklingStars(tint: model.agent.tint).frame(width: 34, height: 18)
         }
     }
 }
 
-struct ClaudePage: View {
-    let model: ClaudeModel
+struct AgentPage: View {
+    let model: AgentModel
 
     static func height(for count: Int) -> CGFloat {
         CardHeight.list(count, rowHeight: 40, spacing: 4, padding: 2)
@@ -119,14 +120,14 @@ struct ClaudePage: View {
     var body: some View {
         let sessions = model.ordered
         if sessions.isEmpty {
-            EmptyPage(systemImage: "sparkles", text: "No Claude Code session")
+            EmptyPage(systemImage: model.agent.symbol, text: "No \(model.agent.name) session")
         } else if sessions.count == 1 {
-            SessionRow(session: sessions[0], isLarge: true)
+            SessionRow(agent: model.agent, session: sessions[0], isLarge: true)
                 .frame(maxHeight: .infinity)
         } else {
             ScrollView {
                 VStack(spacing: 4) {
-                    ForEach(sessions) { SessionRow(session: $0, isLarge: false) }
+                    ForEach(sessions) { SessionRow(agent: model.agent, session: $0, isLarge: false) }
                 }
             }
             .scrollIndicators(.never)
@@ -136,7 +137,8 @@ struct ClaudePage: View {
 }
 
 private struct SessionRow: View {
-    let session: ClaudeSession
+    let agent: CodingAgent
+    let session: AgentSession
     let isLarge: Bool
 
     @State private var isHovering = false
@@ -144,10 +146,10 @@ private struct SessionRow: View {
     var body: some View {
         let canShow = TerminalFocus.app(for: session) != nil
         HStack(spacing: isLarge ? 14 : 11) {
-            ClaudeBurst(isActive: session.state == .working, tint: session.state.tint)
+            AgentGlyph(agent: agent, isActive: session.state == .working, tint: session.state.tint(of: agent))
                 .frame(width: isLarge ? 28 : 17, height: isLarge ? 28 : 17)
                 .frame(width: isLarge ? 54 : 30, height: isLarge ? 54 : 30)
-                .background(session.state.tint.opacity(0.16), in: .rect(cornerRadius: isLarge ? 16 : 9, style: .continuous))
+                .background(session.state.tint(of: agent).opacity(0.16), in: .rect(cornerRadius: isLarge ? 16 : 9, style: .continuous))
             VStack(alignment: .leading, spacing: isLarge ? 3 : 0) {
                 Text(verbatim: session.folder)
                     .font(.system(size: isLarge ? 17 : 13, weight: .semibold))
@@ -157,11 +159,11 @@ private struct SessionRow: View {
                     if session.state.isLive { Text(session.since, style: .timer).monospacedDigit() }
                 }
                 .font(.system(size: isLarge ? 13 : 11))
-                .foregroundStyle(session.state == .waiting ? ClaudePalette.tint : .white.opacity(0.6))
+                .foregroundStyle(session.state == .waiting ? agent.tint : .white.opacity(0.6))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if session.state == .working {
-                TwinklingStars().frame(width: isLarge ? 46 : 32, height: isLarge ? 26 : 18)
+                TwinklingStars(tint: agent.tint).frame(width: isLarge ? 46 : 32, height: isLarge ? 26 : 18)
             }
             if canShow {
                 RoundButton(systemImage: "arrow.up.right", help: "Show its terminal", size: isLarge ? 30 : 24) {
@@ -178,10 +180,10 @@ private struct SessionRow: View {
     }
 }
 
-struct ClaudeQuestionCard: View {
-    let question: ClaudeQuestion
+struct AgentQuestionCard: View {
+    let question: AgentQuestion
     let folder: String
-    let model: ClaudeModel
+    let model: AgentModel
 
     @State private var shortcuts = AnswerShortcuts()
 
@@ -189,19 +191,19 @@ struct ClaudeQuestionCard: View {
         Group {
             switch question.kind {
             case .permission(let tool, let details, let rules):
-                PermissionCard(tool: tool, details: details, rules: rules, folder: folder, isReady: model.isAnswerable, answer: answer)
+                PermissionCard(agent: model.agent, tool: tool, details: details, rules: rules, folder: folder, isReady: model.isAnswerable, answer: answer)
             case .choices(let choices, let input):
-                ChoicesCard(choices: choices, folder: folder, isReady: model.isAnswerable) { answers in
-                    answer(answers.map { .choices(ClaudeChoice.answered(input, with: $0)) })
+                ChoicesCard(agent: model.agent, choices: choices, folder: folder, isReady: model.isAnswerable) { answers in
+                    answer(answers.map { .choices(AgentChoice.answered(input, with: $0)) })
                 }
             case .plan(let plan):
-                PlanCard(plan: plan, folder: folder, session: model.session(question.session)) { answer(nil) }
+                PlanCard(agent: model.agent, plan: plan, folder: folder, session: model.session(question.session)) { answer(nil) }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
             model.setVisible(true)
-            guard ClaudeFeature.usesShortcuts.value, case .permission = question.kind else { return }
+            guard AgentFeature.usesShortcuts(model.agent).value, case .permission = question.kind else { return }
             shortcuts.start { [model] allows in model.answerFromKeyboard(allows ? .allow : .deny) }
         }
         .onDisappear {
@@ -210,19 +212,20 @@ struct ClaudeQuestionCard: View {
         }
     }
 
-    private func answer(_ answer: ClaudeAnswer?) {
+    private func answer(_ answer: AgentAnswer?) {
         if let answer { model.answer(question.id, with: answer) } else { model.leave(question.id) }
     }
 }
 
 private struct CardHeader<Accessory: View>: View {
+    let agent: CodingAgent
     let title: String
     let leave: () -> Void
     @ViewBuilder let accessory: Accessory
 
     var body: some View {
         HStack(spacing: 9) {
-            ClaudeBurst().frame(width: 18, height: 18)
+            AgentGlyph(agent: agent).frame(width: 18, height: 18)
             Text(verbatim: title).font(.system(size: 14, weight: .semibold)).lineLimit(1)
             Spacer(minLength: 8)
             accessory
@@ -281,21 +284,22 @@ private extension ToolDetail {
 }
 
 private struct PermissionCard: View {
+    let agent: CodingAgent
     let tool: String
     let details: [ToolDetail]
     let rules: [PermissionRule]
     let folder: String
     let isReady: Bool
-    let answer: (ClaudeAnswer?) -> Void
+    let answer: (AgentAnswer?) -> Void
 
     @State private var isChoosingRule = false
     @State private var isRuleReady = false
 
-    private var hasShortcuts: Bool { ClaudeFeature.usesShortcuts.value && !isChoosingRule }
+    private var hasShortcuts: Bool { AgentFeature.usesShortcuts(agent).value && !isChoosingRule }
 
     var body: some View {
         VStack(spacing: 8) {
-            CardHeader(title: "\(folder) · \(tool)") { answer(nil) } accessory: {
+            CardHeader(agent: agent, title: "\(folder) · \(tool)") { answer(nil) } accessory: {
                 if isChoosingRule {
                     Text("Won't ask again for")
                 } else if details.count > 3 {
@@ -345,7 +349,8 @@ private struct PermissionCard: View {
 }
 
 private struct ChoicesCard: View {
-    let choices: [ClaudeChoice]
+    let agent: CodingAgent
+    let choices: [AgentChoice]
     let folder: String
     let isReady: Bool
     let finish: ([(question: String, labels: [String])]?) -> Void
@@ -358,7 +363,7 @@ private struct ChoicesCard: View {
     var body: some View {
         let choice = choices[step]
         VStack(alignment: .leading, spacing: 7) {
-            CardHeader(title: folder) { finish(nil) } accessory: {
+            CardHeader(agent: agent, title: folder) { finish(nil) } accessory: {
                 if choices.count > 1 { Text(verbatim: "\(step + 1)/\(choices.count)") }
             }
             ScrollView {
@@ -382,7 +387,7 @@ private struct ChoicesCard: View {
         .animation(.snappy, value: step)
     }
 
-    private func optionButton(_ option: ClaudeChoice.Option, isPicked: Bool, action: @escaping () -> Void) -> some View {
+    private func optionButton(_ option: AgentChoice.Option, isPicked: Bool, action: @escaping () -> Void) -> some View {
         Button {
             guard isReady, !ScreenLock.isLocked else { return }
             Feedback.play(.tick)
@@ -410,7 +415,7 @@ private struct ChoicesCard: View {
         .help(Invisibles.reveal(option.description))
     }
 
-    private func pick(_ index: Int, in choice: ClaudeChoice) {
+    private func pick(_ index: Int, in choice: AgentChoice) {
         // A double click must not answer the next question too.
         guard Date.now.timeIntervalSince(stepped) > 0.5 else { return }
         if choice.allowsSeveral {
@@ -421,7 +426,7 @@ private struct ChoicesCard: View {
         }
     }
 
-    private func confirm(_ choice: ClaudeChoice) {
+    private func confirm(_ choice: AgentChoice) {
         answers.append((choice.question, picked.sorted().map { choice.options[$0].label }))
         picked = []
         stepped = .now
@@ -430,14 +435,15 @@ private struct ChoicesCard: View {
 }
 
 private struct PlanCard: View {
+    let agent: CodingAgent
     let plan: String
     let folder: String
-    let session: ClaudeSession?
+    let session: AgentSession?
     let leave: () -> Void
 
     var body: some View {
         VStack(spacing: 8) {
-            CardHeader(title: folder, leave: leave) { Text("Plan to approve") }
+            CardHeader(agent: agent, title: folder, leave: leave) { Text("Plan to approve") }
             CardText(lines: Invisibles.reveal(plan).split(separator: "\n", omittingEmptySubsequences: false)
                 .map { ToolDetail(kind: .plain, text: String($0)) })
             AnswerButton("Answer in the terminal", isProminent: true, isReady: true) {

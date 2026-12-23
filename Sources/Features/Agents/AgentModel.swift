@@ -3,7 +3,7 @@ import NesosAPI
 import NesosKit
 import SwiftUI
 
-struct ClaudeSession: Identifiable, Equatable {
+struct AgentSession: Identifiable, Equatable {
     enum State: Int {
         case waiting, working, failed, done, idle
         var isLive: Bool { self == .waiting || self == .working }
@@ -18,10 +18,10 @@ struct ClaudeSession: Identifiable, Equatable {
     var ancestors: [Int32] = []
 }
 
-struct ClaudeQuestion: Identifiable {
+struct AgentQuestion: Identifiable {
     enum Kind: Equatable {
         case permission(tool: String, details: [ToolDetail], rules: [PermissionRule])
-        case choices([ClaudeChoice], input: JSON)
+        case choices([AgentChoice], input: JSON)
         case plan(String)
     }
 
@@ -32,20 +32,23 @@ struct ClaudeQuestion: Identifiable {
 
 @MainActor
 @Observable
-final class ClaudeModel {
+final class AgentModel {
     enum Status: Equatable { case off, listening, failed(String) }
 
     private struct Pending {
         let session: String
-        let answer: CheckedContinuation<ClaudeAnswer?, Never>
+        let answer: CheckedContinuation<AgentAnswer?, Never>
     }
 
     static let maximumSessions = 20
     static let maximumQuestions = 16
 
+    let agent: CodingAgent
     var status = Status.off
-    private(set) var sessions: [ClaudeSession] = []
-    private(set) var questions: [ClaudeQuestion] = []
+    /// Called for each event: the agent knows Nesos.
+    @ObservationIgnored var didHear: () -> Void = {}
+    private(set) var sessions: [AgentSession] = []
+    private(set) var questions: [AgentQuestion] = []
     private(set) var isAnswerable = false
 
     @ObservationIgnored var context: IslandContext?
@@ -55,22 +58,26 @@ final class ClaudeModel {
     @ObservationIgnored private var presented: Int?
     @ObservationIgnored private var readiness: Task<Void, Never>?
 
-    /// One question at a time, oldest first, so a new one never takes the place of the one being read.
-    var question: ClaudeQuestion? { questions.first }
+    init(_ agent: CodingAgent) { self.agent = agent }
 
-    var ordered: [ClaudeSession] {
+    /// One question at a time, oldest first, so a new one never takes the place of the one being read.
+    var question: AgentQuestion? { questions.first }
+
+    var ordered: [AgentSession] {
         sessions.sorted { ($0.state.rawValue, $1.since) < ($1.state.rawValue, $0.since) }
     }
 
-    func session(_ id: String) -> ClaudeSession? { sessions.first { $0.id == id } }
+    func session(_ id: String) -> AgentSession? { sessions.first { $0.id == id } }
 
     func receive(_ data: Data) async -> Data {
-        guard context != nil, let event = ClaudeEvent(data), !event.isScripted else { return Data() }
+        guard context != nil, let event = AgentEvent(data), !event.isScripted else { return Data() }
+        didHear()
         guard event.name == "PermissionRequest" else {
             handle(event)
             return Data()
         }
-        guard let kind = Self.kind(of: event), pending.count < Self.maximumQuestions else {
+        // On a locked Mac nobody can answer here, and some agents only ask in the terminal afterwards.
+        guard let kind = kind(of: event), pending.count < Self.maximumQuestions, !(agent.asksAfterHook && isLocked()) else {
             update(event, to: .waiting)
             alert(event.session)
             return Data()
@@ -78,11 +85,11 @@ final class ClaudeModel {
         return await ask(kind, event)?.output ?? Data()
     }
 
-    static func kind(of event: ClaudeEvent) -> ClaudeQuestion.Kind? {
+    private func kind(of event: AgentEvent) -> AgentQuestion.Kind? {
         switch event.tool {
         case nil: return nil
-        case "AskUserQuestion": return ClaudeChoice.list(in: event.input).map { .choices($0, input: event.input) }
-        case "ExitPlanMode": return .plan(event.input["plan"]?.string ?? "")
+        case "AskUserQuestion" where agent == .claude: return AgentChoice.list(in: event.input).map { .choices($0, input: event.input) }
+        case "ExitPlanMode" where agent == .claude: return .plan(event.input["plan"]?.string ?? "")
         case let tool?:
             return ToolDetail.lines(for: tool, input: event.input).map {
                 .permission(tool: Invisibles.reveal(tool), details: $0, rules: event.suggestions.compactMap(PermissionRule.init))
@@ -90,13 +97,13 @@ final class ClaudeModel {
         }
     }
 
-    private func ask(_ kind: ClaudeQuestion.Kind, _ event: ClaudeEvent) async -> ClaudeAnswer? {
+    private func ask(_ kind: AgentQuestion.Kind, _ event: AgentEvent) async -> AgentAnswer? {
         questionCount += 1
         let id = questionCount
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
                 pending[id] = Pending(session: event.session, answer: continuation)
-                questions.append(ClaudeQuestion(id: id, session: event.session, kind: kind))
+                questions.append(AgentQuestion(id: id, session: event.session, kind: kind))
                 update(event, to: .waiting)
             }
         } onCancel: {
@@ -104,32 +111,38 @@ final class ClaudeModel {
         }
     }
 
-    /// Without an answer, Claude Code goes on asking in the terminal.
-    func answer(_ id: Int, with answer: ClaudeAnswer?) {
+    /// Without an answer, the question is for the terminal.
+    func answer(_ id: Int, with answer: AgentAnswer?) {
         guard let question = pending.removeValue(forKey: id) else { return }
         questions.removeAll { $0.id == id }
-        if !isWaiting(question.session) { set(question.session, to: .working) }
+        if !isWaiting(question.session) { set(question.session, to: answer == nil && agent.asksAfterHook ? .waiting : .working) }
         question.answer.resume(returning: answer)
         refresh()
     }
 
-    /// Hides the question and leaves it to the terminal. Claude Code ends the hook once it is answered there.
+    /// Hides the question and leaves it to the terminal. Claude Code ends the hook once it is answered there, Codex only asks there once the hook ends.
     func leave(_ id: Int) {
+        if agent.asksAfterHook { return answer(id, with: nil) }
         questions.removeAll { $0.id == id }
         refresh()
     }
 
     private func isWaiting(_ session: String) -> Bool { pending.values.contains { $0.session == session } }
 
-    private func handle(_ event: ClaudeEvent) {
+    private func handle(_ event: AgentEvent) {
         switch event.name {
-        case "SessionStart": update(event, to: .idle)
+        case "SessionStart":
+            // The agent also starts again in the middle of its work, to make room in its memory.
+            if event.source != "compact" || session(event.session) == nil { update(event, to: .idle) }
         case "UserPromptSubmit": update(event, to: .working, restarts: true)
+        case "PostToolUse":
+            guard session(event.session)?.state == .waiting, !isWaiting(event.session) else { return }
+            update(event, to: .working)
         case "Stop", "StopFailure":
             drop(event.session)
             let wasLive = session(event.session)?.state.isLive ?? false
             update(event, to: event.name == "Stop" ? .done : .failed)
-            if wasLive, ClaudeFeature.announcesEnd.value { alert(event.session) }
+            if wasLive, AgentFeature.announcesEnd(agent).value { alert(event.session) }
         case "Interrupt":
             drop(event.session)
             update(event, to: .idle)
@@ -157,15 +170,16 @@ final class ClaudeModel {
         for (id, question) in pending where question.session == session { answer(id, with: nil) }
     }
 
-    private func set(_ id: String, to state: ClaudeSession.State) {
+    private func set(_ id: String, to state: AgentSession.State) {
         guard let index = sessions.firstIndex(where: { $0.id == id }) else { return }
         sessions[index].state = state
     }
 
-    private func update(_ event: ClaudeEvent, to state: ClaudeSession.State, restarts: Bool = false) {
-        var session = session(event.session) ?? ClaudeSession(id: event.session, folder: event.folder, state: state)
+    private func update(_ event: AgentEvent, to state: AgentSession.State, restarts: Bool = false) {
+        let folder = event.folder.isEmpty ? agent.shortName : event.folder
+        var session = session(event.session) ?? AgentSession(id: event.session, folder: folder, state: state)
         if restarts || session.state.isLive != state.isLive { session.since = .now }
-        session.folder = event.folder
+        session.folder = folder
         session.state = state
         session.pid = event.pid ?? session.pid
         session.tty = event.tty ?? session.tty
@@ -203,7 +217,7 @@ final class ClaudeModel {
             presented = question?.id
             setVisible(false)
             if let question {
-                context.present(.claudeQuestion(question, model: self))
+                context.present(.agentQuestion(question, model: self))
                 context.expand(on: "question-\(question.id)")
                 Feedback.play(.alert)
             } else {
@@ -211,7 +225,7 @@ final class ClaudeModel {
             }
         }
         if sessions.contains(where: \.state.isLive) {
-            context.present(.claudeSessions(self))
+            context.present(.agentSessions(self))
         } else {
             context.dismiss("sessions")
         }
@@ -219,7 +233,7 @@ final class ClaudeModel {
 
     private func alert(_ id: String) {
         guard let session = session(id) else { return }
-        context?.present(.claudeNotice(session, model: self))
+        context?.present(.agentNotice(session, model: self))
         Feedback.play(.alert)
     }
 
@@ -235,7 +249,7 @@ final class ClaudeModel {
         }
     }
 
-    func answerFromKeyboard(_ answer: ClaudeAnswer) {
+    func answerFromKeyboard(_ answer: AgentAnswer) {
         guard isAnswerable, !isLocked(), let question, case .permission = question.kind else { return }
         Feedback.play(.tick)
         self.answer(question.id, with: answer)

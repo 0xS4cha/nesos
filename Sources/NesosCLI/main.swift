@@ -40,10 +40,10 @@ func run(_ command: [String], title: String?, icon: String?, color: APIColor?) -
     return code
 }
 
-/// Always succeeds: Claude Code must go on, and ask in the terminal, whatever happens here.
-func claudeHook() -> Never {
-    if let message = ClaudeRelay.message(from: FileHandle.standardInput.readDataToEndOfFile(), caller: .current()),
-       let reply = ClaudeRelay.send(message), !reply.isEmpty {
+/// Always succeeds: the agent must go on, and ask in the terminal, whatever happens here.
+func hook(of agent: CodingAgent) -> Never {
+    if let message = HookRelay.message(from: FileHandle.standardInput.readDataToEndOfFile(), of: agent),
+       let reply = HookRelay.send(message, from: agent), !reply.isEmpty {
         FileHandle.standardOutput.write(reply)
     }
     exit(0)
@@ -67,8 +67,8 @@ do {
             complain("\(error)")
             exit(2)
         }
-    case .claudeHook:
-        claudeHook()
+    case .hook(let agent):
+        hook(of: agent)
     case .run(let command, let title, let icon, let color):
         exit(run(command, title: title, icon: icon, color: color))
     }

@@ -37,7 +37,7 @@ nonisolated public enum ProfileTemplate: CaseIterable, Sendable {
     var turnedOff: Set<FeatureID> {
         guard self == .presentation else { return [] }
         return [
-            "messages", "clipboard", "calendar", "claude", "github", "widgets", "localAPI",
+            "messages", "clipboard", "calendar", "claude", "codex", "github", "widgets", "localAPI",
             "screenshots", "shelf", "transfers", "bluetooth", "network", "drives", "updates", "companion",
         ]
     }

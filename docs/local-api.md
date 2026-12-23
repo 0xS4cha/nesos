@@ -1,7 +1,7 @@
 # Local API
 
 Scripts can show messages and progress in the island, through the `nesos`
-command or a Unix socket. For Claude Code, see [its own page](claude-code.md).
+command or a Unix socket. For Claude Code, see [its own page](claude-code.md), and [that of Codex](codex.md).
 
 ## Set up
 
