@@ -22,8 +22,8 @@
     <key>CFBundleLocalizations</key><array><string>en</string><string>es</string><string>fr</string></array>
     <key>CFBundleExecutable</key><string>Nesos</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>0.11.6</string>
-    <key>CFBundleVersion</key><string>20</string>
+    <key>CFBundleShortVersionString</key><string>0.11.7</string>
+    <key>CFBundleVersion</key><string>21</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>LSUIElement</key><true/>
     <key>NSBluetoothAlwaysUsageDescription</key>
