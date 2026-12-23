@@ -44,6 +44,7 @@ signature: with an ad hoc one, it asks for them again after every build.
 | `scripts/release.sh <version> <notes>` | tests, builds, signs and publishes a version, see [Releasing](releasing.md) |
 | `scripts/update-strings.sh` | adds new strings from the code to the string catalog |
 | `scripts/make-icon.sh` | redraws the app icon and the one of the README from `NesosMark`, which the menu bar also uses |
+| `scripts/make-dmg-background.sh` | redraws the background of the disk image |
 | `scripts/render-motion.sh` | renders the README animations from synthetic data into `docs/screenshots/*.webp` (needs Python with Pillow) |
 
 ## Debugging

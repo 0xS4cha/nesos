@@ -7,12 +7,14 @@ release=$(security find-certificate -c "Nesos Release" -Z 2>/dev/null | awk '/SH
 NESOS_SIGN_IDENTITY="${NESOS_SIGN_IDENTITY:-${release:--}}" scripts/build-app.sh
 
 version=$(plutil -extract CFBundleShortVersionString raw Sources/NesosApp/Info.plist)
-stage=$(mktemp -d)
-trap 'rm -rf "$stage"' EXIT
-cp -R build/Nesos.app "$stage/"
-ln -s /Applications "$stage/Applications"
-
 dmg="build/Nesos-$version.dmg"
+tools=.build/dmg-tools
+if ! cmp -s scripts/dmg-requirements.txt "$tools/requirements.txt"; then
+    rm -rf "$tools"
+    python3 -m venv "$tools"
+    "$tools/bin/pip" install --quiet --disable-pip-version-check --no-deps --only-binary :all: --require-hashes -r scripts/dmg-requirements.txt
+    cp scripts/dmg-requirements.txt "$tools/requirements.txt"
+fi
 rm -f "$dmg"
-hdiutil create -volname "Nesos $version" -srcfolder "$stage" -ov -format UDZO "$dmg" >/dev/null
+"$tools/bin/dmgbuild" -s scripts/dmg-settings.py -D app=build/Nesos.app "Nesos $version" "$dmg" >/dev/null
 echo "Built $dmg"
