@@ -14,6 +14,7 @@ public final class IslandWindowController {
     private var style: IslandStyle = .automatic
     private var layoutKey: [String] = []
     private var swipe = IslandSwipe()
+    private var isSwipeOnIsland = false
     private var armed: IslandSwipe.Outcome?
     private var eventMonitors: [Any] = []
     private var isPointerNear = true
@@ -131,18 +132,23 @@ public final class IslandWindowController {
             eventMonitors.append(local)
         }
         if let swipes = NSEvent.addLocalMonitorForEvents(matching: .scrollWheel, handler: { [weak self] event in
-            self?.handleSwipe(event) ?? event
+            guard let self else { return event }
+            handleSwipe(event, onIsland: panel != nil && event.window === panel)
+            return event
         }) {
             eventMonitors.append(swipes)
         }
     }
 
-    private func handleSwipe(_ event: NSEvent) -> NSEvent? {
-        guard !event.phase.isEmpty else { return event }
+    func handleSwipe(_ event: NSEvent, onIsland: Bool) {
+        guard !event.phase.isEmpty else { return }
+        // Settings scrolls too. Where the fingers start decides, as the island can shrink away from under the pointer.
+        if event.phase == .began { isSwipeOnIsland = onIsland }
+        guard isSwipeOnIsland else { return }
         if controller.isExpanded, let panel, let geometry {
             let pointer = panel.convertPoint(fromScreen: NSEvent.mouseLocation)
             let headerBottom = panel.frame.height - geometry.topInset - geometry.headerHeight - 12
-            guard pointer.y >= headerBottom else { return event }
+            guard pointer.y >= headerBottom else { return }
         }
         let time = event.timestamp
         switch event.phase {
@@ -163,7 +169,6 @@ public final class IslandWindowController {
         default:
             break
         }
-        return event
     }
 
     private func pull(_ event: NSEvent) {

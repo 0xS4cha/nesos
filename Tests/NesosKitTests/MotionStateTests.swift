@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 @testable import NesosKit
 @testable import NesosUI
@@ -222,5 +223,35 @@ struct SettingsRequestTests {
         #expect(opened == 1)
         #expect(host.settingsRequest == FeatureHost.SettingsRequest(feature: "widgets", item: "weather.sh"))
         #expect(host.availableTiles.isEmpty)
+    }
+}
+
+@MainActor
+struct SwipeWindowTests {
+    private func scroll(_ phase: Int64, y: Int32) throws -> NSEvent {
+        let event = try #require(CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: y, wheel2: 0, wheel3: 0))
+        event.setIntegerValueField(.scrollWheelEventScrollPhase, value: phase)
+        event.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
+        return try #require(NSEvent(cgEvent: event))
+    }
+
+    /// Whether a long swipe opens the island. The fingers can leave its window on the way.
+    private func opens(startsOnIsland: Bool, endsOnIsland: Bool) throws -> Bool {
+        let controller = IslandController()
+        let host = FeatureHost(sink: controller, features: [], defaults: UserDefaults(suiteName: "nesos.tests.\(UUID().uuidString)")!)
+        let window = IslandWindowController(controller: controller, host: host)
+        // The way down depends on natural scrolling, which the Mac running the tests may not use.
+        let down: Int32 = try scroll(1, y: 1).isDirectionInvertedFromDevice ? 40 : -40
+        window.handleSwipe(try scroll(1, y: down), onIsland: startsOnIsland)
+        for _ in 0..<10 { window.handleSwipe(try scroll(2, y: down), onIsland: endsOnIsland) }
+        window.handleSwipe(try scroll(4, y: 0), onIsland: endsOnIsland)
+        return controller.isExpanded
+    }
+
+    @Test func onlySwipesThatStartOnTheIslandMoveIt() throws {
+        #expect(try opens(startsOnIsland: true, endsOnIsland: true))
+        #expect(try opens(startsOnIsland: true, endsOnIsland: false))
+        #expect(try !opens(startsOnIsland: false, endsOnIsland: false), "scrolling in Settings")
+        #expect(try !opens(startsOnIsland: false, endsOnIsland: true))
     }
 }
