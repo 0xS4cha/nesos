@@ -75,13 +75,21 @@ public final class IslandController: ActivitySink {
 
     @ObservationIgnored public var lastPage: FeatureID?
 
-    public var priorityPage: FeatureID? {
+    /// Different activities can open the same feature page.
+    public struct ActivityPage: Equatable {
+        let activity: ActivityID
+        let page: FeatureID
+    }
+
+    public var priorityPage: FeatureID? { activityPage?.page }
+
+    public var activityPage: ActivityPage? {
         guard let current else { return nil }
         let activity = current.activity
-        if let page = activity.page { return page }
+        if let page = activity.page { return ActivityPage(activity: current.id, page: page) }
         guard activity.expanded != nil,
-              current.id == focused || activity.banner != nil || activity.priority >= .high else { return nil }
-        return current.id.feature
+              current.id == focused || activity.banner != nil || activity.priority > .ambient else { return nil }
+        return ActivityPage(activity: current.id, page: current.id.feature)
     }
 
     public func openingPage(in pages: [FeatureID], rememberLastPage: Bool, requested: FeatureID? = nil) -> FeatureID? {
