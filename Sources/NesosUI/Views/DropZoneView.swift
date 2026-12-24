@@ -35,10 +35,10 @@ private struct DropTile: View {
             Text(target.title)
                 .font(.system(size: 13, weight: .semibold))
         }
-        .foregroundStyle(isTargeted ? target.tint : .white.opacity(0.75))
+        .foregroundStyle(isTargeted ? AnyShapeStyle(target.tint) : AnyShapeStyle(.ink(.soft)))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
+            RoundedRectangle(cornerRadius: Corner.panel, style: .continuous)
                 .fill(target.tint.opacity(isTargeted ? 0.22 : 0.08))
                 .strokeBorder(target.tint.opacity(isTargeted ? 0.9 : 0.3),
                               style: StrokeStyle(lineWidth: 1.5, dash: isTargeted ? [] : [6, 5]))

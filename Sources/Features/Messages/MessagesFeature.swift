@@ -23,6 +23,16 @@ public final class MessagesFeature: IslandFeature {
         "com.microsoft.teams2", "com.microsoft.teams", "com.apple.FaceTime",
     ]
 
+    static func shows(_ bundleID: String, messagingOnly: Bool, own: String? = Bundle.main.bundleIdentifier) -> Bool {
+        guard bundleID.lowercased() != own?.lowercased() else { return false }
+        return !messagingOnly || isMessaging(bundleID)
+    }
+
+    /// macOS keeps some names in lower case in its database, such as `com.hnc.discord`.
+    private static func isMessaging(_ bundleID: String) -> Bool { messagingNames.contains(bundleID.lowercased()) }
+
+    private static let messagingNames = Set(messagingApps.map { $0.lowercased() })
+
     public init() {}
 
     public var permissions: [Permission] {
@@ -62,8 +72,7 @@ public final class MessagesFeature: IslandFeature {
             lastID = news.last
             for notice in news.notices {
                 context.logger.debug("Notification from \(notice.bundleID, privacy: .public)")
-                guard !Self.messagingOnly.value || Self.messagingApps.contains(notice.bundleID),
-                      notice.bundleID != Bundle.main.bundleIdentifier else { continue }
+                guard Self.shows(notice.bundleID, messagingOnly: Self.messagingOnly.value) else { continue }
                 context.present(.message(notice))
                 Feedback.play(.tick)
             }
@@ -119,7 +128,7 @@ private struct MessageCard: View {
                 }
                 Text(verbatim: showsPreview ? notice.body : String(localized: "New message"))
                     .font(.system(size: 13))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(.ink(.strong))
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
             }

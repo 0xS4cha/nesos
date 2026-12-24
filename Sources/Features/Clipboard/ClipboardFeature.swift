@@ -241,7 +241,7 @@ private struct ClipRow: View {
             }
             .padding(.horizontal, 10)
             .frame(height: 32)
-            .background(.white.opacity(isHovering ? 0.1 : 0), in: .rect(cornerRadius: 8))
+            .background(.surface(.card).opacity(isHovering ? 1 : 0), in: .rect(cornerRadius: Corner.row))
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -269,7 +269,7 @@ private struct ClipRow: View {
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(width: 34, height: 22)
-                .clipShape(.rect(cornerRadius: 4))
+                .clipShape(.rect(cornerRadius: Corner.thumbnail))
             Text("Image").font(.system(size: 12)).foregroundStyle(.secondary)
         case .files(let urls):
             Image(nsImage: NSWorkspace.shared.icon(forFile: urls[0].path))

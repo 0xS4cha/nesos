@@ -49,7 +49,7 @@ public struct ActivityCard<Icon: View, Detail: View, Actions: View, Footer: View
                         .truncationMode(.middle)
                     detail
                         .font(.system(size: 13))
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(.ink(.soft))
                         .lineLimit(2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -76,7 +76,7 @@ public struct CardIcon: View {
             .font(.system(size: 24, weight: .medium))
             .foregroundStyle(tint)
             .frame(width: 54, height: 54)
-            .background(tint.opacity(0.16), in: .rect(cornerRadius: 16, style: .continuous))
+            .background(tint.opacity(0.16), in: .rect(cornerRadius: Corner.card, style: .continuous))
     }
 }
 
@@ -124,7 +124,7 @@ public struct CardButton: View {
             .foregroundStyle(.white)
             .padding(.horizontal, 14)
             .frame(height: 32)
-            .background(tint?.opacity(isHovering ? 1 : 0.85) ?? .white.opacity(isHovering ? 0.22 : 0.14), in: .capsule)
+            .background(tint.map { AnyShapeStyle($0.opacity(isHovering ? 1 : 0.85)) } ?? AnyShapeStyle(.surface(isHovering ? .raised : .control)), in: .capsule)
             .contentShape(.capsule)
         }
         .buttonStyle(PressStyle())
@@ -151,7 +151,7 @@ public struct EmptyPage<Actions: View>: View {
             CardIcon(systemImage: systemImage, tint: .white.opacity(0.6))
             Text(text)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(.ink(.soft))
                 .lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 8) { actions }

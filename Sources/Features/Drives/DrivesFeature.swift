@@ -202,7 +202,7 @@ private struct DriveRow: View {
                 .font(.system(size: 18))
                 .foregroundStyle(.orange)
                 .frame(width: 40, height: 40)
-                .background(.orange.opacity(0.16), in: .rect(cornerRadius: 12, style: .continuous))
+                .background(.orange.opacity(0.16), in: .rect(cornerRadius: Corner.card, style: .continuous))
             VStack(alignment: .leading, spacing: 5) {
                 HStack {
                     Text(verbatim: drive.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
@@ -210,7 +210,7 @@ private struct DriveRow: View {
                     Text("\(drive.available.formatted(.byteCount(style: .file))) free of \(drive.capacity.formatted(.byteCount(style: .file)))")
                         .font(.system(size: 11))
                         .monospacedDigit()
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(.ink(.soft))
                         .fixedSize()
                 }
                 LevelGauge(value: drive.usedFraction, tint: drive.usedFraction > 0.9 ? .red : .orange)

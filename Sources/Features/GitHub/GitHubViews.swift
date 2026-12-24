@@ -87,18 +87,18 @@ private struct BuildCard: View {
             BuildGlyph(state: build.state)
                 .frame(width: 26, height: 26)
                 .frame(width: 54, height: 54)
-                .background(build.state.tint.opacity(0.16), in: .rect(cornerRadius: 16, style: .continuous))
+                .background(build.state.tint.opacity(0.16), in: .rect(cornerRadius: Corner.card, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(verbatim: build.name).font(.system(size: 17, weight: .semibold))
                     if let branch = build.branch {
-                        Text(verbatim: branch).font(.system(size: 12)).foregroundStyle(.white.opacity(0.5))
+                        Text(verbatim: branch).font(.system(size: 12)).foregroundStyle(.ink(.quiet))
                     }
                 }
                 .lineLimit(1)
                 Text(verbatim: model.steps[build.id]?.name ?? build.title)
                     .font(.system(size: 13))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink(.soft))
                     .lineLimit(2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -155,7 +155,7 @@ private struct BuildRow: View {
         HStack(spacing: 10) {
             BuildGlyph(state: build.state).frame(width: 15, height: 15)
             Text(verbatim: build.name).font(.system(size: 12, weight: .semibold)).lineLimit(1).layoutPriority(1)
-            Text(verbatim: build.title).font(.system(size: 12)).foregroundStyle(.white.opacity(0.55)).lineLimit(1)
+            Text(verbatim: build.title).font(.system(size: 12)).foregroundStyle(.ink(.quiet)).lineLimit(1)
             Spacer(minLength: 4)
             Group {
                 if build.state == .running {
@@ -166,12 +166,12 @@ private struct BuildRow: View {
             }
             .font(.system(size: 11))
             .monospacedDigit()
-            .foregroundStyle(.white.opacity(0.5))
+            .foregroundStyle(.ink(.quiet))
             .fixedSize()
         }
         .padding(.horizontal, 10)
         .frame(height: 30)
-        .background(.white.opacity(0.06), in: .rect(cornerRadius: 9, style: .continuous))
+        .background(.surface(.card), in: .rect(cornerRadius: Corner.row, style: .continuous))
         .contentShape(.rect)
     }
 }

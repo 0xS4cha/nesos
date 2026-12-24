@@ -128,7 +128,7 @@ private extension IslandActivity {
                 .frame(width: 30, height: 20)
         } trailing: {
             Text(shot.isVideo ? "Recording" : "Screenshot")
-                .foregroundStyle(.white.opacity(0.85))
+                .foregroundStyle(.ink(.strong))
         } expanded: {
             ScreenshotsPage(model: model)
         }
@@ -204,10 +204,10 @@ private struct Thumbnail: View {
             } else {
                 Image(systemName: shot.isVideo ? "video.fill" : "photo").foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(.white.opacity(0.08))
+                    .background(.surface(.card))
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: Corner.thumbnail, style: .continuous))
         .overlay {
             if shot.isVideo {
                 Image(systemName: "play.fill").font(.system(size: 10)).foregroundStyle(.white).shadow(radius: 2)

@@ -80,7 +80,7 @@ private struct AwakeTile: View {
             ) {
                 Group {
                     switch awake.mode {
-                    case .off: Text("Off").foregroundStyle(.white.opacity(0.5))
+                    case .off: Text("Off").foregroundStyle(.ink(.quiet))
                     case .always: Text("On")
                     case .until(let end): CountdownText(until: end)
                     }
@@ -151,7 +151,7 @@ private struct ToolboxPage: View {
                     Button { picker.copy(hex) } label: {
                         Circle()
                             .fill(ColorPickerModel.color(hex))
-                            .overlay(Circle().strokeBorder(.white.opacity(0.3)))
+                            .overlay(Circle().strokeBorder(.ink(.faint)))
                             .frame(width: 18, height: 18)
                     }
                     .buttonStyle(.plain)
@@ -210,7 +210,7 @@ private struct Tile<Title: View, Detail: View, Controls: View>: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(.white.opacity(isOn ? 0.12 : 0.06), in: .rect(cornerRadius: 14, style: .continuous))
+        .background(.surface(isOn ? .control : .card), in: .rect(cornerRadius: Corner.card, style: .continuous))
         .animation(.snappy, value: isOn)
     }
 }
@@ -225,7 +225,7 @@ private struct Chip: View {
                 .font(.system(size: 11, weight: .semibold))
                 .padding(.horizontal, 8)
                 .frame(height: 22)
-                .background(.white.opacity(0.12), in: .capsule)
+                .background(.surface(.control), in: .capsule)
         }
         .buttonStyle(.plain)
     }

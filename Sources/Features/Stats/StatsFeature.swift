@@ -138,7 +138,7 @@ private struct Card<Graph: View>: View {
         .monospacedDigit()
         .padding(10)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(.white.opacity(0.06), in: .rect(cornerRadius: 14, style: .continuous))
+        .background(.surface(.card), in: .rect(cornerRadius: Corner.card, style: .continuous))
     }
 }
 

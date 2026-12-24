@@ -174,6 +174,6 @@ private struct CompanionHub: View {
         }
         .frame(maxWidth: .infinity)
         .background(LinearGradient(colors: [Color(red: 0.42, green: 0.55, blue: 0.86), Color(red: 0.78, green: 0.62, blue: 0.82)], startPoint: .top, endPoint: .bottom))
-        .clipShape(.rect(cornerRadius: 14, style: .continuous))
+        .clipShape(.rect(cornerRadius: Corner.card, style: .continuous))
     }
 }

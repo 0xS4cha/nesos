@@ -170,7 +170,7 @@ public struct IslandRootView: View {
                         CappedLayout(widths: IslandLayout.peekLineWidths) {
                             peek
                                 .font(.system(size: 12, weight: .medium))
-                                .foregroundStyle(.white.opacity(0.85))
+                                .foregroundStyle(.ink(.strong))
                                 .lineLimit(1)
                         }
                             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { controller.measured(line: $0, of: current.id) }

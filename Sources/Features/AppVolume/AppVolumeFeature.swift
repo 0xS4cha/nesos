@@ -190,7 +190,7 @@ private struct AppVolumePage: View {
                     name: Text("Mac volume"), volume: model.master.map { $0.isMuted ? 0 : $0.value },
                     change: model.setMaster, mute: model.toggleMasterMute
                 ) {
-                    Image(systemName: "laptopcomputer").font(.system(size: 15)).foregroundStyle(.white.opacity(0.7))
+                    Image(systemName: "laptopcomputer").font(.system(size: 15)).foregroundStyle(.ink(.soft))
                 }
                 ForEach(model.apps) { app in
                     VolumeRow(name: Text(verbatim: app.name), volume: model.volume(for: app)) {
@@ -227,7 +227,7 @@ private struct AppVolumePage: View {
     private func note(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .font(.system(size: 12))
-            .foregroundStyle(.white.opacity(0.5))
+            .foregroundStyle(.ink(.quiet))
             .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
             .padding(.leading, 34)
     }

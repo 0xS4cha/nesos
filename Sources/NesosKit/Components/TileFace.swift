@@ -20,7 +20,7 @@ public struct TileFace<Value: View>: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 5) {
                 Image(systemName: systemImage).foregroundStyle(tint)
-                title.foregroundStyle(.white.opacity(0.6))
+                title.foregroundStyle(.ink(.soft))
             }
             .font(.system(size: 11, weight: .semibold))
             .lineLimit(1)
@@ -33,7 +33,7 @@ public struct TileFace<Value: View>: View {
             if let detail {
                 detail
                     .font(.system(size: 10))
-                    .foregroundStyle(.white.opacity(0.5))
+                    .foregroundStyle(.ink(.quiet))
                     .lineLimit(1)
             }
         }

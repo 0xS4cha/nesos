@@ -170,7 +170,7 @@ private struct FilePreview: View {
         if let url = transfer.url {
             Group {
                 if let thumbnail {
-                    Image(nsImage: thumbnail).resizable().scaledToFit().clipShape(.rect(cornerRadius: 5, style: .continuous))
+                    Image(nsImage: thumbnail).resizable().scaledToFit().clipShape(.rect(cornerRadius: Corner.thumbnail, style: .continuous))
                 } else {
                     Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable()
                 }
@@ -243,7 +243,7 @@ private struct TransferList: View {
                 HStack {
                     Text(verbatim: transfer.name).font(.system(size: 13, weight: .semibold)).lineLimit(1).truncationMode(.middle)
                     Spacer(minLength: 8)
-                    TransferDetail(transfer: transfer).font(.system(size: 11)).foregroundStyle(.white.opacity(0.6)).fixedSize()
+                    TransferDetail(transfer: transfer).font(.system(size: 11)).foregroundStyle(.ink(.soft)).fixedSize()
                 }
                 LevelGauge(value: transfer.fraction, tint: transfer.tint)
             }

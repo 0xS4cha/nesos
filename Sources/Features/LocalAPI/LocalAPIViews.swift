@@ -118,12 +118,12 @@ private struct ScriptCard: View {
                 ScriptGlyph(item: item)
                     .frame(width: 26, height: 26)
                     .frame(width: 54, height: 54)
-                    .background(item.tint.opacity(0.16), in: .rect(cornerRadius: 16, style: .continuous))
+                    .background(item.tint.opacity(0.16), in: .rect(cornerRadius: Corner.card, style: .continuous))
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: item.title).font(.system(size: 17, weight: .semibold)).lineLimit(item.body == nil ? 2 : 1)
                     subtitle
                         .font(.system(size: 13))
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(.ink(.soft))
                         .lineLimit(2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -187,7 +187,7 @@ private struct QuestionCard: View {
                 if lineCount > 2 {
                     Text("\(lineCount) lines")
                         .font(.system(size: 11, weight: .medium))
-                        .foregroundStyle(.white.opacity(0.5))
+                        .foregroundStyle(.ink(.quiet))
                 }
                 RoundButton(systemImage: "xmark", help: "Answer later, where it was asked", size: 22) { answer(nil) }
             }
@@ -195,13 +195,13 @@ private struct QuestionCard: View {
                 ScrollView {
                     Text(verbatim: details)
                         .font(.system(size: 12, design: .monospaced))
-                        .foregroundStyle(.white.opacity(0.9))
+                        .foregroundStyle(.ink(.strong))
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 7)
                 }
                 .scrollIndicators(.visible)
-                .background(.white.opacity(0.08), in: .rect(cornerRadius: 10, style: .continuous))
+                .background(.surface(.card), in: .rect(cornerRadius: Corner.row, style: .continuous))
             } else {
                 Spacer(minLength: 0)
             }

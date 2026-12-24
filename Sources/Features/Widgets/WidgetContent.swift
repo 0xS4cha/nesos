@@ -89,6 +89,21 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
         return values.map { range > 0 ? ($0 - low) / range : 0.5 }
     }
 
+    struct KeyedRow: Identifiable {
+        let id: String
+        let row: Row
+    }
+
+    /// Known by their label, rows can move when their order changes. Labels used twice are counted.
+    static func keyed(_ rows: [Row]) -> [KeyedRow] {
+        var seen: [String: Int] = [:]
+        return rows.map { row in
+            let count = seen[row.label.text, default: 0]
+            seen[row.label.text] = count + 1
+            return KeyedRow(id: "\(count) \(row.label.text)", row: row)
+        }
+    }
+
     static func read(_ data: Data) throws(WidgetFailure) -> WidgetContent {
         guard !data.allSatisfy({ $0 <= 0x20 }) else { throw .invalid(String(localized: "The script printed nothing.")) }
         do {

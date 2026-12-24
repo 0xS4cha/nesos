@@ -56,7 +56,7 @@ struct HomeBoardView: View {
                     if places.isEmpty, !isEditing {
                         Text("Nothing here yet. The pencil adds blocks.")
                             .font(.system(size: 13))
-                            .foregroundStyle(.white.opacity(0.5))
+                            .foregroundStyle(.ink(.quiet))
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }
@@ -104,8 +104,8 @@ struct HomeBoardView: View {
             .frame(width: max(frame.width, 0), height: max(frame.height, 0))
             .opacity(isEditing ? 0.6 : 1)
             .allowsHitTesting(!isEditing)
-            .background(.white.opacity(isDragged ? 0.16 : 0.07), in: .rect(cornerRadius: 14, style: .continuous))
-            .clipShape(.rect(cornerRadius: 14, style: .continuous))
+            .background(.surface(isDragged ? .control : .card), in: .rect(cornerRadius: Corner.card, style: .continuous))
+            .clipShape(.rect(cornerRadius: Corner.card, style: .continuous))
             .overlay {
                 if isEditing {
                     EditHandles(
@@ -164,8 +164,8 @@ private struct EmptyCells: View {
             }
         }
         ForEach(free, id: \.self) { index in
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(.white.opacity(0.12), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+            RoundedRectangle(cornerRadius: Corner.card, style: .continuous)
+                .strokeBorder(.surface(.control), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
                 .frame(width: max(cell.width, 0), height: max(cell.height, 0))
                 .offset(
                     x: CGFloat(index % HomeBoard.columns) * (cell.width + gap),
@@ -183,8 +183,8 @@ private struct EditHandles: View {
     let resize: () -> Void
 
     var body: some View {
-        RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .strokeBorder(.white.opacity(0.3), lineWidth: 1)
+        RoundedRectangle(cornerRadius: Corner.card, style: .continuous)
+            .strokeBorder(.ink(.faint), lineWidth: 1)
             .overlay(alignment: .topTrailing) { handle("minus", help: "Remove", action: remove) }
             .overlay(alignment: .bottomTrailing) {
                 let shrinks = (next?.columns ?? 0) < size.columns
@@ -227,7 +227,7 @@ private struct Tray: View {
                             .lineLimit(1)
                             .padding(.horizontal, 10)
                             .frame(height: 22)
-                            .background(.white.opacity(0.14), in: .capsule)
+                            .background(.surface(.control), in: .capsule)
                             .contentShape(.capsule)
                     }
                     .buttonStyle(PressStyle())
@@ -241,7 +241,7 @@ private struct Tray: View {
                             .font(.system(size: 11, weight: .semibold))
                             .padding(.horizontal, 10)
                             .frame(height: 22)
-                            .overlay(Capsule().strokeBorder(.white.opacity(0.25)))
+                            .overlay(Capsule().strokeBorder(.ink(.faint)))
                             .contentShape(.capsule)
                     }
                     .buttonStyle(PressStyle())

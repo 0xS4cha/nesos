@@ -49,7 +49,7 @@ public struct LockButton: View {
                 .contentTransition(.symbolEffect(.replace))
                 .foregroundStyle(.white)
                 .frame(width: 40, height: 40)
-                .background(tint?.opacity(0.85) ?? .white.opacity(0.16), in: .circle)
+                .background(tint.map { AnyShapeStyle($0.opacity(0.85)) } ?? AnyShapeStyle(.surface(.control)), in: .circle)
                 .contentShape(.circle)
         }
         .buttonStyle(PressStyle())
