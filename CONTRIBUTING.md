@@ -24,7 +24,7 @@ A new feature is usually a new module: see [Adding a feature](docs/adding-a-feat
 
 - Swift 6 language mode, MainActor by default, structured concurrency (a feature's life is a task).
 - `@Observable` for state, Swift Testing for tests.
-- Every user-facing string goes through the string catalog: run `scripts/update-strings.sh` and add the French translation in `Sources/NesosApp/Resources/Localizable.xcstrings`.
+- Every user-facing string goes through the string catalog: run `scripts/update-strings.sh` and add the translations in `Sources/NesosApp/Resources/Localizable.xcstrings`.
 - No comments that restate the code.
 - Commit messages follow [Conventional Commits](https://www.conventionalcommits.org): `feat(scope): …`, `fix(scope): …`, `docs: …`.
 

@@ -38,7 +38,7 @@ Details, settings and permissions: [docs/features.md](docs/features.md).
 - **Yours to arrange**: starts with the essentials, the rest is a switch away; a page of blocks to place, and you choose what wins the notch.
 - **Fits the moment**: profiles that follow your Focus, and shortcuts to run the island from the keyboard.
 - **Private**: everything stays on the Mac; only lyrics lookups and requests to GitHub leave it, and they can be turned off.
-- **English, French and Spanish.**
+- **Six languages**: English, French, German, Italian, Portuguese (Brazil) and Spanish.
 
 ## Install
 

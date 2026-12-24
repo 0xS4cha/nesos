@@ -158,4 +158,6 @@ black, to match the notch.
 
 `Sources/NesosApp/Resources/Localizable.xcstrings` holds every string.
 `scripts/update-strings.sh` adds new ones from the code; `scripts/build-app.sh`
-compiles it into `Nesos.app`. `swift run` shows English.
+compiles it into `Nesos.app`. `swift run` shows English. A new language goes in both
+catalogs, in `CFBundleLocalizations` of `Info.plist` and in `WidgetWorkshop.environment`.
+`TranslationTests` finds what is missing.
