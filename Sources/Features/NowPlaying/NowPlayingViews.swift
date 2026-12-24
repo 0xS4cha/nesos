@@ -132,6 +132,14 @@ struct Equalizer: View {
     }
 }
 
+/// Follows the player by itself: an activity draws its closed island once, when it is presented.
+struct PlayerBars: View {
+    let model: NowPlayingModel
+    let tint: Color
+
+    var body: some View { Equalizer(isPlaying: model.isPlaying, tint: tint) }
+}
+
 struct Timeline: View {
     let model: NowPlayingModel
     let tint: Color
@@ -144,7 +152,7 @@ struct Timeline: View {
             let elapsed = scrub ?? model.elapsed(at: timeline.date)
             let fraction = model.duration > 0 ? elapsed / model.duration : 0
             HStack(spacing: 10) {
-                Text(format(elapsed)).frame(width: 40, alignment: .leading)
+                Text(format(elapsed)).fixedSize().frame(minWidth: 40, alignment: .leading)
                 GeometryReader { proxy in
                     ZStack(alignment: .leading) {
                         Capsule().fill(.white.opacity(0.18))
@@ -176,7 +184,7 @@ struct Timeline: View {
                     )
                 }
                 .frame(height: 14)
-                Text(format(model.duration)).frame(width: 40, alignment: .trailing)
+                Text(format(model.duration)).fixedSize().frame(minWidth: 40, alignment: .trailing)
             }
             .font(.system(size: 11, weight: .semibold))
             .monospacedDigit()

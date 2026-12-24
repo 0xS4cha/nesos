@@ -156,7 +156,7 @@ public final class NowPlayingFeature: IslandFeature {
         context.present(IslandActivity(key: "player", priority: .low, accent: tint) { [model] in
             RingedArtwork(model: model, tint: tint)
         } trailing: { [model] in
-            Equalizer(isPlaying: model.isPlaying, tint: tint).islandHero("player.bars")
+            PlayerBars(model: model, tint: tint).islandHero("player.bars")
         } expanded: { [model, send, seek] in
             PlayerView(model: model, tint: tint, send: send, seek: seek)
         }

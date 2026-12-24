@@ -97,7 +97,7 @@ private extension IslandActivity {
         IslandActivity(key: "active", priority: .normal, accent: .blue) {
             TransferGlyph(model: model)
         } trailing: {
-            Text(model.overall, format: .percent.precision(.fractionLength(0)))
+            TransferPercent(model: model)
         } expanded: {
             TransferList(model: model)
         }
@@ -144,6 +144,13 @@ private struct TransferLine: View {
     var body: some View {
         Text(verbatim: model.transfers.first?.name ?? "").truncationMode(.middle)
     }
+}
+
+/// Reads the model by itself: an activity draws its closed island once, when it is presented.
+private struct TransferPercent: View {
+    let model: TransfersModel
+
+    var body: some View { Text(model.overall, format: .percent.precision(.fractionLength(0))) }
 }
 
 private struct TransferGlyph: View {
