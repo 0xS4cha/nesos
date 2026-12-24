@@ -47,7 +47,7 @@ final class GitHubModel {
             let (login, repositories) = try await client.repositories()
             var found = builds
             for repository in Self.toRead(repositories, known: pushes, builds: builds, now: .now) {
-                let runs = try await client.runs(in: repository.name, by: login)
+                let runs = try await runs(in: repository.name, by: login)
                 found.removeAll { $0.repository == repository.name }
                 found += Build.group(runs, in: repository.name).prefix(5)
             }
@@ -60,6 +60,16 @@ final class GitHubModel {
         } catch {
             guard !Task.isCancelled else { return }
             status = .failed(error)
+        }
+    }
+
+    /// One refused repository does not hide the others.
+    private func runs(in repository: String, by login: String) async throws(GitHubFailure) -> [WorkflowRun] {
+        do {
+            return try await client.runs(in: repository, by: login)
+        } catch {
+            guard error.isRefused else { throw error }
+            return []
         }
     }
 

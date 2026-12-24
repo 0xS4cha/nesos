@@ -48,8 +48,13 @@ public final class CalendarFeature: IslandFeature {
         }
         guard model.access == .fullAccess else {
             context.logger.notice("No calendar access")
-            await untilCancelled()
-            return
+            // It can be given later, in System Settings.
+            while !Task.isCancelled, EKEventStore.authorizationStatus(for: .event) != .fullAccess {
+                try? await Task.sleep(for: .seconds(5))
+            }
+            guard !Task.isCancelled else { return }
+            store.reset()
+            return await run(in: context)
         }
 
         self.context = context
@@ -81,6 +86,11 @@ public final class CalendarFeature: IslandFeature {
     /// The first that has not started, or that starts now: a long meeting must not hide what follows.
     static func next(in events: [CalendarEvent], at now: Date) -> CalendarEvent? {
         events.first { now.timeIntervalSince($0.start) < 300 }
+    }
+
+    /// The one to announce. Just before midnight, it can be one of tomorrow.
+    static func upcoming(in today: [CalendarEvent], and tomorrow: [CalendarEvent], at now: Date, lead: TimeInterval) -> CalendarEvent? {
+        (today + tomorrow).first { $0.start.timeIntervalSince(now) <= lead && now.timeIntervalSince($0.start) < 300 }
     }
 
     public func makeLockItems() -> [LockItem] {
@@ -125,7 +135,7 @@ public final class CalendarFeature: IslandFeature {
         model.tomorrow = events.filter { $0.start >= endOfDay }
 
         let lead = TimeInterval(Self.leadMinutes.value * 60)
-        if let next = model.today.first(where: { $0.start.timeIntervalSince(now) <= lead && now.timeIntervalSince($0.start) < 300 }) {
+        if let next = Self.upcoming(in: model.today, and: model.tomorrow, at: now, lead: lead) {
             context.present(.upcoming(next))
         } else {
             context.dismiss("next")

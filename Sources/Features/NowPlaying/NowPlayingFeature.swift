@@ -21,6 +21,7 @@ public final class NowPlayingFeature: IslandFeature {
     private var bridge: MediaRemoteBridge?
     private var presentedTint: Color?
     private var hideTask: Task<Void, Never>?
+    private var pausedTrack: String?
     private var lyricsTask: Task<Void, Never>?
     private var artworkTask: Task<Void, Never>?
     private var playTask: Task<Void, Never>?
@@ -43,10 +44,18 @@ public final class NowPlayingFeature: IslandFeature {
             context.logger.debug("Now playing: \(snapshot.title ?? "-", privacy: .private), playing: \(snapshot.playing)")
             receive(snapshot, in: context)
         }
-        playTask?.cancel()
-        hideTask?.cancel()
-        artworkTask?.cancel()
-        lyricsTask?.cancel()
+        end()
+        self.bridge = nil
+        self.context = nil
+    }
+
+    /// Leaves nothing behind that would keep the player out of the island next time.
+    func end() {
+        for task in [playTask, hideTask, artworkTask, lyricsTask] { task?.cancel() }
+        hideTask = nil
+        lyricsKey = nil
+        presentedTint = nil
+        model.isShown = false
     }
 
     public func makeHomeWidget() -> AnyView? {
@@ -64,7 +73,7 @@ public final class NowPlayingFeature: IslandFeature {
         AnyView(NowPlayingSettings())
     }
 
-    private func receive(_ snapshot: NowPlayingSnapshot, in context: IslandContext) {
+    func receive(_ snapshot: NowPlayingSnapshot, in context: IslandContext) {
         model.apply(snapshot)
         loadLyricsIfNeeded()
         update(context)
@@ -72,7 +81,11 @@ public final class NowPlayingFeature: IslandFeature {
     }
 
     private func update(_ context: IslandContext) {
+        // A player can repeat that it is paused: it leaves all the same.
+        let isSamePause = hideTask != nil && !model.isPlaying && model.hasTrack && pausedTrack == model.title
+        if isSamePause { return }
         hideTask?.cancel()
+        hideTask = nil
         guard model.hasTrack else {
             hide(context)
             return
@@ -81,6 +94,7 @@ public final class NowPlayingFeature: IslandFeature {
             show(context)
         } else {
             let delay = Self.hideDelay.value
+            pausedTrack = model.title
             hideTask = Task { [weak self] in
                 try? await Task.sleep(for: .seconds(delay))
                 guard !Task.isCancelled else { return }
@@ -113,8 +127,8 @@ public final class NowPlayingFeature: IslandFeature {
         }
         let (album, duration) = (model.album, model.duration)
         lyricsTask = Task { [weak self] in
-            let lines = await LyricsService.lyrics(title: title, artist: artist, album: album, duration: duration) ?? []
-            guard !Task.isCancelled, let self, self.lyricsKey == key else { return }
+            let lines = await LyricsService.lyrics(title: title, artist: artist, album: album, duration: duration)
+            guard !Task.isCancelled, let self, self.lyricsKey == key, let lines else { return }
             if self.lyricsCache.count > 50 { self.lyricsCache.removeAll() }
             self.lyricsCache[key] = lines
             self.model.lyrics = lines
@@ -142,7 +156,7 @@ public final class NowPlayingFeature: IslandFeature {
         context.present(IslandActivity(key: "player", priority: .low, accent: tint) { [model] in
             RingedArtwork(model: model, tint: tint)
         } trailing: { [model] in
-            Equalizer(isPlaying: model.isPlaying, tint: tint).islandHero("player.bars")
+            PlayerBars(model: model, tint: tint).islandHero("player.bars")
         } expanded: { [model, send, seek] in
             PlayerView(model: model, tint: tint, send: send, seek: seek)
         }

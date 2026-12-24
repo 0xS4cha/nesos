@@ -67,6 +67,10 @@ do {
             complain("\(error)")
             exit(2)
         }
+    case .newWidget(let name, let folder):
+        try createWidget(name, in: folder)
+    case .checkWidget(let word, let arguments):
+        exit(try checkWidget(word, arguments))
     case .hook(let agent):
         hook(of: agent)
     case .run(let command, let title, let icon, let color):

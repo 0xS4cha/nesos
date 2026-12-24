@@ -75,7 +75,8 @@ struct CompanionView: View {
         let height = isTall || stands ? geometry.barHeight : size.height
         let greets = companion.mood == .hello && showsName && !name.isEmpty
         let width = isShown ? IslandLayout.companionWidth + (greets ? Self.width(of: name) : 0) : 0
-        let tuck: CGFloat = stands ? 0 : geometry.isFloating ? geometry.barHeight : 40
+        let place = CompanionRoom(width: width, isTall: isTall, isOpen: mode == .expanded, isFloating: geometry.isFloating, barHeight: geometry.barHeight)
+        let tuck = stands ? 0 : place.tuck
         let shape = IslandShape(
             topRadius: geometry.isFloating ? 0 : IslandLayout.flare,
             bottomRadius: geometry.isFloating ? height / 2 : IslandLayout.bottomRadius(for: isTall ? .compact : mode, in: geometry),
@@ -111,7 +112,7 @@ struct CompanionView: View {
             .clipShape(shape)
             .frame(width: width + tuck, height: height)
             .opacity(stands && !isShown ? 0 : 1)
-            .offset(x: stands ? 0 : outward * (size.width / 2 + width - (width + tuck) / 2))
+            .offset(x: stands ? 0 : outward * (size.width / 2 + place.reach - (width + tuck) / 2))
             .animation(reduceMotion ? .smooth(duration: 0.25) : .spring(response: 0.5, dampingFraction: 0.72), value: width)
             .allowsHitTesting(false)
     }
@@ -130,6 +131,30 @@ struct CompanionView: View {
         guard distance > 1 else { return .zero }
         let reach = min(distance / 60, 1)
         return CGPoint(x: away.x / distance * reach, y: away.y / distance * reach)
+    }
+}
+
+/// Where the room of the companion stands beside the island.
+nonisolated struct CompanionRoom: Equatable {
+    /// How much of it is behind the island, so that both make one shape.
+    let tuck: CGFloat
+    /// How far its outer edge is from the edge of the island. Negative, it is behind it.
+    let reach: CGFloat
+
+    init(width: CGFloat, isTall: Bool, isOpen: Bool, isFloating: Bool, barHeight: CGFloat) {
+        guard isFloating else {
+            tuck = 40
+            reach = width
+            return
+        }
+        // The corners of an open floating island are too round to hold the room: it stands apart, as a drop.
+        tuck = isOpen ? 0 : barHeight
+        if width > 0 {
+            reach = width + (isOpen ? IslandLayout.bubbleGap : 0)
+        } else {
+            // Empty, it must not stick out of a corner rounder than its own.
+            reach = isTall ? -IslandLayout.floatingRadius : 0
+        }
     }
 }
 

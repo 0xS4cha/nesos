@@ -33,6 +33,8 @@ public final class FeatureHost {
     @ObservationIgnored private let sink: any ActivitySink
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var tasks: [FeatureID: Task<Void, Never>] = [:]
+    /// Those turned off, which may still be putting their things away.
+    @ObservationIgnored private var ending: [FeatureID: Task<Void, Never>] = [:]
 
     /// What to show in Settings, asked from the island.
     public struct SettingsRequest: Equatable, Sendable {
@@ -117,7 +119,10 @@ public final class FeatureHost {
     public func start(_ id: FeatureID) {
         guard tasks[id] == nil, let feature = feature(id) else { return }
         let context = IslandContext(featureID: id, sink: sink) { [weak self] in self?.openSettings(of: id, item: $0) }
+        let previous = ending.removeValue(forKey: id)
         tasks[id] = Task {
+            await previous?.value
+            guard !Task.isCancelled else { return }
             await feature.run(in: context)
         }
         running.insert(id)
@@ -126,6 +131,7 @@ public final class FeatureHost {
     public func stop(_ id: FeatureID) {
         guard let task = tasks.removeValue(forKey: id) else { return }
         task.cancel()
+        ending[id] = task
         sink.dismissAll(from: id)
         running.remove(id)
     }

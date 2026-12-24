@@ -21,26 +21,34 @@ public final class TransfersFeature: IslandFeature {
 
     public func run(in context: IslandContext) async {
         guard let downloads = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first else { return }
-        for await event in TransferMonitor.events(in: downloads) {
-            switch event {
-            case let .started(id, name, url, kind, fraction, bytes):
-                model.transfers.append(Transfer(id: id, name: name, url: url, kind: kind, fraction: fraction, bytes: bytes, firstFraction: fraction))
-            case let .progressed(id, fraction):
-                if let index = model.transfers.firstIndex(where: { $0.id == id }) {
-                    model.transfers[index].fraction = fraction
-                }
-            case let .ended(id, completed):
-                let transfer = model.transfers.first { $0.id == id }
-                model.transfers.removeAll { $0.id == id }
-                if completed, let transfer { context.present(.finished(transfer)) }
+        for await event in TransferMonitor.events(in: downloads) { receive(event, in: context) }
+        end()
+    }
+
+    func end() {
+        model.transfers = []
+        model.isPresented = false
+    }
+
+    func receive(_ event: TransferEvent, in context: IslandContext) {
+        switch event {
+        case let .started(id, name, url, kind, fraction, bytes):
+            model.transfers.append(Transfer(id: id, name: name, url: url, kind: kind, fraction: fraction, bytes: bytes, firstFraction: fraction))
+        case let .progressed(id, fraction):
+            if let index = model.transfers.firstIndex(where: { $0.id == id }) {
+                model.transfers[index].fraction = fraction
             }
-            if model.transfers.isEmpty {
-                context.dismiss("active")
-            } else if !model.isPresented {
-                context.present(.active(model))
-            }
-            model.isPresented = !model.transfers.isEmpty
+        case let .ended(id, completed):
+            let transfer = model.transfers.first { $0.id == id }
+            model.transfers.removeAll { $0.id == id }
+            if completed, let transfer { context.present(.finished(transfer)) }
         }
+        if model.transfers.isEmpty {
+            context.dismiss("active")
+        } else if !model.isPresented {
+            context.present(.active(model))
+        }
+        model.isPresented = !model.transfers.isEmpty
     }
 }
 
@@ -89,7 +97,7 @@ private extension IslandActivity {
         IslandActivity(key: "active", priority: .normal, accent: .blue) {
             TransferGlyph(model: model)
         } trailing: {
-            Text(model.overall, format: .percent.precision(.fractionLength(0)))
+            TransferPercent(model: model)
         } expanded: {
             TransferList(model: model)
         }
@@ -136,6 +144,13 @@ private struct TransferLine: View {
     var body: some View {
         Text(verbatim: model.transfers.first?.name ?? "").truncationMode(.middle)
     }
+}
+
+/// Reads the model by itself: an activity draws its closed island once, when it is presented.
+private struct TransferPercent: View {
+    let model: TransfersModel
+
+    var body: some View { Text(model.overall, format: .percent.precision(.fractionLength(0))) }
 }
 
 private struct TransferGlyph: View {

@@ -25,6 +25,7 @@ The command itself is in the app, at `Nesos.app/Contents/Helpers/nesos`.
 | `nesos run [--title <text>] -- <command>` | runs a command, shows it while it works, then whether it succeeded |
 | `nesos ask <question> [--body <details>]` | opens the island with Allow and Deny, and waits: exits with 0 when allowed, 1 when denied, 2 without an answer |
 | `nesos ping` | checks that Nesos is listening |
+| `nesos widget new <name>`, `nesos widget check <name>` | starts a [script widget](widgets.md#from-the-terminal), or says what is wrong with one; Nesos can be closed |
 
 Options: `--icon` (an SF Symbol name), `--color` (white, red, orange, yellow,
 green, mint, teal, cyan, blue, indigo, purple, pink), and, except for `run`,

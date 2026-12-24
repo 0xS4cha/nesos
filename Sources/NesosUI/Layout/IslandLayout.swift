@@ -12,7 +12,9 @@ public enum IslandLayout {
     public static let companionWidth: CGFloat = 38
     public static let bubbleSize: CGFloat = 30
     public static let bubbleStopWidth: CGFloat = 32
-    public static let bubbleGap: CGFloat = 6
+    nonisolated public static let bubbleGap: CGFloat = 6
+    /// The corners of the floating island when it is open.
+    nonisolated static let floatingRadius: CGFloat = 36
     public static let peekLineHeight: CGFloat = 26
     public static let peekLineWidths: ClosedRange<CGFloat> = 120...400
     public static let peekLineMargin: CGFloat = 24
@@ -63,7 +65,7 @@ public enum IslandLayout {
         case .idle: geometry.isFloating ? 0 : 8
         case .compact: geometry.isFloating ? geometry.barHeight / 2 : 12
         case .peek: geometry.isFloating ? 20 : 16
-        case .expanded: geometry.isFloating ? 36 : 32
+        case .expanded: geometry.isFloating ? floatingRadius : 32
         }
     }
 

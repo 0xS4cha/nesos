@@ -26,6 +26,7 @@ struct WidgetPage: View {
             refresh: hasControls ? { model.run(script) } : nil,
             settings: canSet && hasControls ? host.map { host in { host.openSettings(of: "widgets", item: script.id) } } : nil
         )
+        .environment(\.widgetImages, model.imageSource(of: script.id))
         .watching(script.id, in: model)
     }
 }
@@ -62,7 +63,11 @@ struct WidgetFace: View {
                 let isAlone = content.text == nil && content.rows?.isEmpty ?? true
                 let layout = isTall ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
                 layout {
-                    if content.hasSummary {
+                    if let image = content.image {
+                        WidgetImage(url: image.url, maximumWidth: isTall ? 280 : 130, height: isTall ? 120 : 96, radius: 10)
+                            .frame(maxWidth: isTall ? .infinity : nil, maxHeight: isTall ? nil : .infinity, alignment: .topLeading)
+                    }
+                    if content.hasValues {
                         Summary(content: content, tint: tint, isAlone: isAlone || isTall)
                             .frame(height: isTall && !isAlone ? (content.points.isEmpty ? 76 : 120) : nil)
                     }
@@ -238,9 +243,24 @@ private struct RowList: View {
         .scrollBounceBehavior(.basedOnSize)
     }
 
+    /// Beside the value there is little room: the words count more than the whole image.
+    @ViewBuilder
     private func line(_ row: WidgetContent.Row, isLink: Bool) -> some View {
+        if row.image == nil {
+            line(row, isLink: isLink, isNarrow: false)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                line(row, isLink: isLink, isNarrow: false)
+                line(row, isLink: isLink, isNarrow: true)
+            }
+        }
+    }
+
+    private func line(_ row: WidgetContent.Row, isLink: Bool, isNarrow: Bool) -> some View {
         HStack(spacing: 8) {
-            if let icon = Symbol.valid(row.icon) {
+            if let image = row.image {
+                WidgetImage(url: image.url, maximumWidth: isNarrow ? 28 : 76, height: 28, radius: 5, isCut: isNarrow)
+            } else if let icon = Symbol.valid(row.icon) {
                 Image(systemName: icon).foregroundStyle(row.color?.tint ?? tint).frame(width: 16)
             }
             Text(verbatim: row.label.text).lineLimit(1)
@@ -251,14 +271,16 @@ private struct RowList: View {
             if row.value != nil || row.until != nil {
                 WidgetValue(row.value?.text, until: row.until?.date).monospacedDigit().lineLimit(1)
                     .foregroundStyle(row.color?.tint ?? .white.opacity(0.6))
+                    .layoutPriority(row.image == nil ? 0 : 1)
             }
             if isLink {
                 Image(systemName: "arrow.up.right").font(.system(size: 9, weight: .bold)).foregroundStyle(.white.opacity(0.4))
             }
         }
         .font(.system(size: 12, weight: .medium))
-        .padding(.horizontal, 10)
-        .frame(height: 26)
+        .padding(.leading, row.image == nil ? 10 : 4)
+        .padding(.trailing, 10)
+        .frame(height: row.image == nil ? 26 : 36)
         .background(.white.opacity(0.06), in: .rect(cornerRadius: 8, style: .continuous))
         .contentShape(.rect)
     }

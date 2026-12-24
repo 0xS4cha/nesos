@@ -29,7 +29,7 @@ public final class PrivacyFeature: IslandFeature {
             }
             try? await Task.sleep(for: .seconds(1))
         }
-        model.giveMicrophoneBack()
+        model.end()
     }
 }
 
@@ -45,7 +45,7 @@ nonisolated struct PrivacySnapshot: Equatable, Sendable {
         return PrivacySnapshot(
             microphone: microphone,
             camera: CaptureDevices.cameraInUse,
-            listeners: microphone ? CaptureDevices.audioProcesses().filter(\.isRunningInput).map(\.responsiblePID) : []
+            listeners: microphone ? CaptureDevices.audioProcesses().filter(\.isListening).map(\.responsiblePID) : []
         )
     }
 }
@@ -60,6 +60,9 @@ final class PrivacyModel {
     private(set) var isMuted = false
     private(set) var canMute = true
     @ObservationIgnored private var didMute = false
+    @ObservationIgnored private let setMuted: (Bool) -> Bool
+
+    init(setMuted: @escaping (Bool) -> Bool = { SystemMicrophone.setMuted($0) }) { self.setMuted = setMuted }
 
     var pageHeight: CGFloat {
         CardHeight.list(snapshot.microphone && snapshot.camera ? 2 : 1, rowHeight: 54, spacing: 10, padding: 10)
@@ -70,6 +73,7 @@ final class PrivacyModel {
         let changedActivity = new.isActive != snapshot.isActive
         if new.microphone, !snapshot.microphone {
             microphoneSince = .now
+            canMute = true
             isMuted = SystemMicrophone.isMuted
         }
         if new.camera, !snapshot.camera { cameraSince = .now }
@@ -83,7 +87,7 @@ final class PrivacyModel {
     func toggleMute() {
         Feedback.play(.tick)
         let muted = !SystemMicrophone.isMuted
-        canMute = SystemMicrophone.setMuted(muted)
+        canMute = setMuted(muted)
         guard canMute else { return }
         isMuted = muted
         didMute = muted
@@ -94,7 +98,13 @@ final class PrivacyModel {
         guard didMute else { return }
         didMute = false
         isMuted = false
-        SystemMicrophone.setMuted(false)
+        _ = setMuted(false)
+    }
+
+    func end() {
+        giveMicrophoneBack()
+        snapshot = PrivacySnapshot()
+        apps = []
     }
 }
 

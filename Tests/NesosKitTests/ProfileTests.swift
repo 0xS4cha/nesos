@@ -75,6 +75,17 @@ struct ProfileTests {
         #expect(store.activeID == other.id)
     }
 
+    @Test func aFocusThatEndsWhileNesosIsClosedIsNoticed() {
+        let first = store()
+        let work = first.add(.work)
+        first.update(work.id) { $0.focus = "focus.work" }
+        first.focusChanged(to: "focus.work")
+        #expect(first.activeID == work.id)
+        let second = store()
+        second.focusChanged(to: nil)
+        #expect(second.activeID == "main")
+    }
+
     @Test func aChoiceMadeByHandWins() {
         let store = store()
         let work = store.add(.work), other = store.add(.personal)

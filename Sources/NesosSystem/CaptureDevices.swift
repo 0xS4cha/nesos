@@ -9,6 +9,11 @@ nonisolated public struct AudioProcess: Hashable, Sendable {
     public let bundleID: String?
     public let isRunningInput: Bool
     public let isRunningOutput: Bool
+    /// The devices it listens to, none when it only follows what the Mac plays.
+    public let inputDevices: [AudioObjectID]
+
+    /// Siri's service says it runs an input each time the Mac plays a sound, with no device behind it.
+    public var isListening: Bool { isRunningInput && !(bundleID == "com.apple.CoreSpeech" && inputDevices.isEmpty) }
 
     @MainActor
     public var application: NSRunningApplication? {
@@ -24,8 +29,11 @@ nonisolated public enum CaptureDevices {
         AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: kAudioObjectPropertyElementMain)
     }
 
-    static func objects(_ selector: AudioObjectPropertySelector, of object: AudioObjectID = AudioObjectID(kAudioObjectSystemObject)) -> [AudioObjectID] {
-        var address = address(selector)
+    static func objects(
+        _ selector: AudioObjectPropertySelector, of object: AudioObjectID = AudioObjectID(kAudioObjectSystemObject),
+        scope: AudioObjectPropertyScope = kAudioObjectPropertyScopeGlobal
+    ) -> [AudioObjectID] {
+        var address = address(selector, scope: scope)
         var size: UInt32 = 0
         guard AudioObjectGetPropertyDataSize(object, &address, 0, nil, &size) == noErr, size > 0 else { return [] }
         var objects = [AudioObjectID](repeating: 0, count: Int(size) / MemoryLayout<AudioObjectID>.size)
@@ -49,6 +57,13 @@ nonisolated public enum CaptureDevices {
     }
 
     public static var microphoneInUse: Bool {
+        guard hasRunningInputDevice else { return false }
+        // A headset has its microphone and its speakers in one device: it runs too when it only plays a sound.
+        guard #available(macOS 14.2, *) else { return true }
+        return audioProcesses().contains(where: \.isListening)
+    }
+
+    private static var hasRunningInputDevice: Bool {
         objects(kAudioHardwarePropertyDevices)
             .filter { device in
                 var streams = address(kAudioDevicePropertyStreams, scope: kAudioDevicePropertyScopeInput)
@@ -94,7 +109,8 @@ nonisolated public enum CaptureDevices {
                 responsiblePID: responsible(for: pid),
                 bundleID: string(kAudioProcessPropertyBundleID, of: object),
                 isRunningInput: value(kAudioProcessPropertyIsRunningInput, of: object, default: UInt32(0)) != 0,
-                isRunningOutput: value(kAudioProcessPropertyIsRunningOutput, of: object, default: UInt32(0)) != 0
+                isRunningOutput: value(kAudioProcessPropertyIsRunningOutput, of: object, default: UInt32(0)) != 0,
+                inputDevices: objects(kAudioProcessPropertyDevices, of: object, scope: kAudioObjectPropertyScopeInput)
             )
         }
     }

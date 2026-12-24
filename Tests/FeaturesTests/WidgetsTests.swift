@@ -30,6 +30,11 @@ struct WidgetsTests {
         #expect(content.interval == .seconds(60))
     }
 
+    @Test func aChartOfExtremesStillHasPlaces() throws {
+        let content = try WidgetContent.read(Data(#"{ "chart": [-1.7e308, 0, 1.7e308] }"#.utf8))
+        #expect(content.points == [0, 0.5, 1])
+    }
+
     @Test func refreshStaysInItsRange() throws {
         #expect(try read(#"{"refresh":0}"#).interval == .seconds(5))
         #expect(try read(#"{"refresh":1e12}"#).interval == .seconds(86400))

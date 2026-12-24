@@ -5,6 +5,8 @@ nonisolated public enum CommandLineAction: Equatable, Sendable {
     case send(APIRequest)
     case ask(APIRequest)
     case hook(CodingAgent)
+    case newWidget(name: String, folder: String?)
+    case checkWidget(String, arguments: [String])
     case run(command: [String], title: String?, icon: String?, color: APIColor?)
 }
 
@@ -22,6 +24,8 @@ nonisolated public enum CommandLineParser {
       nesos clear
       nesos run [--title <text>] -- <command> [arguments]
       nesos ask <question> [--body <details>]
+      nesos widget new <name> [--in <folder>]
+      nesos widget check <file or name> [action] [text]
       nesos claude-hook, nesos codex-hook
       nesos ping
 
@@ -31,6 +35,8 @@ nonisolated public enum CommandLineParser {
 
     run shows the command while it works, then whether it succeeded, and exits with its status.
     ask waits for the answer and exits with 0 when allowed, 1 when denied, 2 without an answer.
+    widget new starts a script in the folder of Nesos. With --in, it makes a folder ready for the gallery.
+    widget check runs a widget as Nesos does, and says what is wrong with what it prints.
     claude-hook and codex-hook are what Claude Code and Codex run, once connected in Settings.
     """
 
@@ -91,6 +97,17 @@ nonisolated public enum CommandLineParser {
         case CodingAgent.claude.command, CodingAgent.codex.command:
             try exactly(0)
             return .hook(name == CodingAgent.claude.command ? .claude : .codex)
+        case "widget":
+            switch words.first {
+            case "new":
+                guard words.count == 2 else { throw APIError("widget new needs one name, as in: nesos widget new my-widget") }
+                return .newWidget(name: words[1], folder: options["in"])
+            case "check":
+                guard words.count > 1 else { throw APIError("widget check needs a script, as in: nesos widget check my-widget") }
+                guard options.isEmpty else { throw APIError("--in is for widget new.") }
+                return .checkWidget(words[1], arguments: Array(words.dropFirst(2)))
+            default: throw APIError("Write nesos widget new or nesos widget check.")
+            }
         case "ask":
             return .ask(try APIRequest(.ask, title: text(from: 0), body: options["body"], icon: options["icon"], color: color).validated())
         case "show":
@@ -122,6 +139,7 @@ nonisolated public enum CommandLineParser {
         case "show", "progress", "done", "fail": ["body", "icon", "color", "url"]
         case "ask": ["body", "icon", "color"]
         case "run": ["title", "icon", "color"]
+        case "widget": ["in"]
         default: []
         }
     }
