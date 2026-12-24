@@ -266,7 +266,7 @@ public final class IslandWindowController {
     }
 
     private func detectFileDrag() {
-        guard !controller.isConcealed, let panel, let screen, let geometry, !(controller.isDraggingFiles && controller.isExpanded) else { return }
+        guard !controller.isConcealed, let screen, let geometry, !(controller.isDraggingFiles && controller.isExpanded) else { return }
         let pasteboard = NSPasteboard(name: .drag)
         guard pasteboard.changeCount != dragChangeCount,
               pasteboard.types?.contains(.fileURL) == true else { return }
