@@ -47,14 +47,20 @@ public final class MessagesFeature: IslandFeature {
         while !Task.isCancelled, !NotificationStore.isReadable {
             try? await Task.sleep(for: .seconds(5))
         }
-        var lastID = await Task.detached { NotificationStore.latestID() }.value ?? 0
+        // Without the last number, every old notification would show.
+        var latest = await Task.detached { NotificationStore.latestID() }.value
+        while latest == nil, !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(5))
+            latest = await Task.detached { NotificationStore.latestID() }.value
+        }
+        guard var lastID = latest else { return }
         context.logger.notice("Messages reads notifications after \(lastID)")
         while !Task.isCancelled {
             try? await Task.sleep(for: .seconds(1.5))
             let since = lastID
-            let notices = await Task.detached { NotificationStore.notices(after: since) }.value
-            for notice in notices {
-                lastID = max(lastID, notice.id)
+            let news = await Task.detached { NotificationStore.news(after: since) }.value
+            lastID = news.last
+            for notice in news.notices {
                 context.logger.debug("Notification from \(notice.bundleID, privacy: .public)")
                 guard !Self.messagingOnly.value || Self.messagingApps.contains(notice.bundleID),
                       notice.bundleID != Bundle.main.bundleIdentifier else { continue }

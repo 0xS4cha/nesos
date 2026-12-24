@@ -31,5 +31,7 @@ public struct RepeatButton<Label: View>: View {
                     }
                 }
             }
+            // Gone while pressed, it never hears that the finger left.
+            .onDisappear { repeating?.cancel() }
     }
 }

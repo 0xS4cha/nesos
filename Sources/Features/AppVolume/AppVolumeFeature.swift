@@ -150,6 +150,7 @@ final class AppVolumeModel {
         if volume == 1 {
             existing?.invalidate()
             taps[app.bundleID] = nil
+            if volumes.isEmpty, failure != nil { failure = nil }
             return
         }
         if let existing, existing.processes == app.processes, existing.outputUID == outputUID {

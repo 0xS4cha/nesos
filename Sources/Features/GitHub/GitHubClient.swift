@@ -5,6 +5,12 @@ nonisolated enum GitHubFailure: Error, Equatable {
     case notInstalled
     case signedOut
     case unavailable(String)
+
+    /// One repository that this account may not read, such as one behind the sign-in of a company.
+    var isRefused: Bool {
+        guard case .unavailable(let reason) = self, !reason.contains("rate limit") else { return false }
+        return ["HTTP 403", "HTTP 404", "HTTP 451"].contains(where: reason.contains)
+    }
 }
 
 /// Reads GitHub through the `gh` command, so Nesos never sees the token.

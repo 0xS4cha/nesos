@@ -23,43 +23,43 @@ public final class TimerFeature: IslandFeature {
         case cancel
     }
 
-    private let requests: AsyncStream<Command>
-    private let send: AsyncStream<Command>.Continuation
+    private var context: IslandContext?
     private var countdown: Task<Void, Never>?
     private let state = TimerState()
 
-    public init() {
-        (requests, send) = AsyncStream.makeStream()
-    }
+    public init() {}
 
     public func run(in context: IslandContext) async {
-        for await command in requests {
-            switch command {
-            case .start(let minutes): start(minutes: minutes, context: context)
-            case .adjust(let seconds): adjust(by: seconds, context: context)
-            case .cancel: cancel(context: context)
-            }
+        self.context = context
+        await untilCancelled()
+        cancel(context: context)
+        self.context = nil
+    }
+
+    private func perform(_ command: Command) {
+        guard let context else { return }
+        switch command {
+        case .start(let minutes): start(minutes: minutes, context: context)
+        case .adjust(let seconds): adjust(by: seconds, context: context)
+        case .cancel: cancel(context: context)
         }
-        countdown?.cancel()
-        countdown = nil
-        state.end = nil
     }
 
     public func makeHomeWidget() -> AnyView? {
-        AnyView(TimerPage(state: state) { [send] in send.yield($0) })
+        AnyView(TimerPage(state: state) { [weak self] in self?.perform($0) })
     }
 
     public var pageHeight: CGFloat? { state.end == nil ? nil : CardHeight.rowWithGauge }
 
     public func makeHomeTiles() -> [HomeTile] {
-        [HomeTile(id: "timer", title: String(localized: "Timer"), systemImage: "timer") { [state, send] size in
-            TimerTile(state: state, size: size) { send.yield($0) }
+        [HomeTile(id: "timer", title: String(localized: "Timer"), systemImage: "timer") { [weak self, state] size in
+            TimerTile(state: state, size: size) { self?.perform($0) }
         }]
     }
 
     public var commands: [FeatureCommand] {
-        [FeatureCommand(id: "timer.toggle", title: String(localized: "Start or stop the timer"), systemImage: "timer") { [state, send] in
-            send.yield(state.end == nil ? .start(minutes: Self.lastMinutes.value) : .cancel)
+        [FeatureCommand(id: "timer.toggle", title: String(localized: "Start or stop the timer"), systemImage: "timer") { [weak self, state] in
+            self?.perform(state.end == nil ? .start(minutes: Self.lastMinutes.value) : .cancel)
         }]
     }
 
@@ -121,7 +121,7 @@ public final class TimerFeature: IslandFeature {
         let ring = RingIcon(systemImage: "timer", progress: .countdown(from: state.start, to: end), tint: Self.tint, size: 54)
         return [LockItem(id: descriptor.id, rank: .timer, title: String(localized: "Timer")) {
             TimerBubble(start: state.start, end: end).frame(width: 40, height: 40)
-        } card: { [send] in
+        } card: { [weak self] in
             HStack(spacing: 14) {
                 ring
                 VStack(alignment: .leading, spacing: 0) {
@@ -129,8 +129,8 @@ public final class TimerFeature: IslandFeature {
                     Text("Ends at \(end.formatted(date: .omitted, time: .shortened))").font(.system(size: 12)).foregroundStyle(.white.opacity(0.65))
                 }
                 Spacer(minLength: 0)
-                LockButton(systemImage: "plus", help: "One more minute") { send.yield(.adjust(seconds: 60)) }
-                LockButton(systemImage: "stop.fill", help: "Stop", tint: .red) { send.yield(.cancel) }
+                LockButton(systemImage: "plus", help: "One more minute") { self?.perform(.adjust(seconds: 60)) }
+                LockButton(systemImage: "stop.fill", help: "Stop", tint: .red) { self?.perform(.cancel) }
             }
         }]
     }
@@ -145,8 +145,8 @@ public final class TimerFeature: IslandFeature {
             RingIcon(systemImage: "timer", progress: .countdown(from: start, to: end), tint: Self.tint)
         } trailing: {
             CountdownText(until: end, isQuiet: true).fixedSize().islandHero("timer.digits")
-        } expanded: { [send] in
-            RunningTimerView(start: start, end: end) { send.yield($0) }
+        } expanded: { [weak self] in
+            RunningTimerView(start: start, end: end) { self?.perform($0) }
         }
         .fitted(to: CardHeight.rowWithGauge)
         .hero("timer.digits") { phase in
@@ -159,7 +159,7 @@ public final class TimerFeature: IslandFeature {
         }
         .peek { Text("Ends at \(end.formatted(date: .omitted, time: .shortened))") }
         .bubble { TimerBubble(start: start, end: end) }
-        .onStop { [send] in send.yield(.cancel) }
+        .onStop { [weak self] in self?.perform(.cancel) }
         .mood(.watching(until: end))
     }
 

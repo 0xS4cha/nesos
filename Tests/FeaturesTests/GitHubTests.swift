@@ -67,3 +67,30 @@ struct GitHubTests {
         #expect(step.url.absoluteString == "https://github.com/a/b/actions/runs/1/job/2#step:4:1")
     }
 }
+
+/// With a `gh` of our own.
+@MainActor
+struct GitHubAccessTests {
+    @Test func oneClosedRepositoryDoesNotHideTheOthers() async throws {
+        let tool = FileManager.default.temporaryDirectory.appending(path: "nesos-gh-\(UUID().uuidString)")
+        try Data("""
+        #!/bin/sh
+        case "$*" in
+          *graphql*) echo '{"data":{"viewer":{"login":"me","repositories":{"nodes":[{"nameWithOwner":"a/closed","pushedAt":"2026-01-01T00:00:00Z"},{"nameWithOwner":"a/open","pushedAt":"2026-01-01T00:00:00Z"}]}}}}' ;;
+          *a/closed*) echo "gh: Resource protected by organization SAML enforcement. (HTTP 403)" >&2; exit 1 ;;
+          *) echo '{"workflow_runs":[{"id":1,"name":"CI","display_title":"Fix","head_branch":"main","head_sha":"abc","status":"completed","conclusion":"success","event":"push","html_url":"https://github.com/a/open/actions/runs/1","created_at":"2026-01-01T00:00:00Z","run_started_at":"2026-01-01T00:00:00Z","updated_at":"2026-01-01T00:01:00Z"}]}' ;;
+        esac
+        """.utf8).write(to: tool)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: tool.path)
+        setenv("NESOS_GH", tool.path, 1)
+        defer {
+            unsetenv("NESOS_GH")
+            try? FileManager.default.removeItem(at: tool)
+        }
+        let model = GitHubModel()
+        model.begin()
+        await model.refresh()
+        #expect(model.status == .connected("me"))
+        #expect(model.builds.map(\.repository) == ["a/open"])
+    }
+}
