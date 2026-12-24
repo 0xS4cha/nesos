@@ -22,6 +22,8 @@ public final class IslandWindowController {
     private var isFollowingController = false
     private var dragChangeCount = NSPasteboard(name: .drag).changeCount
     private var observers: [any NSObjectProtocol] = []
+    private var video = FullScreenVideo()
+    private var videoWatch: Task<Void, Never>?
     private var spaceObserver: (any NSObjectProtocol)?
 
     public init(controller: IslandController, host: FeatureHost) {
@@ -56,6 +58,7 @@ public final class IslandWindowController {
         observers.removeAll()
         spaceObserver.map(NSWorkspace.shared.notificationCenter.removeObserver)
         spaceObserver = nil
+        videoWatch?.cancel()
         lockPanel.stop()
         panel?.orderOut(nil)
     }
@@ -132,9 +135,25 @@ public final class IslandWindowController {
         if panel?.sharingType != sharing { panel?.sharingType = sharing }
     }
 
+    /// Nothing tells when a video starts or fills the screen, so a full-screen Space is looked at every second.
     private func checkFullScreen() {
-        let yields = IslandSettings.hidesInFullScreen.value && screen?.displayID.map(FullScreenSpace.isShown) == true
-        if controller.yieldsToFullScreen != yields { controller.yieldsToFullScreen = yields }
+        videoWatch?.cancel()
+        guard IslandSettings.hidesOverVideos.value, let screen, let display = screen.displayID, FullScreenSpace.isShown(on: display) else {
+            video = FullScreenVideo()
+            yieldToVideo(false)
+            return
+        }
+        let topInset = screen.safeAreaInsets.top
+        videoWatch = Task { [weak self] in
+            while !Task.isCancelled, let self {
+                yieldToVideo(video.isWatched(on: display, topInset: topInset))
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    private func yieldToVideo(_ yields: Bool) {
+        if controller.yieldsToVideo != yields { controller.yieldsToVideo = yields }
     }
 
     /// The panel stays in place, transparent: ordered out, it would have to join its Space again.

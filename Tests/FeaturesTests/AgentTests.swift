@@ -520,9 +520,9 @@ struct CodexModelTests {
         #expect(model.session("s")?.state == .waiting)
     }
 
-    @Test func fullScreenHandsRequestsBackToCodex() async {
+    @Test func aFullScreenVideoHandsRequestsBackToCodex() async {
         let task = await ask()
-        controller.yieldsToFullScreen = true
+        controller.yieldsToVideo = true
         model.removeDeadSessions()
         #expect(await task.value.isEmpty)
         #expect(await model.receive(question).isEmpty)

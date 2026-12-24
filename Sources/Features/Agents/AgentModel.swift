@@ -97,7 +97,7 @@ final class AgentModel {
             handle(event)
             return Data()
         }
-        // Nobody can answer here on a locked Mac or under a full-screen app, and some agents only ask in the terminal afterwards.
+        // Nobody can answer here on a locked Mac or under a full-screen video, and some agents only ask in the terminal afterwards.
         guard let kind = kind(of: event), pending.count < Self.maximumQuestions, !(agent.asksAfterHook && isOutOfReach) else {
             update(event, to: .waiting)
             alert(event.session)

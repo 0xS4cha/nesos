@@ -45,13 +45,13 @@ public final class IslandController: ActivitySink {
         didSet { closeIfConcealed() }
     }
 
-    /// A full-screen app is in front, and the island leaves it the whole screen.
-    public var yieldsToFullScreen = false {
+    /// A video plays in full screen, and the island leaves it the whole screen.
+    public var yieldsToVideo = false {
         didSet { closeIfConcealed() }
     }
 
-    /// Nothing shows, and nothing opens the island. The lock screen covers the app, so the island is back there.
-    public var isConcealed: Bool { yieldsToFullScreen && !isLocked }
+    /// Nothing shows, and nothing opens the island. The lock screen covers the video, so the island is back there.
+    public var isConcealed: Bool { yieldsToVideo && !isLocked }
 
     private func closeIfConcealed() {
         guard isConcealed else { return }

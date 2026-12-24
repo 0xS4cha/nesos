@@ -43,7 +43,7 @@ public struct IslandContext {
         sink.collapseIfIdle()
     }
 
-    /// A full-screen app has the whole screen: what this feature presents is not seen, and cannot open.
+    /// A video has the whole screen: what this feature presents is not seen, and cannot open.
     public var isConcealed: Bool { sink.isConcealed }
 
     /// Opens this feature in Settings, on one of its items if it has some.

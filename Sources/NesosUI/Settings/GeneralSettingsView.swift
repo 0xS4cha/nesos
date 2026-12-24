@@ -17,8 +17,8 @@ struct GeneralSettingsView: View {
     @AppStorage(Feedback.sounds.key) private var sounds = Feedback.sounds.defaultValue
     @AppStorage(IslandSettings.peeks.key) private var peeks = IslandSettings.peeks.defaultValue
     @AppStorage(IslandSettings.rememberLastPage.key) private var rememberLastPage = IslandSettings.rememberLastPage.defaultValue
-    @AppStorage(IslandSettings.hidesInFullScreen.key)
-    private var hidesInFullScreen = IslandSettings.hidesInFullScreen.defaultValue
+    @AppStorage(IslandSettings.hidesOverVideos.key)
+    private var hidesOverVideos = IslandSettings.hidesOverVideos.defaultValue
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
 
@@ -54,9 +54,9 @@ struct GeneralSettingsView: View {
                     }
                 }
                 Toggle("Remember last page", isOn: $rememberLastPage)
-                Toggle(isOn: $hidesInFullScreen) {
-                    Text("Hide in full screen")
-                    Text("Nothing shows while an app is in full screen: no activity, no volume or brightness level, no question from Claude Code or Codex. Shortcuts do not open the island either.")
+                Toggle(isOn: $hidesOverVideos) {
+                    Text("Hide over full-screen videos")
+                    Text("Nothing shows while you watch, even paused: no activity, no volume or brightness level, no question from Claude Code or Codex. The island stays above other full-screen apps.")
                 }
                 Toggle(isOn: $opensOnLockScreen) {
                     Text("Open on the lock screen")

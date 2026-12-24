@@ -3489,6 +3489,22 @@
         }
       }
     },
+    "Hide over full-screen videos": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar sobre los vídeos en pantalla completa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer devant les vidéos en plein écran"
+          }
+        }
+      }
+    },
     "HSL": {
       "localizations": {
         "es": {
@@ -3597,22 +3613,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Masquer tout de suite"
-          }
-        }
-      }
-    },
-    "Hide in full screen": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ocultar en pantalla completa"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Masquer en plein écran"
           }
         }
       }
@@ -5474,18 +5474,18 @@
         }
       }
     },
-    "Nothing shows while an app is in full screen: no activity, no volume or brightness level, no question from Claude Code or Codex. Shortcuts do not open the island either.": {
+    "Nothing shows while you watch, even paused: no activity, no volume or brightness level, no question from Claude Code or Codex. The island stays above other full-screen apps.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No aparece nada mientras una app está en pantalla completa: ni actividades, ni niveles de volumen o brillo, ni preguntas de Claude Code o Codex. Los atajos tampoco abren la isla."
+            "value": "No aparece nada mientras ves un vídeo, ni siquiera en pausa: ni actividades, ni niveles de volumen o brillo, ni preguntas de Claude Code o Codex. La isla sigue sobre las demás apps en pantalla completa."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien ne s'affiche quand une app est en plein écran : ni activité, ni niveau de volume ou de luminosité, ni question de Claude Code ou Codex. Les raccourcis n'ouvrent pas l'île non plus."
+            "value": "Rien ne s'affiche pendant que tu regardes une vidéo, même en pause : ni activité, ni niveau de volume ou de luminosité, ni question de Claude Code ou Codex. L'île reste au-dessus des autres apps en plein écran."
           }
         }
       }
