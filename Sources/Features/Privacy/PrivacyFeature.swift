@@ -119,14 +119,17 @@ private extension IslandActivity {
             PrivacyPage(model: model)
         }
         .fitted(to: model.pageHeight)
+        .bubble { PrivacyDots(model: model, size: 9, spacing: 2) }
     }
 }
 
-private struct PrivacyDots: View {
+struct PrivacyDots: View {
     let model: PrivacyModel
+    var size: CGFloat = 12
+    var spacing: CGFloat = 5
 
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: spacing) {
             if model.snapshot.microphone {
                 Image(systemName: "mic.fill").foregroundStyle(.orange)
             }
@@ -134,7 +137,7 @@ private struct PrivacyDots: View {
                 Image(systemName: "video.fill").foregroundStyle(.green)
             }
         }
-        .font(.system(size: 12, weight: .semibold))
+        .font(.system(size: size, weight: .semibold))
     }
 }
 

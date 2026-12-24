@@ -9,7 +9,7 @@ struct SecondaryBubble: View {
     var body: some View {
         HStack(spacing: 0) {
             Button(action: open) {
-                (activity.bubble ?? activity.leading)
+                glyph
                     .font(.system(size: 13, weight: .semibold))
                     .lineLimit(1)
                     .frame(width: IslandLayout.bubbleSize, height: IslandLayout.bubbleSize)
@@ -38,6 +38,28 @@ struct SecondaryBubble: View {
         .background(.black, in: .capsule)
         .clipShape(.capsule)
         .animation(IslandAnimation.content, value: isHovering)
+    }
+}
+
+private extension SecondaryBubble {
+    @ViewBuilder var glyph: some View {
+        if let bubble = activity.bubble { bubble } else { ShrunkToBubble { activity.leading } }
+    }
+}
+
+/// What an activity shows beside the notch can be wider than the bubble, which would cut its sides.
+struct ShrunkToBubble<Content: View>: View {
+    @ViewBuilder let content: Content
+    @State private var width: CGFloat = 0
+
+    var body: some View {
+        HStack(spacing: 0) { content }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .scaleEffect(Self.scale(for: width))
+    }
+
+    static func scale(for width: CGFloat) -> CGFloat {
+        width > IslandLayout.bubbleSize - 4 ? (IslandLayout.bubbleSize - 8) / width : 1
     }
 }
 
