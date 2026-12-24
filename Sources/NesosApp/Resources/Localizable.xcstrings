@@ -5474,6 +5474,22 @@
         }
       }
     },
+    "Nothing shows while an app is in full screen: no activity, no volume or brightness level, no question from Claude Code or Codex. Shortcuts do not open the island either.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No aparece nada mientras una app está en pantalla completa: ni actividades, ni niveles de volumen o brillo, ni preguntas de Claude Code o Codex. Los atajos tampoco abren la isla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien ne s'affiche quand une app est en plein écran : ni activité, ni niveau de volume ou de luminosité, ni question de Claude Code ou Codex. Les raccourcis n'ouvrent pas l'île non plus."
+          }
+        }
+      }
+    },
     "Now Playing": {
       "localizations": {
         "es": {
@@ -8431,22 +8447,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le délai de survol est le temps que le pointeur reste sur l'île avant qu'elle réagisse. Balaie l'île vers le haut à deux doigts pour masquer une activité, vers le bas pour la ramener."
-          }
-        }
-      }
-    },
-    "The island goes away while an app is in full screen, with its activities and the volume and brightness levels. It still opens for a shortcut or a question from Claude Code or Codex.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La isla desaparece mientras una app está en pantalla completa, con sus actividades y los niveles de volumen y brillo. Se sigue abriendo con un atajo o una pregunta de Claude Code o Codex."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "L'île disparaît quand une app est en plein écran, avec ses activités et les niveaux de volume et de luminosité. Elle s'ouvre toujours avec un raccourci ou pour une question de Claude Code ou Codex."
           }
         }
       }

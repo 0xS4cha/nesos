@@ -15,7 +15,7 @@ public final class IslandController: ActivitySink {
     public private(set) var entries: [ActivityID: Entry] = [:]
     public private(set) var isExpanded = false {
         didSet {
-            if isExpanded, blocksExpansion { isExpanded = false }
+            if isExpanded, blocksExpansion || isConcealed { isExpanded = false }
             if isExpanded != oldValue { openedOn = isExpanded ? current?.id : nil }
             if !isExpanded, focused != nil { focused = nil }
             if isPeeking { isPeeking = false }
@@ -41,13 +41,23 @@ public final class IslandController: ActivitySink {
     public static let announcementTime = Duration.seconds(4)
 
     /// Only what others may see shows, and no line of text.
-    public var isLocked = false
+    public var isLocked = false {
+        didSet { closeIfConcealed() }
+    }
 
     /// A full-screen app is in front, and the island leaves it the whole screen.
-    public var yieldsToFullScreen = false
+    public var yieldsToFullScreen = false {
+        didSet { closeIfConcealed() }
+    }
 
-    /// Opened by a shortcut or a question of a coding agent, the island still shows. So it does on the lock screen.
-    public var isConcealed: Bool { yieldsToFullScreen && !isExpanded && !isLocked }
+    /// Nothing shows, and nothing opens the island. The lock screen covers the app, so the island is back there.
+    public var isConcealed: Bool { yieldsToFullScreen && !isLocked }
+
+    private func closeIfConcealed() {
+        guard isConcealed else { return }
+        hoverTask?.cancel()
+        isExpanded = false
+    }
 
     /// What the content of the closed island needs, once it has been laid out.
     public private(set) var slotWidths: [ActivityID: CGFloat] = [:]
@@ -246,7 +256,7 @@ public final class IslandController: ActivitySink {
     }
 
     private func startPeeking() {
-        if !blocksExpansion, !isExpanded { isPeeking = true }
+        if !blocksExpansion, !isConcealed, !isExpanded { isPeeking = true }
     }
 
     /// Fingers on the island: it must not open under them.

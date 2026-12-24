@@ -150,7 +150,7 @@ public final class IslandWindowController {
         }
         let alpha: CGFloat = isConcealed ? 0 : 1
         NSAnimationContext.runAnimationGroup { context in
-            context.duration = 0.2
+            context.duration = isConcealed ? 0 : 0.2
             panel.animator().alphaValue = alpha
         }
     }

@@ -1,5 +1,6 @@
 import NesosKit
 import NesosSystem
+import SwiftUI
 import Testing
 
 @MainActor
@@ -21,20 +22,32 @@ struct FullScreenTests {
         #expect(!FullScreenSpace.isShown(on: "A", in: [display("Main", type: 0)]))
     }
 
-    @Test func concealsTheClosedIslandOnly() {
+    @Test func nothingOpensTheIslandInFullScreen() {
         let controller = IslandController(hoverInDelay: .zero, hoverOutDelay: .zero)
         #expect(!IslandSettings.hidesInFullScreen.defaultValue)
-        #expect(!controller.isConcealed)
-        controller.yieldsToFullScreen = true
-        #expect(controller.isConcealed)
         controller.expand()
-        #expect(!controller.isConcealed)
-        controller.collapse()
-        #expect(controller.isConcealed)
+        #expect(controller.isExpanded && !controller.isConcealed)
+        controller.yieldsToFullScreen = true
+        #expect(controller.isConcealed && !controller.isExpanded)
+        controller.present(IslandActivity(key: "question", priority: .critical) { Text("L") } trailing: { Text("R") }, from: "agent")
+        controller.expand(on: ActivityID(feature: "agent", key: "question"))
+        controller.toggleExpanded()
+        controller.swipeDown()
+        #expect(!controller.isExpanded)
+        controller.yieldsToFullScreen = false
+        #expect(controller.current?.id.key == "question")
+        controller.expand()
+        #expect(controller.isExpanded)
+    }
+
+    @Test func theLockScreenKeepsTheIsland() {
+        let controller = IslandController(hoverInDelay: .zero, hoverOutDelay: .zero)
+        controller.yieldsToFullScreen = true
         controller.isLocked = true
         #expect(!controller.isConcealed)
+        controller.expand()
+        #expect(controller.isExpanded)
         controller.isLocked = false
-        controller.yieldsToFullScreen = false
-        #expect(!controller.isConcealed)
+        #expect(controller.isConcealed && !controller.isExpanded)
     }
 }

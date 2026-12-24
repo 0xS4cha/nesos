@@ -520,6 +520,16 @@ struct CodexModelTests {
         #expect(model.session("s")?.state == .waiting)
     }
 
+    @Test func fullScreenHandsRequestsBackToCodex() async {
+        let task = await ask()
+        controller.yieldsToFullScreen = true
+        model.removeDeadSessions()
+        #expect(await task.value.isEmpty)
+        #expect(await model.receive(question).isEmpty)
+        #expect(model.questions.isEmpty)
+        #expect(model.session("s")?.state == .waiting)
+    }
+
     @Test func missingCommandIsNotApprovable() async {
         let data = event("PermissionRequest", #","tool_name":"Bash","tool_input":{"description":"no command"}"#)
         #expect(await model.receive(data).isEmpty)

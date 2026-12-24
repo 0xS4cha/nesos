@@ -36,8 +36,9 @@ them, and Codex asks you to trust them again. If you keep hooks of your own in
 
 - Codex asks in the terminal only once Nesos has given up. While the question is
   in the island, the terminal says "Running hook". The cross hands it over at
-  once, and Nesos does it by itself after one minute, while the Mac is locked,
-  for incomplete requests, and for requests over 20,000 characters.
+  once, and Nesos does it by itself after one minute, while the Mac is locked or
+  the island is hidden in full screen, for incomplete requests, and for requests
+  over 20,000 characters.
 - No **Always…**: Codex does not take rules from a hook. Its own question has it.
 - Questions with choices and plans stay in Codex.
 - Codex often works in a background server. Nesos then looks for the terminal open on
