@@ -16,6 +16,11 @@ struct CalendarTests {
         return CalendarEvent(event)
     }
 
+    @Test func cancelledAndDeclinedEventsAreOff() {
+        #expect(CalendarFeature.isOn(.none, answer: nil) && CalendarFeature.isOn(.confirmed, answer: .tentative))
+        #expect(!CalendarFeature.isOn(.canceled, answer: .accepted) && !CalendarFeature.isOn(.confirmed, answer: .declined))
+    }
+
     @Test func aLongMeetingDoesNotHideTheNextOne() {
         let events = [event("Workshop", in: -90, lasting: 240), event("Review", in: 20)]
         #expect(CalendarFeature.next(in: events, at: .now)?.title == "Review")

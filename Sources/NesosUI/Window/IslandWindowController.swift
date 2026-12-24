@@ -25,6 +25,8 @@ public final class IslandWindowController {
     private var video = FullScreenVideo()
     private var videoWatch: Task<Void, Never>?
     private var spaceObserver: (any NSObjectProtocol)?
+    private let dropZone = FileDropZone()
+    private var catcher: FileCatcher?
 
     public init(controller: IslandController, host: FeatureHost) {
         self.controller = controller
@@ -101,7 +103,7 @@ public final class IslandWindowController {
         panel.typingChanged = { [controller] in controller.isTyping = $0 }
         panel.setFrame(frame, display: true)
         panel.contentView = FirstClickHostingView(
-            rootView: IslandRootView(controller: controller, host: host, geometry: geometry)
+            rootView: IslandRootView(controller: controller, host: host, geometry: geometry).environment(\.fileDropZone, dropZone)
         )
         panel.orderFrontRegardless()
         if self.panel == nil { notchSpace?.adopt(panel) }
@@ -272,8 +274,52 @@ public final class IslandWindowController {
             .frame(for: .compact, in: geometry, slotWidth: IslandLayout.compactSlotWidth, screen: screen.frame)
             .insetBy(dx: -60, dy: -40)
         guard zone.contains(NSEvent.mouseLocation) else { return }
-        panel.ignoresMouseEvents = false
         controller.beginFileDrag()
+        catchFiles()
+    }
+
+    private func catchFiles() {
+        guard catcher == nil, controller.isDraggingFiles, let panel, let screen, let geometry else { return }
+        let view = FileCatcherView()
+        view.hovering = { [weak self] point in self?.hoverFiles(at: point) ?? false }
+        view.dropped = { [weak self] urls in self?.drop(urls) ?? false }
+        view.ended = { [weak self] in self?.controller.endFileDrag() }
+        let frame = IslandLayout.frame(for: .expanded, in: geometry, slotWidth: controller.slotWidth, screen: screen.frame)
+        let catcher = FileCatcher(frame: frame, view: view)
+        self.catcher = catcher
+        // Where there is no `NotchSpace`, both are in the same one.
+        panel.ignoresMouseEvents = true
+        catcher.orderFrontRegardless()
+        removeCatcher()
+    }
+
+    /// Once the drag is over, or the island has closed.
+    private func removeCatcher() {
+        guard !controller.isDraggingFiles else {
+            withObservationTracking { _ = controller.isDraggingFiles } onChange: { [weak self] in
+                Task { @MainActor in self?.removeCatcher() }
+            }
+            return
+        }
+        catcher?.orderOut(nil)
+        catcher = nil
+        dropZone.hover(at: nil)
+    }
+
+    private func hoverFiles(at point: CGPoint?) -> Bool {
+        guard let panel else { return false }
+        dropZone.hover(at: point.map {
+            let inside = panel.convertPoint(fromScreen: $0)
+            return CGPoint(x: inside.x, y: panel.frame.height - inside.y)
+        })
+        return dropZone.hovered != nil
+    }
+
+    private func drop(_ urls: [URL]) -> Bool {
+        guard let target = host.dropTargets.first(where: { $0.id == dropZone.hovered }) else { return false }
+        target.perform(urls)
+        controller.endFileDrag(dropped: true)
+        return true
     }
 
     private func pointerMoved() {
@@ -297,7 +343,7 @@ public final class IslandWindowController {
             .offsetBy(dx: CompanionView.room(for: controller.companion, mode: controller.mode, on: .right), dy: 0)
             .insetBy(dx: -4, dy: -4).contains(NSEvent.mouseLocation)
         } ?? false
-        panel.ignoresMouseEvents = !(inside || onBubble)
+        panel.ignoresMouseEvents = controller.isDraggingFiles || !(inside || onBubble)
         let room = CompanionSettings.place.value == CompanionPlace.island.rawValue
             ? CGRect(x: CompanionSettings.side.value == CompanionSide.right.rawValue
                         ? island.maxX - IslandLayout.flare : island.minX - IslandLayout.companionWidth + IslandLayout.flare,

@@ -216,7 +216,7 @@ struct CountdownTests {
 @MainActor
 struct SettingsRequestTests {
     @Test func aPageOpensItsOwnSettings() {
-        let host = FeatureHost(sink: IslandController(), features: [], defaults: UserDefaults(suiteName: "nesos.tests.\(UUID().uuidString)")!)
+        let host = FeatureHost(sink: IslandController(), features: [], defaults: MemoryDefaults())
         var opened = 0
         host.showSettings = { opened += 1 }
         host.openSettings(of: "widgets", item: "weather.sh")
@@ -238,7 +238,7 @@ struct SwipeWindowTests {
     /// Whether a long swipe opens the island. The fingers can leave its window on the way.
     private func opens(startsOnIsland: Bool, endsOnIsland: Bool) throws -> Bool {
         let controller = IslandController()
-        let host = FeatureHost(sink: controller, features: [], defaults: UserDefaults(suiteName: "nesos.tests.\(UUID().uuidString)")!)
+        let host = FeatureHost(sink: controller, features: [], defaults: MemoryDefaults())
         let window = IslandWindowController(controller: controller, host: host)
         // The way down depends on natural scrolling, which the Mac running the tests may not use.
         let down: Int32 = try scroll(1, y: 1).isDirectionInvertedFromDevice ? 40 : -40

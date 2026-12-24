@@ -17,7 +17,7 @@ struct RestartTests {
     private func context(_ id: FeatureID) -> IslandContext { IslandContext(featureID: id, sink: island) }
 
     @Test func theTimerStillWorks() async throws {
-        let defaults = try #require(UserDefaults(suiteName: "nesos-tests-\(UUID().uuidString)"))
+        let defaults = MemoryDefaults()
         let host = FeatureHost(sink: island, features: [TimerFeature()], defaults: defaults)
         host.setEnabled("timer", true)
         try await Task.sleep(for: .milliseconds(50))

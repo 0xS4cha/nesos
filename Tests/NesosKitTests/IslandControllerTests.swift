@@ -215,7 +215,7 @@ struct FeatureEnablementTests {
         }
     }
 
-    let defaults = UserDefaults(suiteName: "nesos.tests.\(UUID().uuidString)")!
+    let defaults = MemoryDefaults()
 
     @Test func disabledFeaturesDoNotStart() {
         let first = FeatureHost(sink: IslandController(), features: [Idle("a"), Idle("b")], defaults: defaults)
@@ -376,7 +376,7 @@ struct FeatureDefaultsTests {
     }
 
     @Test func onlyEssentialsStartOnAndChoicesPersist() throws {
-        let defaults = try #require(UserDefaults(suiteName: "nesos.tests.defaults.\(UUID())"))
+        let defaults = MemoryDefaults()
         let features = [Plain("core", essential: true), Plain("extra", essential: false)]
         let host = FeatureHost(sink: IslandController(), features: features, defaults: defaults)
         #expect(host.isEnabled("core"))

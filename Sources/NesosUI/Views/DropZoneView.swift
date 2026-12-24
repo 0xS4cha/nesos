@@ -1,9 +1,11 @@
 import NesosKit
 import SwiftUI
 
+/// Only draws the tiles: `FileCatcher` takes the files.
 struct DropZoneView: View {
     let targets: [DropTarget]
-    let finished: () -> Void
+
+    @Environment(\.fileDropZone) private var zone
 
     var body: some View {
         HStack(spacing: 12) {
@@ -12,18 +14,18 @@ struct DropZoneView: View {
                     .foregroundStyle(.secondary)
             }
             ForEach(targets) { target in
-                DropTile(target: target, finished: finished)
+                DropTile(target: target, isTargeted: zone?.hovered == target.id)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { zone?.frames[target.id] = $0 }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onDisappear { zone?.frames = [:] }
     }
 }
 
 private struct DropTile: View {
     let target: DropTarget
-    let finished: () -> Void
-
-    @State private var isTargeted = false
+    let isTargeted: Bool
 
     var body: some View {
         VStack(spacing: 8) {
@@ -43,14 +45,5 @@ private struct DropTile: View {
         }
         .scaleEffect(isTargeted ? 1.03 : 1)
         .animation(.snappy(duration: 0.2), value: isTargeted)
-        .dropDestination(for: URL.self) { urls, _ in
-            let files = urls.filter(\.isFileURL)
-            guard !files.isEmpty else { return false }
-            target.perform(files)
-            finished()
-            return true
-        } isTargeted: {
-            isTargeted = $0
-        }
     }
 }

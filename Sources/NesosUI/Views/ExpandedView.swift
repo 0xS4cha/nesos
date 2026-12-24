@@ -6,7 +6,6 @@ struct ExpandedView: View {
     let host: FeatureHost
     let geometry: NotchGeometry
     var isDraggingFiles = false
-    var finishDrop: () -> Void = {}
     var contentHeight: Binding<CGFloat?> = .constant(nil)
     var isEditingHome: Binding<Bool> = .constant(false)
 
@@ -86,7 +85,7 @@ struct ExpandedView: View {
                 }
             Group {
                 if isDraggingFiles {
-                    DropZoneView(targets: host.dropTargets, finished: finishDrop)
+                    DropZoneView(targets: host.dropTargets)
                         .padding(.horizontal, 26)
                         .transition(.blurReplace)
                 } else if pages.isEmpty {

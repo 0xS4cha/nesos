@@ -18,7 +18,7 @@ struct RestartOrderTests {
     }
 
     @Test func aFeatureEndsBeforeItStartsAgain() async throws {
-        let defaults = try #require(UserDefaults(suiteName: "nesos-tests-\(UUID().uuidString)"))
+        let defaults = MemoryDefaults()
         let feature = Slow()
         let host = FeatureHost(sink: IslandController(), features: [feature], defaults: defaults)
         host.startEnabled()

@@ -119,9 +119,11 @@ into `Nesos.app` by `scripts/build-app.sh`.
 
 The panel lets clicks through outside the island, so it cannot see a drag by
 itself. `IslandWindowController` watches `leftMouseDragged` globally; when the
-drag pasteboard holds files and the pointer nears the notch, it makes the panel
-clickable and calls `controller.beginFileDrag()`. The expanded island then
-shows `DropZoneView`, one tile per `DropTarget` of the running features.
+drag pasteboard holds files and the pointer nears the notch, it calls
+`controller.beginFileDrag()`. The expanded island then shows `DropZoneView`, one
+tile per `DropTarget` of the running features. macOS never offers a drag to a
+window of `NotchSpace`, so `FileCatcher`, a clear window in the ordinary Space,
+takes the files in its place and tells which tile is under them.
 
 ## Window and Spaces
 
