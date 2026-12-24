@@ -19,4 +19,12 @@ struct WebCacheTests {
 
         WebCache.erase(in: folder.appending(path: "missing"))
     }
+
+    @Test func keepsNoAnswer() throws {
+        let before = URLCache.shared
+        defer { URLCache.shared = before }
+        WebCache.turnOff()
+        #expect(URLCache.shared.memoryCapacity == 0)
+        #expect(URLCache.shared.diskCapacity == 0)
+    }
 }
