@@ -3601,6 +3601,22 @@
         }
       }
     },
+    "Hide in full screen": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ocultar en pantalla completa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer en plein écran"
+          }
+        }
+      }
+    },
     "Hide it from shared screens": {
       "localizations": {
         "es": {
@@ -8415,6 +8431,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le délai de survol est le temps que le pointeur reste sur l'île avant qu'elle réagisse. Balaie l'île vers le haut à deux doigts pour masquer une activité, vers le bas pour la ramener."
+          }
+        }
+      }
+    },
+    "The island goes away while an app is in full screen, with its activities and the volume and brightness levels. It still opens for a shortcut or a question from Claude Code or Codex.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La isla desaparece mientras una app está en pantalla completa, con sus actividades y los niveles de volumen y brillo. Se sigue abriendo con un atajo o una pregunta de Claude Code o Codex."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'île disparaît quand une app est en plein écran, avec ses activités et les niveaux de volume et de luminosité. Elle s'ouvre toujours avec un raccourci ou pour une question de Claude Code ou Codex."
           }
         }
       }

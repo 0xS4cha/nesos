@@ -53,7 +53,9 @@ sets which feature wins the notch when several are live.
   island is open from the keyboard, the arrow keys and Escape work alone.
 - **Pages** (Settings › Pages): the order of the pages, and which ones show.
 - **Spaces**: the island stays still when you switch desktops and stays above
-  full-screen apps.
+  full-screen apps. Turn on "Hide in full screen" in Settings › General to leave them
+  the whole screen: the volume and brightness levels hide too, and the
+  island still opens for a shortcut or a question from Claude Code or Codex.
 - **Lock screen**: the island stays visible while the Mac is locked. It does
   not open there unless you allow it in Settings › General, so pages like the
   clipboard stay out of reach. A glass card above the password shows your call, timer, music, next

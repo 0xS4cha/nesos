@@ -43,6 +43,12 @@ public final class IslandController: ActivitySink {
     /// Only what others may see shows, and no line of text.
     public var isLocked = false
 
+    /// A full-screen app is in front, and the island leaves it the whole screen.
+    public var yieldsToFullScreen = false
+
+    /// Opened by a shortcut or a question of a coding agent, the island still shows. So it does on the lock screen.
+    public var isConcealed: Bool { yieldsToFullScreen && !isExpanded && !isLocked }
+
     /// What the content of the closed island needs, once it has been laid out.
     public private(set) var slotWidths: [ActivityID: CGFloat] = [:]
     public private(set) var lineWidths: [ActivityID: CGFloat] = [:]

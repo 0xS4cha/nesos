@@ -17,6 +17,8 @@ struct GeneralSettingsView: View {
     @AppStorage(Feedback.sounds.key) private var sounds = Feedback.sounds.defaultValue
     @AppStorage(IslandSettings.peeks.key) private var peeks = IslandSettings.peeks.defaultValue
     @AppStorage(IslandSettings.rememberLastPage.key) private var rememberLastPage = IslandSettings.rememberLastPage.defaultValue
+    @AppStorage(IslandSettings.hidesInFullScreen.key)
+    private var hidesInFullScreen = IslandSettings.hidesInFullScreen.defaultValue
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginError: String?
 
@@ -52,6 +54,10 @@ struct GeneralSettingsView: View {
                     }
                 }
                 Toggle("Remember last page", isOn: $rememberLastPage)
+                Toggle(isOn: $hidesInFullScreen) {
+                    Text("Hide in full screen")
+                    Text("The island goes away while an app is in full screen, with its activities and the volume and brightness levels. It still opens for a shortcut or a question from Claude Code or Codex.")
+                }
                 Toggle(isOn: $opensOnLockScreen) {
                     Text("Open on the lock screen")
                     Text("Off, the island only shows activities while the Mac is locked: its pages, like the clipboard, stay out of reach.")
