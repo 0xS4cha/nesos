@@ -43,6 +43,29 @@ free=$(df -g / | awk 'NR == 2 { print $4 }')
 echo "{ \"title\": \"Disk\", \"icon\": \"internaldrive\", \"value\": \"$free GB\", \"caption\": \"free\" }"
 ```
 
+## From the terminal
+
+With the [`nesos` command](local-api.md), from Nesos 0.15.0:
+
+```bash
+nesos widget new my-widget      # a script that already works, in the folder of Nesos
+nesos widget check my-widget    # runs it as Nesos does, and says what is wrong
+```
+
+```
+✗ my-widget.sh: to fix
+  error: rows[1].label: is required
+  warning: colour: unknown key, left out. Did you mean color?
+```
+
+`check` takes the name of a widget, a script or a folder, then an action and its text if you want to try a
+button: `nesos widget check my-widget add "Buy bread"`. That does what the button does, for real. It exits with 0 when there is no error, and 1 otherwise.
+The script gets the same `PATH`, time and variables as in Nesos, not those of your shell. The options of a community
+widget have their default value; to try another one, set it: `NESOS_OPTION_CITY=Lyon nesos widget check weather`.
+
+To write one for the gallery, `nesos widget new my-widget --in widgets` makes the folder with its `widget.json` and `example.json`.
+`check` then reads the examples too.
+
 ## Keys
 
 Print one JSON object. Every key is optional.
@@ -171,7 +194,7 @@ Your own scripts always keep theirs.
 - Not while the Mac is locked.
 - When a script fails, the page shows the last line it wrote to its error output.
 
-To check one, run it in Terminal: `./example.sh | jq`.
+To check one, see [From the terminal](#from-the-terminal).
 
 To show something in the closed island, call the
 [`nesos` command](local-api.md) from your script.
