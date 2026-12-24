@@ -16,13 +16,19 @@ struct HubView: View {
         case code(CodeReview)
     }
 
+    /// The same link opened twice, such as with a double click, is two requests.
+    private struct Linked: Equatable {
+        let widget: String
+        let request = UUID()
+    }
+
     @State private var tab = Tab.discover
     @State private var screen = Screen.list
     @State private var search = ""
     @State private var category: String?
     @State private var failure: String?
     /// The widget a link asks for, until it is found.
-    @State private var linked: String?
+    @State private var linked: Linked?
     @State private var isMissing = false
     /// A site chooses when its link opens this window: a click already on its way must not land on Install.
     @State private var isShielded = false
@@ -61,7 +67,7 @@ struct HubView: View {
                 screen = .list
                 isShielded = true
                 isMissing = false
-                linked = request.item
+                linked = request.item.map { Linked(widget: $0) }
             } else if let item = request.item {
                 tab = .installed
                 screen = .widget(item)
@@ -79,7 +85,7 @@ struct HubView: View {
     }
 
     private func openLinked() async {
-        guard let id = linked else { return }
+        guard let id = linked?.widget else { return }
         if model.file(ofWidget: id) == nil { await load() }
         guard !Task.isCancelled else { return }
         let file = model.file(ofWidget: id)
