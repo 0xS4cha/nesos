@@ -54,7 +54,7 @@ public final class ProfileStore {
 
     @ObservationIgnored private let host: FeatureHost
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private var lastFocus: String?
+    @ObservationIgnored private var lastFocus: String??
 
     private static let listKey = "profiles.list"
     private static let activeKey = "profiles.active"
@@ -125,8 +125,9 @@ public final class ProfileStore {
 
     /// Follows the Focus until it ends, then goes back, unless another profile was chosen by hand meanwhile.
     public func focusChanged(to focus: String?) {
-        guard focus != lastFocus else { return }
-        lastFocus = focus
+        // The first answer always counts: the Focus may have changed while Nesos was closed.
+        if let lastFocus, focus == lastFocus { return }
+        lastFocus = .some(focus)
         if let focus, let target = profiles.first(where: { $0.focus == focus }) {
             guard target.id != activeID else { return }
             if returnTo == nil { returnTo = activeID }

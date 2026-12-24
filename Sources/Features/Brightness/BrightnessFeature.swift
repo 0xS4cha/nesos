@@ -18,6 +18,14 @@ public final class BrightnessFeature: IslandFeature {
     public init() {}
 
     public func run(in context: IslandContext) async {
+        while !Task.isCancelled {
+            await follow(in: context)
+            // No built-in display for now: the lid is closed, and can open later.
+            try? await Task.sleep(for: .seconds(10))
+        }
+    }
+
+    private func follow(in context: IslandContext) async {
         var previous = DisplayBrightness.builtInDisplay().flatMap(DisplayBrightness.brightness(of:))
         for await value in DisplayBrightness.updates() {
             if let previous, abs(previous - value) < Self.minimumStep { continue }

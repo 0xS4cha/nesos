@@ -96,6 +96,7 @@ public final class CallsFeature: IslandFeature {
             }
             try? await Task.sleep(for: .seconds(1))
         }
+        model.end()
     }
 }
 
@@ -109,6 +110,9 @@ final class CallModel {
     private(set) var shownSince: Date?
     private(set) var canMute = true
     private(set) var isMutedInApp = false
+    @ObservationIgnored private let setMuted: (Bool) -> Bool
+
+    init(setMuted: @escaping (Bool) -> Bool = { SystemMicrophone.setMuted($0) }) { self.setMuted = setMuted }
 
     var isMuted: Bool { state.isMuted || isMutedInApp }
 
@@ -130,6 +134,7 @@ final class CallModel {
         shownSince = nil
         app = nil
         isMutedInApp = false
+        canMute = true
     }
 
     func toggleMute() {
@@ -140,7 +145,7 @@ final class CallModel {
             return
         }
         let muted = !state.isMuted
-        canMute = SystemMicrophone.setMuted(muted)
+        canMute = setMuted(muted)
         if canMute { state.isMuted = muted }
     }
 

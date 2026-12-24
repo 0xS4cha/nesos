@@ -83,7 +83,10 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
     var points: [Double] {
         let values = (chart ?? []).suffix(Self.maximumPoints)
         guard let low = values.min(), let high = values.max() else { return [] }
-        return values.map { high > low ? ($0 - low) / (high - low) : 0.5 }
+        let range = high - low
+        // Numbers so far apart that their difference is out of reach.
+        guard range.isFinite else { return values.map { ($0 / 4 - low / 4) / (high / 4 - low / 4) } }
+        return values.map { range > 0 ? ($0 - low) / range : 0.5 }
     }
 
     static func read(_ data: Data) throws(WidgetFailure) -> WidgetContent {

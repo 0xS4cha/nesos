@@ -23,6 +23,14 @@ struct CalendarTests {
         #expect(CalendarFeature.next(in: [event("Workshop", in: -90, lasting: 240)], at: .now) == nil)
     }
 
+    @Test func anEventJustAfterMidnightIsAnnouncedBefore() {
+        let night = event("Call", in: 0), start = night.start
+        #expect(CalendarFeature.upcoming(in: [], and: [night], at: start.addingTimeInterval(-300), lead: 600)?.title == "Call")
+        #expect(CalendarFeature.upcoming(in: [], and: [night], at: start.addingTimeInterval(-900), lead: 600) == nil)
+        #expect(CalendarFeature.upcoming(in: [night], and: [], at: start.addingTimeInterval(200), lead: 600)?.title == "Call")
+        #expect(CalendarFeature.upcoming(in: [night], and: [], at: start.addingTimeInterval(400), lead: 600) == nil)
+    }
+
     @Test func theLockScreenShowsNothingWithoutAnEvent() {
         let feature = CalendarFeature()
         feature.model.access = .fullAccess

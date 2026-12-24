@@ -121,6 +121,8 @@ public final class ShortcutCenter {
         watch?.cancel()
         watch = Task { [weak self] in
             while !Task.isCancelled, let self, self.controller.isExpanded {
+                // The arrows and Escape are for the text field, once someone types in it.
+                if self.controller.isTyping { self.navigation = [] }
                 if ContinuousClock.now - self.lastKey > Self.idleTime {
                     self.navigation = []
                     self.controller.collapseIfIdle()
