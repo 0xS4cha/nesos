@@ -55,6 +55,7 @@ final class AgentModel {
     @ObservationIgnored private var disconnected = false
     @ObservationIgnored var context: IslandContext?
     @ObservationIgnored var isLocked: () -> Bool = { ScreenLock.isLocked }
+    private var isOutOfReach: Bool { isLocked() || context?.isConcealed == true }
     @ObservationIgnored private var pending: [Int: Pending] = [:]
     @ObservationIgnored private var questionCount = 0
     @ObservationIgnored private var presented: Int?
@@ -96,8 +97,8 @@ final class AgentModel {
             handle(event)
             return Data()
         }
-        // On a locked Mac nobody can answer here, and some agents only ask in the terminal afterwards.
-        guard let kind = kind(of: event), pending.count < Self.maximumQuestions, !(agent.asksAfterHook && isLocked()) else {
+        // Nobody can answer here on a locked Mac or under a full-screen video, and some agents only ask in the terminal afterwards.
+        guard let kind = kind(of: event), pending.count < Self.maximumQuestions, !(agent.asksAfterHook && isOutOfReach) else {
             update(event, to: .waiting)
             alert(event.session)
             return Data()
@@ -234,7 +235,7 @@ final class AgentModel {
     }
 
     func removeDeadSessions() {
-        if agent.asksAfterHook, !pending.isEmpty, isLocked() {
+        if agent.asksAfterHook, !pending.isEmpty, isOutOfReach {
             drop()
             refresh()
         }

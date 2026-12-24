@@ -53,7 +53,11 @@ sets which feature wins the notch when several are live.
   island is open from the keyboard, the arrow keys and Escape work alone.
 - **Pages** (Settings › Pages): the order of the pages, and which ones show.
 - **Spaces**: the island stays still when you switch desktops and stays above
-  full-screen apps.
+  full-screen apps. Turn on "Hide over full-screen videos" in Settings › General to
+  watch in peace: nothing shows while a video fills the screen, even paused, not even the
+  volume and brightness levels or a question from Claude Code or Codex, and shortcuts do
+  not open the island. It counts as a video when the app fills the screen and keeps it awake,
+  as browsers do for YouTube or Netflix.
 - **Lock screen**: the island stays visible while the Mac is locked. It does
   not open there unless you allow it in Settings › General, so pages like the
   clipboard stay out of reach. A glass card above the password shows your call, timer, music, next
