@@ -125,6 +125,13 @@ nonisolated public enum WidgetWorkshop {
         return result
     }
 
+    /// The sites on the card of a widget. Nil when it has none: a script of one's own needs no list.
+    public static func contacts(of script: URL) -> Set<String>? {
+        guard let data = try? Data(contentsOf: script.deletingLastPathComponent().appending(path: "widget.json")),
+              let card = try? JSON(parsing: data) else { return nil }
+        return Set((card["contacts"]?.array ?? []).compactMap(\.string).map { $0.lowercased() })
+    }
+
     /// Reads a pipe to its end on its own thread, so that a full one never blocks the script.
     private final class Collected: Sendable {
         private let state = OSAllocatedUnfairLock(initialState: (data: Data(), isFull: false))

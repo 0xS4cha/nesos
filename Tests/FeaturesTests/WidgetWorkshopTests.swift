@@ -16,7 +16,7 @@ struct WidgetWorkshopTests {
         #"{"rows":[{"label":"a","url":"ftp://a.b"}]}"#, #"{"rows":[{"label":"a","url":"https://"}]}"#, #"{"rows":[{"label":"a","action":1}]}"#,
         #"{"buttons":[{"title":"a"}]}"#, #"{"buttons":[{"action":"a"}]}"#, #"{"input":{"action":"a","placeholder":2}}"#, #"{"input":{}}"#, #"{"input":"a"}"#,
         #"{"alerts":[{"title":"a","id":"b","text":"c","icon":"d","color":"red"}]}"#, #"{"alerts":[{"id":"b"}]}"#, #"{"alerts":[{"title":"a","id":4}]}"#,
-        #"{"refresh":1}"#, #"{"refresh":"60"}"#, #"{"background":true}"#, #"{"background":1}"#, #"{"background":"true"}"#, #"{"other":[1]}"#, #"{} {}"#,
+        #"{"refresh":1}"#, #"{"refresh":"60"}"#, #"{"background":true}"#, #"{"background":1}"#, #"{"background":"true"}"#, #"{"other":[1]}"#, #"{"image":"https://a.b/c.jpg"}"#, #"{"image":"http://a.b/c.jpg"}"#, #"{"image":"a.jpg"}"#, #"{"image":"https://me:pw@a.b/c"}"#, #"{"image":"https://a.b:8443/c"}"#, #"{"image":"https:///c"}"#, #"{"image":2}"#, #"{"rows":[{"label":"a","image":"https://a.b/c"}]}"#, #"{"rows":[{"label":"a","image":"file:///etc/hosts"}]}"#, #"{} {}"#,
     ]) func agreesWithNesos(_ text: String) {
         let isShown = (try? WidgetContent.read(Data(text.utf8))) != nil
         #expect(check(text).errors.isEmpty == isShown, "\(check(text).errors)")

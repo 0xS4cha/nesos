@@ -70,6 +70,8 @@ struct WidgetDetail: View {
                 content: live?.content ?? (live?.failure == nil ? widget?.example() : nil),
                 failure: live?.failure, name: widget?.card().name ?? script?.name ?? file
             )
+            // Nothing is downloaded for an example.
+            .environment(\.widgetImages, live?.content == nil ? nil : model.imageSource(of: file))
             .allowsHitTesting(false)
             .padding(.horizontal, 20)
             .padding(.vertical, 8)

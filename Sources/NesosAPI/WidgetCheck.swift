@@ -19,9 +19,13 @@ nonisolated public struct WidgetCheck: Equatable, Sendable {
     /// The names of the SF Symbols, by place.
     public private(set) var icons: [(path: String, name: String)] = []
 
+    /// The sites the images come from, by place.
+    public private(set) var images: [(path: String, host: String)] = []
+
     public static func == (left: Self, right: Self) -> Bool {
         left.errors == right.errors && left.warnings == right.warnings && left.keys == right.keys
             && left.icons.map(\.name) == right.icons.map(\.name)
+            && left.images.map(\.host) == right.images.map(\.host)
     }
 
     public init(_ data: Data) {
@@ -45,7 +49,7 @@ nonisolated public struct WidgetCheck: Equatable, Sendable {
 
     private indirect enum Kind: Sendable {
         case text(limit: Int?)
-        case name, icon, color, date, link, flag
+        case name, icon, color, date, link, image, flag
         case number(ClosedRange<Double>?)
         case numbers
         case object([String: Field])
@@ -59,7 +63,7 @@ nonisolated public struct WidgetCheck: Equatable, Sendable {
 
     private static let row: [String: Field] = [
         "label": Field(kind: .text(limit: nil), isRequired: true), "value": Field(kind: .text(limit: nil)), "until": Field(kind: .date),
-        "icon": Field(kind: .icon), "color": Field(kind: .color), "progress": Field(kind: .number(0...1)),
+        "icon": Field(kind: .icon), "image": Field(kind: .image), "color": Field(kind: .color), "progress": Field(kind: .number(0...1)),
         "url": Field(kind: .link), "action": Field(kind: .name),
     ]
     private static let button: [String: Field] = [
@@ -73,7 +77,7 @@ nonisolated public struct WidgetCheck: Equatable, Sendable {
         "action": Field(kind: .name, isRequired: true), "placeholder": Field(kind: .text(limit: nil)),
     ]
     private static let widget: [String: Field] = [
-        "title": Field(kind: .text(limit: nil)), "icon": Field(kind: .icon), "color": Field(kind: .color),
+        "title": Field(kind: .text(limit: nil)), "icon": Field(kind: .icon), "image": Field(kind: .image), "color": Field(kind: .color),
         "value": Field(kind: .text(limit: nil)), "until": Field(kind: .date), "caption": Field(kind: .text(limit: nil)),
         "compact": Field(kind: .text(limit: 16)), "text": Field(kind: .text(limit: 4000)),
         "progress": Field(kind: .number(0...1)), "chart": Field(kind: .numbers), "input": Field(kind: .object(input)),
@@ -124,6 +128,12 @@ nonisolated public struct WidgetCheck: Equatable, Sendable {
             guard let url = value.string.flatMap({ URL(string: $0) }), ["http", "https"].contains(url.scheme?.lowercased()), url.host() != nil else {
                 return fail(path, "must be a link that starts with http:// or https://")
             }
+        case .image:
+            guard let url = value.string.flatMap({ URL(string: $0) }), url.scheme?.lowercased() == "https", let host = url.host()?.lowercased(),
+                  !host.isEmpty, url.user() == nil, url.password() == nil, url.port == nil || url.port == 443 else {
+                return fail(path, "must be the address of an image, that starts with https://")
+            }
+            images.append((path, host))
         case .date:
             if !Self.isDate(value) { fail(path, "must be the seconds since 1970, or a date such as 2027-01-31T18:00:00Z") }
         case .number(let range):

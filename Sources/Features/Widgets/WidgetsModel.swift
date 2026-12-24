@@ -58,6 +58,7 @@ final class WidgetsModel {
     }
 
     let gallery = WidgetGallery()
+    let images = WidgetImages()
     private(set) var listed: [GalleryWidget]?
     private(set) var library: Library
     /// The fingerprint of each script installed from the gallery, by file name.
@@ -245,6 +246,7 @@ final class WidgetsModel {
 
     func stop() {
         scripts.forEach { forget($0.id) }
+        images.clear()
     }
 
     func addExample() throws {
@@ -288,6 +290,12 @@ final class WidgetsModel {
     /// The file of a widget of the gallery. One already installed is known without the list.
     func file(ofWidget id: String) -> String? {
         listed?.first { $0.id == id }?.file ?? library.cards.first { $0.value.id == id && installed[$0.key] != nil }?.key
+    }
+
+    /// A widget of the gallery gets images from the sites on its card only, even once its script was edited.
+    func imageSource(of file: String) -> WidgetImageSource {
+        let hosts = library.cards[file].map { Set(($0.contacts ?? []).map { $0.lowercased() }) }
+        return WidgetImageSource(store: images, hosts: hosts ?? (installed[file] == nil ? nil : []))
     }
 
     func options(of file: String) -> [WidgetOption] { library.cards[file]?.options ?? [] }

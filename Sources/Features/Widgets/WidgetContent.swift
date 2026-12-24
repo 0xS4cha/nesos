@@ -9,6 +9,8 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
         /// A countdown, in place of the value.
         var until: WidgetDate?
         var icon: String?
+        /// In place of the icon.
+        var image: WidgetPicture?
         var color: WidgetColor?
         var progress: Double?
         var url: WidgetLink?
@@ -36,6 +38,8 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
 
     var title: WidgetText?
     var icon: String?
+    /// A cover or a photo, beside the value.
+    var image: WidgetPicture?
     var color: WidgetColor?
     var value: WidgetText?
     /// A countdown, in place of the value.
@@ -73,7 +77,7 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
     /// The moments a countdown ends: the script then has something new to say.
     var ends: [Date] { ([until] + (rows ?? []).map(\.until)).compactMap { $0?.date } }
 
-    var hasSummary: Bool { value != nil || until != nil || caption != nil || progress != nil || chart != nil }
+    var hasValues: Bool { value != nil || until != nil || caption != nil || progress != nil || chart != nil }
 
     /// The chart scaled to 0...1, lowest to highest.
     var points: [Double] {

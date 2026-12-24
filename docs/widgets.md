@@ -74,6 +74,7 @@ Print one JSON object. Every key is optional.
 |---|---|---|
 | `title` | text | name of the page, the file's name by default |
 | `icon` | text | an SF Symbol name |
+| `image` | link | a cover or a photo beside the value, see [Images](#images) |
 | `color` | text | white, red, orange, yellow, green, mint, teal, cyan, blue, indigo, purple or pink |
 | `value` | text or number | shown large |
 | `until` | date | a countdown in place of `value`, see [Countdowns](#countdowns) |
@@ -82,7 +83,7 @@ Print one JSON object. Every key is optional.
 | `text` | text | a paragraph, above the rows |
 | `progress` | 0 to 1 | a gauge |
 | `chart` | list of numbers | a line, scaled from the lowest to the highest; the last 120 are kept |
-| `rows` | list, up to 20 | lines with `label` (required), `value` or `until`, `icon`, `color`, `progress`, and `url` or `action` |
+| `rows` | list, up to 20 | lines with `label` (required), `value` or `until`, `icon` or `image`, `color`, `progress`, and `url` or `action` |
 | `buttons` | list, up to 3 | `title` (required), with `action`, `url` or both |
 | `input` | object | a line to type in, with `action` (required) and `placeholder` |
 | `alerts` | list, up to 5 | what is worth a look right now, see [Alerts](#alerts) |
@@ -130,6 +131,21 @@ echo "{ \"value\": \"25 min\", \"until\": $(($(date +%s) + 1500)), \"caption\": 
 ```
 
 Keep `value` too: versions before 0.14.0 show it instead. In the closed island, `compact` wins over the countdown.
+
+## Images
+
+`image` is the address of an image, for the page or for a row, where it takes the place of the icon. Nesos downloads it.
+
+```json
+{ "rows": [{ "label": "Stardew Valley", "image": "https://shared.akamai.steamstatic.com/…/capsule_231x87.jpg", "icon": "gamecontroller.fill" }] }
+```
+
+- Only `https://`, up to 2 MB, in JPEG, PNG, WebP, GIF (its first image) or HEIC. Ask for a small one when the site can: 320 pixels are enough.
+- A widget of the gallery gets images from the sites in its `contacts` only, redirections included. Your own scripts can use any site.
+- Nesos sends no cookie, keeps images in memory only, and asks for one again after an hour.
+- They show in the island and in the medium and large sizes on the desktop. The previews of the gallery show a grey place instead: nothing is downloaded before you install a widget.
+
+Needs Nesos 0.15.0; older versions show the `icon`.
 
 ## Alerts
 

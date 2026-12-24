@@ -22,7 +22,8 @@ func checkWidget(_ word: String, _ arguments: [String]) throws -> Int32 {
         complain("\(script.lastPathComponent) ended with status \(output.status)\(complaints.isEmpty ? "." : ":\n\(complaints)")")
         return 1
     }
-    var isFine = report(WidgetCheck(output.data), of: script.lastPathComponent, note: " in \(output.seconds.formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "en")))) s")
+    let contacts = WidgetWorkshop.contacts(of: script)
+    var isFine = report(WidgetCheck(output.data), of: script.lastPathComponent, contacts: contacts, note: " in \(output.seconds.formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "en")))) s")
     if !complaints.isEmpty { print("It also wrote to its error output, which Nesos only shows when a script fails:\n\(complaints)") }
 
     // The previews of a widget for the gallery.
@@ -30,15 +31,20 @@ func checkWidget(_ word: String, _ arguments: [String]) throws -> Int32 {
     if FileManager.default.fileExists(atPath: folder.appending(path: "widget.json").path) {
         for name in ["example.json", "example.es.json", "example.fr.json"] {
             guard let data = try? Data(contentsOf: folder.appending(path: name)) else { continue }
-            isFine = report(WidgetCheck(data), of: name) && isFine
+            isFine = report(WidgetCheck(data), of: name, contacts: contacts) && isFine
         }
     }
     return isFine ? 0 : 1
 }
 
-private func report(_ found: WidgetCheck, of name: String, note: String = "") -> Bool {
+private func report(_ found: WidgetCheck, of name: String, contacts: Set<String>?, note: String = "") -> Bool {
     var check = found
     for icon in check.icons where SymbolNames.exists(icon.name) == false { check.warn(icon.path, "no SF Symbol is named \(icon.name)") }
+    if let contacts {
+        for image in check.images where !contacts.contains(image.host) {
+            check.warn(image.path, "does not show: add \(image.host) to the contacts of widget.json")
+        }
+    }
     if check.errors.isEmpty {
         print("✓ \(name): Nesos can show it\(note)" + (check.keys.isEmpty ? ", but it says nothing" : " (\(check.keys.joined(separator: ", ")))"))
     } else {
