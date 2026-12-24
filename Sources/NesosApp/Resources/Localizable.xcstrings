@@ -11902,7 +11902,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Désactivé"
+            "value": "Non"
           }
         },
         "it": {
@@ -12106,7 +12106,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activé"
+            "value": "Oui"
           }
         },
         "it": {
