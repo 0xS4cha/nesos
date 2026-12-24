@@ -1,5 +1,6 @@
 import AppKit
 import NesosKit
+import NesosSystem
 import SwiftUI
 
 @MainActor
@@ -18,9 +19,12 @@ public final class IslandWindowController {
     private var armed: IslandSwipe.Outcome?
     private var eventMonitors: [Any] = []
     private var isPointerNear = true
-    private var isFollowingKeyboard = false
+    private var isFollowingController = false
     private var dragChangeCount = NSPasteboard(name: .drag).changeCount
     private var observers: [any NSObjectProtocol] = []
+    private var video = FullScreenVideo()
+    private var videoWatch: Task<Void, Never>?
+    private var spaceObserver: (any NSObjectProtocol)?
 
     public init(controller: IslandController, host: FeatureHost) {
         self.controller = controller
@@ -40,6 +44,11 @@ public final class IslandWindowController {
                 MainActor.assumeIsolated { self?.applySettings() }
             },
         ]
+        spaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkFullScreen() }
+        }
     }
 
     public func hide() {
@@ -47,6 +56,9 @@ public final class IslandWindowController {
         eventMonitors.removeAll()
         observers.forEach(NotificationCenter.default.removeObserver)
         observers.removeAll()
+        spaceObserver.map(NSWorkspace.shared.notificationCenter.removeObserver)
+        spaceObserver = nil
+        videoWatch?.cancel()
         lockPanel.stop()
         panel?.orderOut(nil)
     }
@@ -67,7 +79,10 @@ public final class IslandWindowController {
             "\(IslandSettings.expandedWidth.value)",
             "\(IslandSettings.expandedHeight.value)",
         ]
-        guard key != layoutKey else { return }
+        guard key != layoutKey else {
+            checkFullScreen()
+            return
+        }
         layoutKey = key
         layout()
     }
@@ -93,12 +108,14 @@ public final class IslandWindowController {
 
         self.panel = panel
         hideFromCapture()
-        if !isFollowingKeyboard {
-            isFollowingKeyboard = true
-            returnKeyboardOnClose()
-        }
         self.screen = screen
         self.geometry = geometry
+        checkFullScreen()
+        if !isFollowingController {
+            isFollowingController = true
+            returnKeyboardOnClose()
+            conceal()
+        }
         controller.companion.origin = CGPoint(x: screen.frame.midX, y: screen.frame.maxY - geometry.topInset)
     }
 
@@ -116,6 +133,45 @@ public final class IslandWindowController {
         }
         let sharing: NSWindow.SharingType = isHidden ? .none : .readOnly
         if panel?.sharingType != sharing { panel?.sharingType = sharing }
+    }
+
+    /// Nothing tells when a video starts or fills the screen, so a full-screen Space is looked at every second.
+    private func checkFullScreen() {
+        videoWatch?.cancel()
+        guard IslandSettings.hidesOverVideos.value, let screen, let display = screen.displayID, FullScreenSpace.isShown(on: display) else {
+            video = FullScreenVideo()
+            yieldToVideo(false)
+            return
+        }
+        let topInset = screen.safeAreaInsets.top
+        videoWatch = Task { [weak self] in
+            while !Task.isCancelled, let self {
+                yieldToVideo(video.isWatched(on: display, topInset: topInset))
+                try? await Task.sleep(for: .seconds(1))
+            }
+        }
+    }
+
+    private func yieldToVideo(_ yields: Bool) {
+        if controller.yieldsToVideo != yields { controller.yieldsToVideo = yields }
+    }
+
+    /// The panel stays in place, transparent: ordered out, it would have to join its Space again.
+    private func conceal() {
+        let isConcealed = withObservationTracking { controller.isConcealed } onChange: { [weak self] in
+            Task { @MainActor in self?.conceal() }
+        }
+        guard let panel else { return }
+        if isConcealed {
+            panel.ignoresMouseEvents = true
+            controller.setHoveringBubble(false)
+            controller.setHovering(false)
+        }
+        let alpha: CGFloat = isConcealed ? 0 : 1
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = isConcealed ? 0 : 0.2
+            panel.animator().alphaValue = alpha
+        }
     }
 
     private func trackPointer() {
@@ -208,7 +264,7 @@ public final class IslandWindowController {
     }
 
     private func detectFileDrag() {
-        guard let panel, let screen, let geometry, !(controller.isDraggingFiles && controller.isExpanded) else { return }
+        guard !controller.isConcealed, let panel, let screen, let geometry, !(controller.isDraggingFiles && controller.isExpanded) else { return }
         let pasteboard = NSPasteboard(name: .drag)
         guard pasteboard.changeCount != dragChangeCount,
               pasteboard.types?.contains(.fileURL) == true else { return }
@@ -221,7 +277,7 @@ public final class IslandWindowController {
     }
 
     private func pointerMoved() {
-        guard let panel, let screen, let geometry else { return }
+        guard !controller.isConcealed, let panel, let screen, let geometry else { return }
         // Called for every move of the mouse: once it has left the surroundings of the island, there is nothing to work out.
         let isNear = panel.frame.insetBy(dx: -20, dy: -20).contains(NSEvent.mouseLocation)
         defer { isPointerNear = isNear }

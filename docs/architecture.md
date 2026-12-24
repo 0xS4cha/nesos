@@ -131,6 +131,13 @@ highest level, and moves the panel into it (SkyLight, private): the island
 stays still while you switch desktops and stays above full-screen apps. If
 SkyLight's functions are missing, the collection behaviour is the fallback.
 
+With "Hide over full-screen videos" on, `FullScreenSpace` asks SkyLight, each
+time the Space changes, whether the island's display shows a full-screen one.
+While it does, `FullScreenVideo` looks every second for an app whose window
+fills the display and that holds a power assertion against display sleep. The
+panel then turns transparent and lets every click through, instead of leaving
+its Space.
+
 ## Appearance
 
 `IslandAppearance` combines the look chosen in Settings (minimal black, glass,

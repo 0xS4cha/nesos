@@ -7,6 +7,7 @@ public protocol ActivitySink: AnyObject {
     func dismissAll(from feature: FeatureID)
     func expand(on id: ActivityID)
     func collapseIfIdle()
+    var isConcealed: Bool { get }
     var companion: Companion { get }
 }
 
@@ -41,6 +42,9 @@ public struct IslandContext {
     public func collapseIfIdle() {
         sink.collapseIfIdle()
     }
+
+    /// A video has the whole screen: what this feature presents is not seen, and cannot open.
+    public var isConcealed: Bool { sink.isConcealed }
 
     /// Opens this feature in Settings, on one of its items if it has some.
     public func openSettings(item: String? = nil) { settings(item) }

@@ -74,6 +74,7 @@ public enum IslandSettings {
     public static let home = Setting(key: "island.home", default: "full nowplaying\nfull calendar\nfull timer")
     public static let peeks = Setting(key: "island.peeks", default: true)
     public static let rememberLastPage = Setting(key: "island.rememberLastPage", default: false)
+    public static let hidesOverVideos = Setting(key: "island.hidesOverVideos", default: false)
     public static let opensOnHover = Setting(key: "island.opensOnHover", default: true)
     public static let style = Setting(key: "island.style", default: IslandStyle.automatic.rawValue)
     public static let showsAccentOutline = Setting(key: "island.accentOutline", default: true)

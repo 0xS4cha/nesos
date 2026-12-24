@@ -78,7 +78,7 @@ final class MirrorModel {
     var isOpen: Bool { state != .off }
 
     func open() {
-        guard !isOpen, !ScreenLock.isLocked else { return }
+        guard !isOpen, !ScreenLock.isLocked, context?.isConcealed != true else { return }
         state = .starting
         context?.present(.mirror(self))
         context?.expand(on: "mirror")
