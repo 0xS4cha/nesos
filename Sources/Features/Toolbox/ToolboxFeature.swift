@@ -51,7 +51,7 @@ public final class ToolboxFeature: IslandFeature {
         [Permission(
             id: "accessibility",
             title: "Accessibility",
-            reason: "To catch the volume and brightness keys, and to mute calls from the call app itself.",
+            reason: "To catch the volume and brightness keys, mute calls from the call app itself, and stop a screen recording.",
             systemImage: "accessibility",
             isGranted: { AXIsProcessTrusted() },
             request: { Permission.requestAccessibility() }

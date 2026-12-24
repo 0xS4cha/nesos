@@ -507,18 +507,18 @@
         }
       }
     },
-    "A red indicator while your screen is recorded or shared.": {
+    "A red indicator while your screen is recorded or shared, and a button that stops the recording.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un indicador rojo mientras se graba o se comparte tu pantalla."
+            "value": "Un indicador rojo mientras se graba o se comparte tu pantalla, y un botón que detiene la grabación."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Un indicateur rouge pendant que ton écran est enregistré ou partagé."
+            "value": "Un indicateur rouge pendant que ton écran est enregistré ou partagé, et un bouton qui arrête l'enregistrement."
           }
         }
       }
@@ -8083,6 +8083,22 @@
         }
       }
     },
+    "Stop Recording": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detener la grabación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter l'enregistrement"
+          }
+        }
+      }
+    },
     "Stop the teleprompter": {
       "localizations": {
         "es": {
@@ -8750,18 +8766,18 @@
         }
       }
     },
-    "To catch the volume and brightness keys, and to mute calls from the call app itself.": {
+    "To catch the volume and brightness keys, mute calls from the call app itself, and stop a screen recording.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Para captar las teclas de volumen y brillo, y silenciar las llamadas desde la propia app."
+            "value": "Para captar las teclas de volumen y brillo, silenciar las llamadas desde la propia app y detener una grabación de pantalla."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pour intercepter les touches de volume et de luminosité, et couper le micro depuis l'app d'appel elle-même."
+            "value": "Pour intercepter les touches de volume et de luminosité, couper le micro depuis l'app d'appel elle-même et arrêter un enregistrement d'écran."
           }
         }
       }

@@ -45,7 +45,7 @@ nonisolated struct PrivacySnapshot: Equatable, Sendable {
         return PrivacySnapshot(
             microphone: microphone,
             camera: CaptureDevices.cameraInUse,
-            listeners: microphone ? CaptureDevices.audioProcesses().filter(\.isRunningInput).map(\.responsiblePID) : []
+            listeners: microphone ? CaptureDevices.audioProcesses().filter(\.isListening).map(\.responsiblePID) : []
         )
     }
 }
