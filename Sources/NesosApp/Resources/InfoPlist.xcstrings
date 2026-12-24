@@ -4,6 +4,12 @@
     "NSAppleEventsUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos fügt den laufenden Titel in Musik zu deinen Favoriten oder einer Playlist hinzu und zeigt den Terminal-Tab einer Claude Code- oder Codex-Sitzung."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -21,12 +27,30 @@
             "state": "translated",
             "value": "Nesos ajoute le morceau en cours à tes favoris ou à une playlist dans Musique, et affiche l’onglet de terminal d’une session Claude Code ou Codex."
           }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos aggiunge il brano in riproduzione ai preferiti o a una playlist in Musica e mostra il pannello del terminale di una sessione di Claude Code o Codex."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Nesos adiciona a faixa atual aos favoritos ou a uma playlist no Música e mostra a aba do terminal de uma sessão do Claude Code ou do Codex."
+          }
         }
       }
     },
     "NSAudioCaptureUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos regelt die Lautstärke jeder App, indem es ihren Ton durchleitet und direkt an deine Lautsprecher zurückgibt. Nichts wird aufgenommen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -44,12 +68,30 @@
             "state": "translated",
             "value": "Nesos règle le volume de chaque app en faisant passer son audio, puis le renvoie directement à tes haut-parleurs. Rien n’est enregistré."
           }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos regola il volume di ogni app facendo passare il suo audio e rimandandolo subito agli altoparlanti. Nulla viene registrato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Nesos ajusta o volume de cada app passando o som por ele e devolvendo direto aos alto-falantes. Nada é gravado."
+          }
         }
       }
     },
     "NSBluetoothAlwaysUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos zeigt deine Bluetooth-Geräte und ihren Batteriestand beim Verbinden."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -67,12 +109,30 @@
             "state": "translated",
             "value": "Nesos affiche tes appareils Bluetooth et leur batterie quand ils se connectent."
           }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos mostra i dispositivi Bluetooth e la loro batteria quando si collegano."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Nesos mostra seus dispositivos Bluetooth e a bateria deles ao conectar."
+          }
         }
       }
     },
     "NSCalendarsFullAccessUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos zeigt deinen nächsten Termin und eine Taste, um dem Anruf beizutreten."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -90,16 +150,40 @@
             "state": "translated",
             "value": "Nesos affiche ton prochain événement et un bouton pour rejoindre son appel."
           }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos mostra il prossimo evento e un pulsante per partecipare alla chiamata."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Nesos mostra seu próximo evento e um botão para entrar na chamada."
+          }
         }
       }
     },
     "NSCameraUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos zeigt dich im Spiegel, während du hinschaust. Das Bild bleibt auf deinem Mac und wird nicht aufgezeichnet."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Nesos shows you in the mirror while you look at it. The picture stays on your Mac and is not recorded."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos te muestra en el espejo mientras lo miras. La imagen se queda en tu Mac y no se graba."
           }
         },
         "fr": {
@@ -108,10 +192,16 @@
             "value": "Nesos te montre dans le miroir pendant que tu le regardes. L’image reste sur ton Mac et n’est pas enregistrée."
           }
         },
-        "es": {
+        "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nesos te muestra en el espejo mientras lo miras. La imagen se queda en tu Mac y no se graba."
+            "value": "Nesos ti mostra nello specchio mentre lo guardi. L'immagine resta sul tuo Mac e non viene registrata."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Nesos mostra você no espelho enquanto você olha. A imagem fica no seu Mac e não é gravada."
           }
         }
       }
@@ -119,6 +209,12 @@
     "NSLocationUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS zeigt den Namen deines WLANs nur Apps, die den Standort verwenden dürfen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -135,6 +231,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "macOS ne révèle le nom de ton réseau Wi-Fi qu’aux apps autorisées à utiliser la localisation."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS rivela il nome della rete Wi-Fi solo alle app autorizzate a usare la localizzazione."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS só revela o nome da sua rede Wi-Fi a apps com permissão de Localização."
           }
         }
       }
@@ -142,6 +250,12 @@
     "NSLocationWhenInUseUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS zeigt den Namen deines WLANs nur Apps, die den Standort verwenden dürfen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
@@ -159,16 +273,40 @@
             "state": "translated",
             "value": "macOS ne révèle le nom de ton réseau Wi-Fi qu’aux apps autorisées à utiliser la localisation."
           }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS rivela il nome della rete Wi-Fi solo alle app autorizzate a usare la localizzazione."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O macOS só revela o nome da sua rede Wi-Fi a apps com permissão de Localização."
+          }
         }
       }
     },
     "NSMicrophoneUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos bewegt den Teleprompter, während du sprichst. Nur der Pegel wird gelesen, nichts wird aufgenommen."
+          }
+        },
         "en": {
           "stringUnit": {
             "state": "translated",
             "value": "Nesos moves the teleprompter while you speak. Only the level is read, nothing is recorded."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos hace avanzar el teleprompter mientras hablas. Solo se lee el nivel, no se graba nada."
           }
         },
         "fr": {
@@ -177,10 +315,16 @@
             "value": "Nesos fait avancer le téléprompteur pendant que tu parles. Seul le niveau sonore est lu, rien n’est enregistré."
           }
         },
-        "es": {
+        "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nesos hace avanzar el teleprompter mientras hablas. Solo se lee el nivel, no se graba nada."
+            "value": "Nesos fa scorrere il teleprompter mentre parli. Viene letto solo il livello, nulla viene registrato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Nesos move o teleprompter enquanto você fala. Só o nível é lido, nada é gravado."
           }
         }
       }

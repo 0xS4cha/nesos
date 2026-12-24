@@ -116,7 +116,7 @@ nonisolated public enum WidgetWorkshop {
         result["PATH"] = (toolFolders + ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]).joined(separator: ":")
         result["NESOS_WIDGET"] = script.lastPathComponent
         let language = String((Locale.preferredLanguages.first ?? "en").prefix(2))
-        result["NESOS_LANGUAGE"] = mine["NESOS_LANGUAGE"] ?? (["en", "es", "fr"].contains(language) ? language : "en")
+        result["NESOS_LANGUAGE"] = mine["NESOS_LANGUAGE"] ?? (["en", "de", "es", "fr", "it", "pt"].contains(language) ? language : "en")
         let card = (try? Data(contentsOf: script.deletingLastPathComponent().appending(path: "widget.json"))).flatMap { try? JSON(parsing: $0) }
         for option in card?["options"]?.array ?? [] {
             guard let id = option["id"]?.string, let answer = option["default"]?.string, result["NESOS_OPTION_\(id)"] == nil else { continue }
