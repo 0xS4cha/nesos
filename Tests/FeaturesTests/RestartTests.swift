@@ -105,6 +105,15 @@ struct RestartTests {
 }
 
 struct NotificationStoreTests {
+    @Test func appsAreKnownWhateverTheCaseOfTheirName() {
+        for name in ["com.hnc.discord", "com.hnc.Discord", "com.apple.mobilesms", "net.whatsapp.whatsapp"] {
+            #expect(MessagesFeature.shows(name, messagingOnly: true, own: "app.nesos"))
+        }
+        #expect(!MessagesFeature.shows("com.apple.mail", messagingOnly: true, own: "app.nesos"))
+        #expect(MessagesFeature.shows("com.apple.mail", messagingOnly: false, own: "app.nesos"))
+        #expect(!MessagesFeature.shows("App.Nesos", messagingOnly: false, own: "app.nesos"))
+    }
+
     /// `texts` are the notifications, in order. Nil is one without a word, such as a new badge.
     private func store(_ texts: [String?]) throws -> String {
         let path = FileManager.default.temporaryDirectory.appending(path: "nesos-tests-\(UUID().uuidString).db").path
