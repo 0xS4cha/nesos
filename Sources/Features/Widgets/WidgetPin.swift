@@ -11,7 +11,7 @@ struct WidgetPin: Equatable {
     let icon: String
     let color: WidgetColor
     let text: String
-    let until: Date?
+    let clock: WidgetClock?
     let caption: String?
     /// The last run failed: the value is the one from before.
     let isOld: Bool
@@ -22,7 +22,7 @@ struct WidgetPin: Equatable {
         icon = content == nil && hasFailed ? "exclamationmark.triangle.fill" : Symbol.valid(content?.icon) ?? "curlybraces"
         color = content == nil && hasFailed ? .orange : content?.color ?? .white
         text = content?.glance ?? "–"
-        until = content?.glanceUntil
+        clock = content?.glanceClock
         caption = content?.caption?.text
         isOld = hasFailed
     }
@@ -31,7 +31,7 @@ struct WidgetPin: Equatable {
         IslandActivity(key: Self.key, priority: .ambient) {
             Image(systemName: icon).foregroundStyle(color.tint)
         } trailing: {
-            WidgetValue(text, until: until)
+            WidgetValue(text, clock: clock)
                 .monospacedDigit()
                 .minimumScaleFactor(0.6)
                 .opacity(isOld ? 0.5 : 1)
@@ -57,7 +57,7 @@ struct PinCard: View {
             }
             .lineLimit(2)
             .frame(maxWidth: .infinity, alignment: .leading)
-            WidgetValue(content?.value?.text ?? pin.text, until: content?.until?.date ?? pin.until)
+            WidgetValue(content?.value?.text ?? pin.text, clock: content?.clock ?? pin.clock)
                 .font(.system(size: 30, weight: .light)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.5)
                 .opacity(pin.isOld ? 0.5 : 1)
         }

@@ -11,7 +11,7 @@ struct WidgetWorkshopTests {
     @Test(arguments: [
         #"{}"#, #"[]"#, #""#, #"{"title":"#, #"{"title":"a","value":12.5,"compact":1}"#, #"{"title":true}"#, #"{"value":null}"#, #"{"value":1e999}"#,
         #"{"color":"mint"}"#, #"{"color":"Mint"}"#, #"{"icon":3}"#, #"{"progress":"0.4"}"#, #"{"progress":4}"#, #"{"chart":[1,2]}"#, #"{"chart":[1,null]}"#, #"{"chart":3}"#,
-        #"{"until":1800000000}"#, #"{"until":-1}"#, #"{"until":1e12}"#, #"{"until":"2027-01-31T18:00:00Z"}"#, #"{"until":"2027-01-31T18:00:00.250Z"}"#, #"{"until":"tomorrow"}"#, #"{"until":"2027-01-31"}"#,
+        #"{"until":1800000000}"#, #"{"until":-1}"#, #"{"until":1e12}"#, #"{"until":"2027-01-31T18:00:00Z"}"#, #"{"until":"2027-01-31T18:00:00.250Z"}"#, #"{"until":"tomorrow"}"#, #"{"since":1800000000}"#, #"{"since":"tomorrow"}"#, #"{"since":-1,"value":1}"#, #"{"rows":[{"label":"a","since":5}]}"#, #"{"until":"2027-01-31"}"#,
         #"{"rows":[{"label":"a","value":1,"url":"https://a.b","action":"x","progress":0.2,"until":5}]}"#, #"{"rows":[{"value":1}]}"#, #"{"rows":[{"label":null}]}"#, #"{"rows":{}}"#, #"{"rows":["a"]}"#,
         #"{"rows":[{"label":"a","url":"ftp://a.b"}]}"#, #"{"rows":[{"label":"a","url":"https://"}]}"#, #"{"rows":[{"label":"a","action":1}]}"#,
         #"{"buttons":[{"title":"a"}]}"#, #"{"buttons":[{"action":"a"}]}"#, #"{"input":{"action":"a","placeholder":2}}"#, #"{"input":{}}"#, #"{"input":"a"}"#,

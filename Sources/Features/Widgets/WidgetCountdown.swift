@@ -53,23 +53,61 @@ nonisolated struct WidgetCountdown: TimelineSchedule {
     }
 }
 
-/// A value of a widget, or the time left until a moment.
+/// The time spent, to the second, then to the hour after a day. It redraws only when its text changes.
+nonisolated struct WidgetStopwatch: TimelineSchedule {
+    let start: Date
+
+    static func spent(since start: Date, at date: Date) -> Int { max(Int((date.timeIntervalSince(start) + 0.05).rounded(.down)), 0) }
+
+    static func text(_ spent: Int, locale: Locale = .current) -> String {
+        spent < 86400 ? CountdownText.format(spent) : WidgetCountdown.text(spent, locale: locale)
+    }
+
+    /// The seconds spent at the next change of the text.
+    static func next(after spent: Int) -> Int { spent < 86400 ? spent + 1 : (spent / 3600 + 1) * 3600 }
+
+    func entries(from start: Date, mode: TimelineScheduleMode) -> AnyIterator<Date> {
+        var date = start
+        return AnyIterator {
+            defer { date = self.start.addingTimeInterval(Double(Self.next(after: Self.spent(since: self.start, at: date)))) }
+            return date
+        }
+    }
+}
+
+/// A time that moves by itself, in place of a value.
+nonisolated enum WidgetClock: Equatable, Sendable {
+    case until(Date)
+    case since(Date)
+
+    /// The countdown wins when a script gives both.
+    init?(until: WidgetDate?, since: WidgetDate?) {
+        if let until { self = .until(until.date) } else if let since { self = .since(since.date) } else { return nil }
+    }
+}
+
+/// A value of a widget, or a clock.
 struct WidgetValue: View {
     let text: String
-    let until: Date?
+    let clock: WidgetClock?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(_ text: String?, until: Date? = nil) {
+    init(_ text: String?, clock: WidgetClock? = nil) {
         self.text = text ?? "–"
-        self.until = until
+        self.clock = clock
     }
 
     var body: some View {
-        if let until {
+        switch clock {
+        case .until(let until):
             TimelineView(WidgetCountdown(end: until)) { timeline in
                 Text(verbatim: WidgetCountdown.text(WidgetCountdown.left(until: until, at: timeline.date)))
             }
-        } else {
+        case .since(let start):
+            TimelineView(WidgetStopwatch(start: start)) { timeline in
+                Text(verbatim: WidgetStopwatch.text(WidgetStopwatch.spent(since: start, at: timeline.date)))
+            }
+        case nil:
             Text(verbatim: text)
                 .contentTransition(reduceMotion ? .opacity : .numericText())
                 .animation(.snappy(duration: 0.4), value: text)

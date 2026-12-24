@@ -62,7 +62,7 @@ nonisolated public struct WidgetCheck: Equatable, Sendable {
     }
 
     private static let row: [String: Field] = [
-        "label": Field(kind: .text(limit: nil), isRequired: true), "value": Field(kind: .text(limit: nil)), "until": Field(kind: .date),
+        "label": Field(kind: .text(limit: nil), isRequired: true), "value": Field(kind: .text(limit: nil)), "until": Field(kind: .date), "since": Field(kind: .date),
         "icon": Field(kind: .icon), "image": Field(kind: .image), "color": Field(kind: .color), "progress": Field(kind: .number(0...1)),
         "url": Field(kind: .link), "action": Field(kind: .name),
     ]
@@ -78,7 +78,7 @@ nonisolated public struct WidgetCheck: Equatable, Sendable {
     ]
     private static let widget: [String: Field] = [
         "title": Field(kind: .text(limit: nil)), "icon": Field(kind: .icon), "image": Field(kind: .image), "color": Field(kind: .color),
-        "value": Field(kind: .text(limit: nil)), "until": Field(kind: .date), "caption": Field(kind: .text(limit: nil)),
+        "value": Field(kind: .text(limit: nil)), "until": Field(kind: .date), "since": Field(kind: .date), "caption": Field(kind: .text(limit: nil)),
         "compact": Field(kind: .text(limit: 16)), "text": Field(kind: .text(limit: 4000)),
         "progress": Field(kind: .number(0...1)), "chart": Field(kind: .numbers), "input": Field(kind: .object(input)),
         "rows": Field(kind: .list(row, maximum: 20)), "buttons": Field(kind: .list(button, maximum: 3)),

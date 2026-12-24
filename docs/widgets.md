@@ -78,12 +78,13 @@ Print one JSON object. Every key is optional.
 | `color` | text | white, red, orange, yellow, green, mint, teal, cyan, blue, indigo, purple or pink |
 | `value` | text or number | shown large |
 | `until` | date | a countdown in place of `value`, see [Countdowns](#countdowns) |
+| `since` | date | the time spent since then in place of `value`, see [Time spent](#time-spent) |
 | `caption` | text or number | shown under the value |
 | `compact` | text or number | what the closed island shows when the widget is there, `value` by default; keep it under 8 characters |
 | `text` | text | a paragraph, above the rows |
 | `progress` | 0 to 1 | a gauge |
 | `chart` | list of numbers | a line, scaled from the lowest to the highest; the last 120 are kept |
-| `rows` | list, up to 20 | lines with `label` (required), `value` or `until`, `icon` or `image`, `color`, `progress`, and `url` or `action` |
+| `rows` | list, up to 20 | lines with `label` (required), `value`, `until` or `since`, `icon` or `image`, `color`, `progress`, and `url` or `action` |
 | `buttons` | list, up to 3 | `title` (required), with `action`, `url` or both |
 | `input` | object | a line to type in, with `action` (required) and `placeholder` |
 | `alerts` | list, up to 5 | what is worth a look right now, see [Alerts](#alerts) |
@@ -131,6 +132,17 @@ echo "{ \"value\": \"25 min\", \"until\": $(($(date +%s) + 1500)), \"caption\": 
 ```
 
 Keep `value` too: versions before 0.14.0 show it instead. In the closed island, `compact` wins over the countdown.
+
+## Time spent
+
+`since` is the opposite: the time since a moment, written the same way. Nesos counts it by itself, to the second,
+then in days and hours after a day. The script does not have to run more often for that.
+
+```bash
+echo "{ \"value\": \"5 min\", \"since\": $(($(date +%s) - 300)), \"caption\": \"on this task\" }"
+```
+
+Needs Nesos 0.18.0; older versions show `value`, so keep it too. `compact` wins here as well, and `until` when a widget gives both.
 
 ## Images
 

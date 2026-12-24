@@ -8,6 +8,8 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
         var value: WidgetText?
         /// A countdown, in place of the value.
         var until: WidgetDate?
+        /// The time spent since then, in place of the value.
+        var since: WidgetDate?
         var icon: String?
         /// In place of the icon.
         var image: WidgetPicture?
@@ -15,6 +17,8 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
         var progress: Double?
         var url: WidgetLink?
         var action: String?
+
+        var clock: WidgetClock? { WidgetClock(until: until, since: since) }
     }
 
     /// A line to type in. The script runs again with the action, then the text, as its arguments.
@@ -44,6 +48,8 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
     var value: WidgetText?
     /// A countdown, in place of the value.
     var until: WidgetDate?
+    /// The time spent since then, in place of the value.
+    var since: WidgetDate?
     var caption: WidgetText?
     /// What the closed island shows, when the value is too long for it.
     var compact: WidgetText?
@@ -68,16 +74,18 @@ nonisolated struct WidgetContent: Decodable, Equatable, Sendable {
         (compact ?? value ?? rows?.first?.value).map { String($0.text.prefix(16)) }
     }
 
-    /// The countdown of the closed island, unless the script gave it a text.
-    var glanceUntil: Date? {
+    var clock: WidgetClock? { WidgetClock(until: until, since: since) }
+
+    /// The clock of the closed island, unless the script gave it a text.
+    var glanceClock: WidgetClock? {
         guard compact == nil else { return nil }
-        return until?.date ?? (value == nil ? rows?.first?.until?.date : nil)
+        return clock ?? (value == nil ? rows?.first?.clock : nil)
     }
 
     /// The moments a countdown ends: the script then has something new to say.
     var ends: [Date] { ([until] + (rows ?? []).map(\.until)).compactMap { $0?.date } }
 
-    var hasValues: Bool { value != nil || until != nil || caption != nil || progress != nil || chart != nil }
+    var hasValues: Bool { value != nil || clock != nil || caption != nil || progress != nil || chart != nil }
 
     /// The chart scaled to 0...1, lowest to highest.
     var points: [Double] {
