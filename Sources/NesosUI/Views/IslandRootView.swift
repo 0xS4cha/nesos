@@ -189,7 +189,6 @@ public struct IslandRootView: View {
                 host: host,
                 geometry: geometry,
                 isDraggingFiles: controller.isDraggingFiles,
-                finishDrop: { controller.endFileDrag(dropped: true) },
                 contentHeight: $contentHeight,
                 isEditingHome: $isEditingHome
             )

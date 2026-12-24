@@ -120,6 +120,9 @@ public final class CalendarFeature: IslandFeature {
         AnyView(CalendarSettings(model: model))
     }
 
+    /// Neither cancelled nor declined by the user.
+    static func isOn(_ status: EKEventStatus, answer: EKParticipantStatus?) -> Bool { status != .canceled && answer != .declined }
+
     private func refresh() {
         guard let context else { return }
         let now = Date.now
@@ -129,6 +132,7 @@ public final class CalendarFeature: IslandFeature {
         let predicate = store.predicateForEvents(withStart: now.addingTimeInterval(-3600), end: endOfTomorrow, calendars: nil)
         let events = store.events(matching: predicate)
             .filter { !$0.isAllDay && $0.endDate > now }
+            .filter { event in Self.isOn(event.status, answer: event.attendees?.first(where: \.isCurrentUser)?.participantStatus) }
             .sorted { $0.startDate < $1.startDate }
             .map(CalendarEvent.init)
         model.today = events.filter { $0.start < endOfDay }

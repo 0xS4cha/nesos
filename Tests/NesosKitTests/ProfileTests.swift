@@ -22,7 +22,7 @@ struct ProfileTests {
     private let host: FeatureHost
 
     init() throws {
-        defaults = try #require(UserDefaults(suiteName: "nesos-tests-\(UUID().uuidString)"))
+        defaults = MemoryDefaults()
         host = FeatureHost(sink: IslandController(), features: [Plain("messages", on: true), Plain("timer", on: true), Plain("stats", on: false)], defaults: defaults)
         host.startEnabled()
     }

@@ -88,9 +88,39 @@ nonisolated enum CallMonitor {
         return nil
     }
 
+    /// What listens to the microphone: the process, and the app it works for when it is one.
+    struct Listener: Equatable {
+        let process: String?
+        let app: String?
+    }
+
+    /// Dictation and Siri.
+    private static let speech = ["com.apple.CoreSpeech", "com.apple.Speech", "com.apple.speech", "com.apple.assistant", "com.apple.inputmethod"]
+
+    /// False when only dictation, or an app that is not for calls, listens. FaceTime and others go through a service of macOS,
+    /// and older versions do not tell who listens: those may be a call.
+    static func mayBeCall(_ listeners: [Listener]) -> Bool {
+        listeners.isEmpty || listeners.contains { listener in
+            if let app = listener.app { return callApps.contains(app) }
+            return !speech.contains { listener.process?.hasPrefix($0) == true }
+        }
+    }
+
+    @MainActor
+    private static func listeners() -> [Listener] {
+        CaptureDevices.audioProcesses().filter(\.isListening).map {
+            Listener(process: $0.bundleID, app: NSRunningApplication(processIdentifier: $0.responsiblePID)?.bundleIdentifier)
+        }
+    }
+
+    /// The call app that listens, or else one that is open.
     @MainActor
     static func callApp() -> NSRunningApplication? {
+        let listeners = listeners()
+        guard mayBeCall(listeners) else { return nil }
         let workspace = NSWorkspace.shared
+        let listening = Set(listeners.compactMap(\.app)).intersection(callApps)
+        if let app = workspace.runningApplications.first(where: { listening.contains($0.bundleIdentifier ?? "") }) { return app }
         if let front = workspace.frontmostApplication, callApps.contains(front.bundleIdentifier ?? "") {
             return front
         }
