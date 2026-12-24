@@ -99,12 +99,12 @@ Feature settings are namespaced as `feature.<id>.<name>`.
 | Shelf | SwiftUI drop destinations, `NSSharingService` for AirDrop | none |
 | Calendar | EventKit | Calendars |
 | Focus | `~/Library/DoNotDisturb/DB/*.json` | Full Disk Access |
-| Screen Recording | `SLSIsScreenWatcherPresent` (private), polled every second | none |
+| Screen Recording | `SLSIsScreenWatcherPresent` (private), polled every second; ⌃⌘⎋ stops the recorder of macOS | Accessibility, to stop |
 | Screenshots | Spotlight query on `kMDItemIsScreenCapture` in the screenshot folder | none |
 | External drives | `NSWorkspace` mount notifications | none |
 | Lock Screen | `com.apple.screenIsUnlocked` distributed notification | none |
 | Clipboard | `NSPasteboard` change count, polled twice a second | none |
-| Calls | CoreAudio and CoreMediaIO "running somewhere" properties, input mute | none |
+| Calls | CoreAudio and CoreMediaIO "running somewhere" properties, the processes that run an input (a headset that only plays a sound runs too), input mute | none |
 | Messages | Notification Center's database (`group.com.apple.usernoted`) | Full Disk Access |
 | Favourites and playlists | AppleScript to Music | Automation (Music) |
 

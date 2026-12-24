@@ -87,7 +87,7 @@ track are sent there. Turn "Show synced lyrics" off to stop it.
 | Wi-Fi & VPN | offline, network joined, Personal Hotspot, VPN on or off | VPN | Location, only for network names |
 | External Drives | plugged in or ejected, free space, Eject; its page also shows the disk of the Mac | | none |
 | Focus | a Focus turning on or off | | Full Disk Access |
-| Screen Recording | a red indicator while the screen is recorded or shared | | none |
+| Screen Recording | a red indicator while the screen is recorded or shared, with a button that stops a recording made with ⇧⌘5 | | Accessibility, for that button only |
 | Lock Screen | a lock opening when the Mac unlocks; while locked, a card with your call, timer, music, next event and pinned widget | sound, card, what can be on it, title of the event (hidden by default) | none |
 | Claude Code | your sessions, and their questions with Allow and Deny. See [its page](claude-code.md) | connect, end alert, keyboard | Automation (Terminal or iTerm2), to select the right tab |
 | Codex | the same for Codex. See [its page](codex.md) | connect, end alert, keyboard | Automation (Terminal or iTerm2), to select the right tab |
