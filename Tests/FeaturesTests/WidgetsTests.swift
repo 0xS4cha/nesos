@@ -130,9 +130,9 @@ struct WidgetsTests {
     @Test func aCountdownTakesTheTwoFormsOfADate() throws {
         let content = try read(#"{"value":"soon","until":1798740000,"rows":[{"label":"A","until":"2026-12-31T18:00:00Z"},{"label":"B","until":"2026-12-31T18:00:00.000Z"}]}"#)
         #expect(content.ends == Array(repeating: Date(timeIntervalSince1970: 1_798_740_000), count: 3))
-        #expect(content.glanceUntil == content.until?.date)
-        #expect(try read(#"{"until":1798740000,"compact":"NYE"}"#).glanceUntil == nil)
-        #expect(try read(#"{"value":1,"rows":[{"label":"A","until":1798740000}]}"#).glanceUntil == nil)
+        #expect(content.glanceClock == .until(Date(timeIntervalSince1970: 1_798_740_000)))
+        #expect(try read(#"{"until":1798740000,"compact":"NYE"}"#).glanceClock == nil)
+        #expect(try read(#"{"value":1,"rows":[{"label":"A","until":1798740000}]}"#).glanceClock == nil)
         for bad in [#""tomorrow""#, "1798740000000", "-1", "true"] {
             #expect(throws: WidgetFailure.self) { try read(#"{"until":\#(bad)}"#) }
         }
@@ -157,6 +157,34 @@ struct WidgetsTests {
         #expect(Set(texts).count == texts.count)
         #expect(texts.last == "0:00")
         #expect(Array(WidgetCountdown(end: start - 5).entries(from: start, mode: .normal)) == [start, .distantFuture])
+    }
+
+    @Test func aStopwatchTakesThePlaceOfTheValue() throws {
+        let start = Date(timeIntervalSince1970: 1_798_740_000)
+        let content = try read(#"{"value":"5 min","since":1798740000,"rows":[{"label":"A","since":"2026-12-31T18:00:00Z"}]}"#)
+        #expect(content.glanceClock == .since(start) && content.rows?.first?.clock == .since(start))
+        #expect(content.ends.isEmpty, "nothing ends: the script has no reason to run sooner")
+        #expect(try read(#"{"since":1798740000}"#).hasValues)
+        #expect(try read(#"{"since":1798740000,"compact":"Work"}"#).glanceClock == nil)
+        #expect(try read(#"{"since":5,"until":1798740000}"#).clock == .until(start))
+        #expect(throws: WidgetFailure.self) { try read(#"{"since":"yesterday"}"#) }
+    }
+
+    @Test(arguments: [(0, "0:00"), (65, "1:05"), (3600, "1:00:00"), (86399, "23:59:59"), (86400, "1d"), (2 * 86400 + 3 * 3600 + 3599, "2d 3h")])
+    func timeSpentIsToTheSecondForADay(_ spent: Int, _ text: String) {
+        #expect(WidgetStopwatch.text(spent, locale: Locale(identifier: "en_US")) == text)
+    }
+
+    @Test func stopwatchesRedrawOnlyWhenTheirTextChanges() {
+        let start = Date(timeIntervalSince1970: 1_000_000)
+        func texts(from date: Date, _ count: Int) -> [String] {
+            WidgetStopwatch(start: start).entries(from: date, mode: .normal).prefix(count).map {
+                WidgetStopwatch.text(WidgetStopwatch.spent(since: start, at: $0), locale: Locale(identifier: "en_US"))
+            }
+        }
+        #expect(texts(from: start + 3598.4, 4) == ["59:58", "59:59", "1:00:00", "1:00:01"])
+        #expect(texts(from: start + 86398.4, 4) == ["23:59:58", "23:59:59", "1d", "1d 1h"])
+        #expect(texts(from: start - 30, 3) == ["0:00", "0:01", "0:02"], "a start to come waits at zero")
     }
 
     private func alerts(_ ids: String...) throws -> [WidgetAlert] {

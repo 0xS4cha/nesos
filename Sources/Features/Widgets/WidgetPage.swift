@@ -159,8 +159,8 @@ private struct Summary: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            if content.value != nil || content.until != nil {
-                WidgetValue(content.value?.text, until: content.until?.date)
+            if content.value != nil || content.clock != nil {
+                WidgetValue(content.value?.text, clock: content.clock)
                     .font(.system(size: 30, weight: .light))
                     .monospacedDigit()
                     .lineLimit(1)
@@ -282,8 +282,8 @@ private struct RowList: View {
             if let progress = row.progress {
                 LevelGauge(value: progress, tint: row.color?.tint ?? tint).frame(width: 60)
             }
-            if row.value != nil || row.until != nil {
-                WidgetValue(row.value?.text, until: row.until?.date).monospacedDigit().lineLimit(1)
+            if row.value != nil || row.clock != nil {
+                WidgetValue(row.value?.text, clock: row.clock).monospacedDigit().lineLimit(1)
                     .foregroundStyle(row.color.map { AnyShapeStyle($0.tint) } ?? AnyShapeStyle(.ink(.soft)))
                     .layoutPriority(row.image == nil ? 0 : 1)
             }
@@ -329,14 +329,14 @@ struct WidgetTile: View {
     /// Up to two lines beside the value. The first is already there when the widget has no value.
     @ViewBuilder
     private var lines: some View {
-        let rows = (content?.rows ?? []).dropFirst(content?.value == nil && content?.until == nil ? 1 : 0).prefix(2)
+        let rows = (content?.rows ?? []).dropFirst(content?.value == nil && content?.clock == nil ? 1 : 0).prefix(2)
         if !rows.isEmpty {
             VStack(spacing: 6) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     HStack(spacing: 6) {
                         Text(verbatim: row.label.text).foregroundStyle(.ink(.soft))
                         Spacer(minLength: 4)
-                        if row.value != nil || row.until != nil { WidgetValue(row.value?.text, until: row.until?.date).monospacedDigit().foregroundStyle(row.color?.tint ?? .white) }
+                        if row.value != nil || row.clock != nil { WidgetValue(row.value?.text, clock: row.clock).monospacedDigit().foregroundStyle(row.color?.tint ?? .white) }
                     }
                 }
             }
@@ -349,7 +349,7 @@ struct WidgetTile: View {
 
     @ViewBuilder
     private var face: some View {
-        let row = content?.value == nil && content?.until == nil ? content?.rows?.first : nil
+        let row = content?.value == nil && content?.clock == nil ? content?.rows?.first : nil
         let tint = content?.color?.tint ?? .white
         let detail = row != nil ? row?.label : content?.caption
         TileFace(
@@ -362,7 +362,7 @@ struct WidgetTile: View {
                 if content == nil, failure == nil {
                     Capsule().fill(.surface(.control)).frame(width: 44, height: 14).modifier(Breathing())
                 } else {
-                    WidgetValue(content?.value?.text ?? row?.value?.text, until: content?.until?.date ?? row?.until?.date).foregroundStyle(tint)
+                    WidgetValue(content?.value?.text ?? row?.value?.text, clock: content?.clock ?? row?.clock).foregroundStyle(tint)
                 }
                 if size != .small, let content, !content.points.isEmpty { TrendLine(points: content.points, tint: tint) }
             }

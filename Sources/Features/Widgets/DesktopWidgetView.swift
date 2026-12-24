@@ -63,7 +63,7 @@ struct DesktopTile: View {
     var body: some View {
         let content = state.content
         let tint = content?.color?.tint ?? .white
-        let row = content?.value == nil && content?.until == nil ? content?.rows?.first : nil
+        let row = content?.value == nil && content?.clock == nil ? content?.rows?.first : nil
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Image(systemName: state.failure == nil ? Symbol.valid(content?.icon) ?? "curlybraces" : "exclamationmark.triangle.fill")
@@ -76,7 +76,7 @@ struct DesktopTile: View {
                 Text(verbatim: failure.message).font(.system(size: 11, design: .monospaced)).foregroundStyle(.ink(.soft)).lineLimit(5)
             } else if let content {
                 if !content.points.isEmpty { TrendLine(points: content.points, tint: tint).frame(height: 34) }
-                WidgetValue(content.value?.text ?? row?.value?.text ?? content.text?.text, until: content.until?.date ?? row?.until?.date)
+                WidgetValue(content.value?.text ?? row?.value?.text ?? content.text?.text, clock: content.clock ?? row?.clock)
                     .font(.system(size: 34, weight: .light))
                     .monospacedDigit()
                     .lineLimit(1)
