@@ -45,7 +45,7 @@ struct LockPlayer: View {
             Artwork(model: model, size: 68)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: model.title ?? "").font(.system(size: 15, weight: .semibold))
-                Text(verbatim: model.artist ?? "").font(.system(size: 13)).foregroundStyle(.white.opacity(0.65))
+                Text(verbatim: model.artist ?? "").font(.system(size: 13)).foregroundStyle(.ink(.soft))
                 if model.duration > 0 {
                     TimelineView(.animation(minimumInterval: 1, paused: !model.isPlaying)) { timeline in
                         LevelGauge(value: model.elapsed(at: timeline.date) / model.duration, tint: .white)
@@ -84,7 +84,7 @@ struct ArtworkImage: View {
                 Image(systemName: "music.note")
                     .font(.system(size: size * 0.45, weight: .semibold))
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(.white.opacity(0.15))
+                    .background(.surface(.control))
             }
         }
     }
@@ -101,20 +101,25 @@ struct Equalizer: View {
     /// Every bar is back where it started after this long.
     private static let period = 4 * Double.pi
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     private struct Key: Hashable {
         let isPlaying: Bool
+        let isStill: Bool
         let tint: Color
     }
 
     var body: some View {
-        LayerMotion(key: Key(isPlaying: isPlaying, tint: tint)) { size in
+        LayerMotion(key: Key(isPlaying: isPlaying, isStill: reduceMotion, tint: tint)) { [isPlaying, reduceMotion, tint] size in
             (0..<5).map { index in
                 let bar = CALayer()
                 bar.position = CGPoint(x: 1.5 + CGFloat(index) * 5.5, y: size.height / 2)
                 bar.bounds = CGRect(x: 0, y: 0, width: 3, height: 3)
                 bar.cornerRadius = 1.5
                 bar.backgroundColor = NSColor(tint).cgColor
-                if isPlaying {
+                if isPlaying, reduceMotion {
+                    bar.bounds.size.height = Self.barHeight(index, 0.4, in: size.height)
+                } else if isPlaying {
                     bar.add(.loop("bounds.size.height", period: Self.period, frames: 150) {
                         Self.barHeight(index, $0, in: size.height)
                     }, forKey: "beat")
@@ -155,7 +160,7 @@ struct Timeline: View {
                 Text(format(elapsed)).fixedSize().frame(minWidth: 40, alignment: .leading)
                 GeometryReader { proxy in
                     ZStack(alignment: .leading) {
-                        Capsule().fill(.white.opacity(0.18))
+                        Capsule().fill(.surface(.raised))
                         Capsule().fill(tint).frame(width: proxy.size.width * min(max(fraction, 0), 1))
                     }
                     .frame(height: scrub == nil ? 6 : 9)
@@ -307,6 +312,8 @@ struct LyricOrArtist: View {
     let model: NowPlayingModel
     let tint: Color
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         TimelineView(.animation(minimumInterval: 0.25, paused: model.lyrics.isEmpty || !model.isPlaying)) { timeline in
             let lyric = model.lyric(at: timeline.date)
@@ -318,7 +325,7 @@ struct LyricOrArtist: View {
                 }
             }
             .id(lyric ?? model.artist)
-            .transition(.push(from: .bottom).combined(with: .opacity))
+            .transition(reduceMotion ? .opacity : .push(from: .bottom).combined(with: .opacity))
             .animation(.smooth(duration: 0.35), value: lyric)
         }
     }
@@ -432,7 +439,7 @@ struct PlayerTile: View {
             .help(model.isPlaying ? "Pause" : "Play")
         } else {
             TileFace(systemImage: "music.note", tint: .pink, title: Text("Music")) {
-                Text("Not playing").font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.5))
+                Text("Not playing").font(.system(size: 13, weight: .medium)).foregroundStyle(.ink(.quiet))
             }
         }
     }
@@ -440,7 +447,7 @@ struct PlayerTile: View {
     private var names: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: model.title ?? "").font(.system(size: 13, weight: .semibold)).lineLimit(2)
-            Text(verbatim: model.artist ?? "").font(.system(size: 11)).foregroundStyle(.white.opacity(0.6)).lineLimit(1)
+            Text(verbatim: model.artist ?? "").font(.system(size: 11)).foregroundStyle(.ink(.soft)).lineLimit(1)
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)

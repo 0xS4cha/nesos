@@ -160,7 +160,7 @@ private struct SessionRow: View {
                     if session.state.isLive { Text(session.since, style: .timer).monospacedDigit() }
                 }
                 .font(.system(size: isLarge ? 13 : 11))
-                .foregroundStyle(session.state == .waiting ? agent.tint : .white.opacity(0.6))
+                .foregroundStyle(session.state == .waiting ? AnyShapeStyle(agent.tint) : AnyShapeStyle(.ink(.soft)))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if session.state == .working {
@@ -174,7 +174,7 @@ private struct SessionRow: View {
         }
         .padding(.horizontal, isLarge ? 0 : 6)
         .frame(height: isLarge ? 60 : 40)
-        .background(.white.opacity(isHovering && canShow && !isLarge ? 0.08 : 0), in: .rect(cornerRadius: 12, style: .continuous))
+        .background(.surface(.card).opacity(isHovering && canShow && !isLarge ? 1 : 0), in: .rect(cornerRadius: Corner.card, style: .continuous))
         .contentShape(.rect)
         .onHover { isHovering = $0 }
         .onTapGesture { if canShow { TerminalFocus.show(session, agent: agent) } }
@@ -231,7 +231,7 @@ private struct CardHeader<Accessory: View>: View {
             Spacer(minLength: 8)
             accessory
                 .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(.ink(.quiet))
             RoundButton(systemImage: "xmark", help: "Answer in the terminal", size: 22, action: leave)
         }
     }
@@ -260,18 +260,18 @@ private struct CardText: View {
             .padding(.vertical, 7)
         }
         .scrollIndicators(.visible)
-        .background(.white.opacity(0.08))
-        .clipShape(.rect(cornerRadius: 10, style: .continuous))
+        .background(.surface(.card))
+        .clipShape(.rect(cornerRadius: Corner.row, style: .continuous))
     }
 }
 
 private extension ToolDetail {
-    var color: Color {
+    var color: AnyShapeStyle {
         switch kind {
-        case .plain: .white.opacity(0.92)
-        case .note: .white.opacity(0.55)
-        case .added: Color(red: 0.55, green: 0.9, blue: 0.6)
-        case .removed: Color(red: 1, green: 0.58, blue: 0.55)
+        case .plain: AnyShapeStyle(.ink(.strong))
+        case .note: AnyShapeStyle(.ink(.quiet))
+        case .added: AnyShapeStyle(Color(red: 0.55, green: 0.9, blue: 0.6))
+        case .removed: AnyShapeStyle(Color(red: 1, green: 0.58, blue: 0.55))
         }
     }
 
@@ -399,7 +399,7 @@ private struct ChoicesCard: View {
                 if !option.description.isEmpty {
                     Text(verbatim: Invisibles.reveal(option.description))
                         .font(.system(size: 10))
-                        .foregroundStyle(isPicked ? .black.opacity(0.6) : .white.opacity(0.55))
+                        .foregroundStyle(isPicked ? AnyShapeStyle(.black.opacity(0.6)) : AnyShapeStyle(.ink(.quiet)))
                         .lineLimit(2)
                 }
             }
@@ -408,7 +408,7 @@ private struct ChoicesCard: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
-            .background(isPicked ? .white : .white.opacity(0.12), in: .rect(cornerRadius: 10, style: .continuous))
+            .background(isPicked ? AnyShapeStyle(.white) : AnyShapeStyle(.surface(.control)), in: .rect(cornerRadius: Corner.row, style: .continuous))
             .contentShape(.rect)
         }
         .buttonStyle(PressStyle())

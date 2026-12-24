@@ -25,7 +25,7 @@ struct SecondaryBubble: View {
                     Image(systemName: "xmark")
                         .font(.system(size: 9, weight: .heavy))
                         .frame(width: 20, height: 20)
-                        .background(.white.opacity(0.2), in: .circle)
+                        .background(.surface(.raised), in: .circle)
                         .frame(width: IslandLayout.bubbleStopWidth, height: IslandLayout.bubbleSize)
                         .contentShape(.rect)
                 }

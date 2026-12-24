@@ -104,7 +104,7 @@ public final class CalendarFeature: IslandFeature {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(verbatim: showsTitle ? event.title : String(localized: "Next event")).font(.system(size: 15, weight: .semibold)).lineLimit(1)
                     Text(verbatim: event.start.formatted(date: .omitted, time: .shortened) + " – " + event.end.formatted(date: .omitted, time: .shortened))
-                        .font(.system(size: 13)).foregroundStyle(.white.opacity(0.65))
+                        .font(.system(size: 13)).foregroundStyle(.ink(.soft))
                 }
                 Spacer(minLength: 8)
                 if event.start.timeIntervalSinceNow < 3600 {
@@ -268,14 +268,14 @@ private struct EventTile: View {
                             Button("Join") { NSWorkspace.shared.open(url) }.buttonStyle(.bordered).controlSize(.small).padding(.trailing, 10)
                         }
                         if events.count > 1 {
-                            Rectangle().fill(.white.opacity(0.12)).frame(width: 1).padding(.vertical, 12)
+                            Rectangle().fill(.surface(.control)).frame(width: 1).padding(.vertical, 12)
                             face(events[1])
                         }
                     }
                 }
             } else {
                 TileFace(systemImage: "calendar", tint: .red, title: Text("Today")) {
-                    Text("Nothing else today").font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.5))
+                    Text("Nothing else today").font(.system(size: 13, weight: .medium)).foregroundStyle(.ink(.quiet))
                 }
             }
         }
@@ -315,7 +315,7 @@ private struct AgendaView: View {
                 if !agenda.tomorrow.isEmpty {
                     Text("Tomorrow")
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.5))
+                        .foregroundStyle(.ink(.quiet))
                         .frame(height: Self.titleHeight)
                     ForEach(agenda.tomorrow, content: row)
                 }
@@ -330,13 +330,13 @@ private struct AgendaView: View {
             Text(event.start, format: .dateTime.hour().minute())
                 .font(.system(size: 12, weight: .medium))
                 .monospacedDigit()
-                .foregroundStyle(.white.opacity(0.6))
+                .foregroundStyle(.ink(.soft))
                 .frame(minWidth: 40, alignment: .leading)
             Text(verbatim: event.title).font(.system(size: 14, weight: .semibold)).lineLimit(1)
             Spacer(minLength: 8)
             Text(verbatim: Duration.seconds(event.end.timeIntervalSince(event.start)).formatted(.units(allowed: [.hours, .minutes], width: .narrow)))
                 .font(.system(size: 12))
-                .foregroundStyle(.white.opacity(0.5))
+                .foregroundStyle(.ink(.quiet))
             if let url = event.joinURL {
                 Button { NSWorkspace.shared.open(url) } label: {
                     Text("Join")

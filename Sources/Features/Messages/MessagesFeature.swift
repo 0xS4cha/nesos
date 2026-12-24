@@ -119,7 +119,7 @@ private struct MessageCard: View {
                 }
                 Text(verbatim: showsPreview ? notice.body : String(localized: "New message"))
                     .font(.system(size: 13))
-                    .foregroundStyle(.white.opacity(0.85))
+                    .foregroundStyle(.ink(.strong))
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
             }

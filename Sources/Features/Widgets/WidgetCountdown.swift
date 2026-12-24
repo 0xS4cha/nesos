@@ -57,6 +57,7 @@ nonisolated struct WidgetCountdown: TimelineSchedule {
 struct WidgetValue: View {
     let text: String
     let until: Date?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(_ text: String?, until: Date? = nil) {
         self.text = text ?? "–"
@@ -70,6 +71,8 @@ struct WidgetValue: View {
             }
         } else {
             Text(verbatim: text)
+                .contentTransition(reduceMotion ? .opacity : .numericText())
+                .animation(.snappy(duration: 0.4), value: text)
         }
     }
 }

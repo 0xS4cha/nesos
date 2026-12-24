@@ -68,6 +68,11 @@ Feature ──present/dismiss──▶ IslandContext ──▶ IslandController 
   and closes or opens the island (`IslandWindowController.handleSwipe`).
 - **Feedback**: `Feedback` plays trackpad haptics and optional sounds.
 - **Motion**: springs in `IslandAnimation`; content swaps blur and scale.
+- **Scale**: `IslandStyle.swift` holds the whites of the island, `.ink(…)` for text and
+  `.surface(…)` for what is behind it, and its radii, `Corner`. The whites get stronger with
+  Increase Contrast, so use them instead of `.white.opacity(…)`.
+- **Pictures**: `NESOS_SHOWCASE=<folder> swift test --filter ShowcaseTests` draws the real views,
+  and a widget while it refreshes, to compare two versions.
 
 ## Settings
 

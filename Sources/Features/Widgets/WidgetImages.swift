@@ -1,5 +1,6 @@
 import Foundation
 import ImageIO
+import NesosKit
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -171,8 +172,8 @@ struct WidgetImage: View {
                     .frame(width: width, height: isCut ? height : min(height, max(width / ratio, height / 4)))
                     .clipShape(shape)
             } else {
-                shape.fill(.white.opacity(0.08))
-                    .overlay { Image(systemName: "photo").font(.system(size: height / 3)).foregroundStyle(.white.opacity(0.25)) }
+                shape.fill(.surface(.card))
+                    .overlay { Image(systemName: "photo").font(.system(size: height / 3)).foregroundStyle(.ink(.faint)) }
                     .frame(width: min(height * 1.5, maximumWidth), height: height)
             }
         }

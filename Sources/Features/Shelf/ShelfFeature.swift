@@ -71,8 +71,8 @@ private struct ShelfView: View {
             .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .strokeBorder(.white.opacity(0.2), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
+                RoundedRectangle(cornerRadius: Corner.panel, style: .continuous)
+                    .strokeBorder(.surface(.raised), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
             }
         } else {
             HStack(spacing: 12) {
@@ -136,7 +136,7 @@ private struct ShelfButton: View {
             Image(systemName: systemImage)
                 .font(.system(size: 14, weight: .semibold))
                 .frame(width: 34, height: 34)
-                .background(.white.opacity(0.12), in: .circle)
+                .background(.surface(.control), in: .circle)
         }
         .buttonStyle(.plain)
         .help(help)

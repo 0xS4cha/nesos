@@ -108,10 +108,10 @@ private struct OutputChip: View {
                 Text(verbatim: output.name).lineLimit(1)
             }
             .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(isOn ? .black : .white.opacity(0.8))
+            .foregroundStyle(isOn ? AnyShapeStyle(.black) : AnyShapeStyle(.ink(.strong)))
             .padding(.horizontal, 12)
             .frame(height: 28)
-            .background(isOn ? .white : .white.opacity(0.12), in: .capsule)
+            .background(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.surface(.control)), in: .capsule)
             .contentShape(.capsule)
         }
         .buttonStyle(PressStyle())

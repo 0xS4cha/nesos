@@ -131,11 +131,11 @@ private struct MirrorView: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 18, style: .continuous).fill(.white.opacity(0.08))
+            RoundedRectangle(cornerRadius: Corner.panel, style: .continuous).fill(.surface(.card))
             switch model.state {
             case .on:
                 CameraPreview(session: model.camera.session, isMirrored: flips)
-                    .clipShape(.rect(cornerRadius: 18, style: .continuous))
+                    .clipShape(.rect(cornerRadius: Corner.panel, style: .continuous))
                     .transition(.opacity)
             case .denied:
                 VStack(spacing: 10) {
@@ -166,7 +166,7 @@ private struct MirrorPage: View {
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: "person.crop.rectangle").font(.system(size: 34, weight: .light)).foregroundStyle(.green)
-            Text("Check your light and your hair before a call.").font(.system(size: 13)).foregroundStyle(.white.opacity(0.6))
+            Text("Check your light and your hair before a call.").font(.system(size: 13)).foregroundStyle(.ink(.soft))
             AnswerButton("Open the Mirror", isProminent: true, isReady: true) { model.open() }.frame(width: 180)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

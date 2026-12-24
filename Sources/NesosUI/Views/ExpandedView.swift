@@ -154,7 +154,7 @@ private struct EditButton: View {
                 if isEditing {
                     Text("Done").foregroundStyle(.black).padding(.horizontal, 10).frame(height: 20).background(.white, in: .capsule)
                 } else {
-                    Image(systemName: "pencil").foregroundStyle(.white.opacity(0.5)).frame(width: 24, height: 24)
+                    Image(systemName: "pencil").foregroundStyle(.ink(.quiet)).frame(width: 24, height: 24)
                 }
             }
             .font(.system(size: 12, weight: .semibold))
@@ -208,7 +208,7 @@ private struct PageDots: View {
         HStack(spacing: 6) {
             ForEach(pages, id: \.self) { id in
                 Capsule()
-                    .fill(.white.opacity(id == selected ? 0.9 : 0.25))
+                    .fill(.ink(id == selected ? .strong : .faint))
                     .frame(width: id == selected ? 14 : 6, height: 6)
                     .contentShape(Rectangle().inset(by: -4))
                     .onTapGesture { select(id) }

@@ -114,7 +114,7 @@ private struct PromptTimeLeft: View {
             }
         }
         .monospacedDigit()
-        .foregroundStyle(.white.opacity(0.6))
+        .foregroundStyle(.ink(.soft))
     }
 }
 
@@ -164,7 +164,7 @@ private struct PromptControls: View {
                 }
             }
             Text(model.phase == .paused ? "Paused" : "Goes on when the island closes")
-                .font(.system(size: 11)).foregroundStyle(.white.opacity(0.45))
+                .font(.system(size: 11)).foregroundStyle(.ink(.quiet))
         }
         .frame(maxHeight: .infinity)
     }
@@ -177,7 +177,7 @@ private struct PromptPosition: View {
         GeometryReader { proxy in
             let fraction = model.scroll.fraction(at: .now)
             ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.15))
+                Capsule().fill(.surface(.control))
                 Capsule().fill(TeleprompterModel.tint).frame(width: max(proxy.size.width * fraction, 6))
             }
             .frame(height: 6)
@@ -208,12 +208,12 @@ private struct PromptStepper: View {
             button(more, 1)
         }
         .frame(height: 30)
-        .background(.white.opacity(0.1), in: .capsule)
+        .background(.surface(.control), in: .capsule)
     }
 
     private func button(_ systemImage: String, _ step: Int) -> some View {
         RepeatButton { change(step) } label: {
-            Image(systemName: systemImage).font(.system(size: 12)).foregroundStyle(.white.opacity(0.7)).frame(width: 40, height: 30)
+            Image(systemName: systemImage).font(.system(size: 12)).foregroundStyle(.ink(.soft)).frame(width: 40, height: 30)
         }
     }
 }
@@ -230,7 +230,7 @@ private struct TeleprompterPage: View {
         VStack(alignment: .leading, spacing: 10) {
             Group {
                 if isEmpty {
-                    Text("Paste your text here, and it will scroll right under the camera.").foregroundStyle(.white.opacity(0.55))
+                    Text("Paste your text here, and it will scroll right under the camera.").foregroundStyle(.ink(.quiet))
                 } else {
                     Text(verbatim: script.trimmingCharacters(in: .whitespacesAndNewlines))
                 }
@@ -268,7 +268,7 @@ private struct TeleprompterSettings: View {
                 .scrollContentBackground(.hidden)
                 .padding(8)
                 .frame(height: 170)
-                .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
+                .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: Corner.row))
                 .accessibilityLabel("Text")
             HStack {
                 Text("\(words) words, about \(Duration.seconds(PromptText.duration(words: words, perMinute: pace).rounded()).formatted(.time(pattern: .minuteSecond)))")

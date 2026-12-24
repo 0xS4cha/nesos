@@ -52,7 +52,7 @@ struct PinCard: View {
             Image(systemName: pin.icon).font(.system(size: 26)).foregroundStyle(pin.color.tint).frame(width: 40)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: pin.title).font(.system(size: 15, weight: .semibold)).lineLimit(1)
-                if let caption = pin.caption { Text(verbatim: caption).font(.system(size: 13)).foregroundStyle(.white.opacity(0.65)) }
+                if let caption = pin.caption { Text(verbatim: caption).font(.system(size: 13)).foregroundStyle(.ink(.soft)) }
                 if let progress = content?.progress { LevelGauge(value: progress, tint: pin.color.tint).padding(.top, 6) }
             }
             .lineLimit(2)

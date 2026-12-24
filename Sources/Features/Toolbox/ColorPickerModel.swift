@@ -89,9 +89,9 @@ extension NSColor {
 private extension IslandActivity {
     static func picked(hex: String, text: String) -> Self {
         IslandActivity(key: "color", priority: .critical, lifetime: .transient(.seconds(2)), compactWidth: 120) {
-            RoundedRectangle(cornerRadius: 5)
+            RoundedRectangle(cornerRadius: Corner.thumbnail)
                 .fill(ColorPickerModel.color(hex))
-                .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.white.opacity(0.3)))
+                .overlay(RoundedRectangle(cornerRadius: Corner.thumbnail).strokeBorder(.ink(.faint)))
                 .frame(width: 18, height: 18)
         } trailing: {
             Text("Copied")

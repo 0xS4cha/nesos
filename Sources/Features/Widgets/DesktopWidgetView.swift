@@ -73,9 +73,9 @@ struct DesktopTile: View {
             .font(.system(size: 13, weight: .semibold))
             Spacer(minLength: 0)
             if let failure = state.failure {
-                Text(verbatim: failure.message).font(.system(size: 11, design: .monospaced)).foregroundStyle(.white.opacity(0.7)).lineLimit(5)
+                Text(verbatim: failure.message).font(.system(size: 11, design: .monospaced)).foregroundStyle(.ink(.soft)).lineLimit(5)
             } else if let content {
-                if !content.points.isEmpty { Line(points: content.points, tint: tint).frame(height: 34) }
+                if !content.points.isEmpty { TrendLine(points: content.points, tint: tint).frame(height: 34) }
                 WidgetValue(content.value?.text ?? row?.value?.text ?? content.text?.text, until: content.until?.date ?? row?.until?.date)
                     .font(.system(size: 34, weight: .light))
                     .monospacedDigit()
@@ -83,12 +83,11 @@ struct DesktopTile: View {
                     .minimumScaleFactor(0.4)
                     .foregroundStyle(tint)
                 if let caption = row != nil ? row?.label : content.caption {
-                    Text(verbatim: caption.text).font(.system(size: 12)).foregroundStyle(.white.opacity(0.6)).lineLimit(2)
+                    Text(verbatim: caption.text).font(.system(size: 12)).foregroundStyle(.ink(.soft)).lineLimit(2)
                 }
                 if let progress = content.progress { LevelGauge(value: progress, tint: tint).padding(.top, 4) }
             } else {
-                ProgressView().controlSize(.small).frame(maxWidth: .infinity)
-                Spacer(minLength: 0)
+                ValueSkeleton(height: 28).modifier(Breathing())
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

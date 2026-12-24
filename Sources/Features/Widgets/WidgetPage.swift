@@ -46,6 +46,8 @@ struct WidgetFace: View {
     var refresh: (() -> Void)?
     var settings: (() -> Void)?
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     private var tint: Color { content?.color?.tint ?? .white }
 
     var body: some View {
@@ -54,11 +56,11 @@ struct WidgetFace: View {
             if let failure {
                 Text(verbatim: failure.message)
                     .font(.system(size: 12, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.7))
+                    .foregroundStyle(.ink(.soft))
                     .lineLimit(4)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .padding(10)
-                    .background(.white.opacity(0.06), in: .rect(cornerRadius: 12, style: .continuous))
+                    .background(.surface(.card), in: .rect(cornerRadius: Corner.card, style: .continuous))
             } else if let content {
                 let isAlone = content.text == nil && content.rows?.isEmpty ?? true
                 let layout = isTall ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
@@ -76,14 +78,18 @@ struct WidgetFace: View {
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .transition(arrival)
             } else {
-                ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity)
+                WidgetSkeleton(isTall: isTall).transition(arrival)
             }
             if let input = content?.input { InputLine(input: input, tint: tint, isRunning: isRunning, submit: submit) }
         }
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .animation(.smooth(duration: reduceMotion ? 0.25 : 0.4), value: content)
     }
+
+    private var arrival: AnyTransition { reduceMotion ? .opacity : AnyTransition(.blurReplace) }
 
     private var header: some View {
         HStack(spacing: 8) {
@@ -99,8 +105,7 @@ struct WidgetFace: View {
             }
             if let settings { RoundButton(systemImage: "gearshape.fill", help: "Widget settings", size: 22, action: settings) }
             if let refresh {
-                RoundButton(systemImage: "arrow.clockwise", help: "Refresh", size: 22, action: refresh)
-                    .opacity(isRunning ? 0.4 : 1)
+                RoundButton(systemImage: "arrow.clockwise", help: "Refresh", size: 22, isTurning: isRunning, action: refresh)
             }
         }
         .font(.system(size: 14, weight: .semibold))
@@ -138,11 +143,12 @@ private struct PillButton: View {
                 .lineLimit(1)
                 .padding(.horizontal, 10)
                 .frame(height: 22)
-                .background(.white.opacity(isHovering ? 0.22 : 0.12), in: .capsule)
+                .background(.surface(isHovering ? .raised : .control), in: .capsule)
                 .contentShape(.capsule)
         }
         .buttonStyle(PressStyle())
         .onHover { isHovering = $0 }
+        .animation(.snappy(duration: 0.15), value: isHovering)
     }
 }
 
@@ -164,11 +170,11 @@ private struct Summary: View {
             if let caption = content.caption {
                 Text(verbatim: caption.text)
                     .font(.system(size: 12))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink(.soft))
                     .lineLimit(2)
             }
             Spacer(minLength: 0)
-            if !content.points.isEmpty { Line(points: content.points, tint: tint) }
+            if !content.points.isEmpty { TrendLine(points: content.points, tint: tint) }
             if let progress = content.progress { LevelGauge(value: progress, tint: tint) }
         }
         .frame(maxWidth: isAlone ? .infinity : 150, maxHeight: .infinity, alignment: .topLeading)
@@ -194,18 +200,18 @@ private struct InputLine: View {
                     text = ""
                 }
             } else {
-                Text(verbatim: placeholder).font(.system(size: 12, weight: .medium)).foregroundStyle(.white.opacity(0.4)).lineLimit(1)
+                Text(verbatim: placeholder).font(.system(size: 12, weight: .medium)).foregroundStyle(.ink(.faint)).lineLimit(1)
                 Spacer(minLength: 0)
             }
             if isRunning, submit != nil {
                 ProgressView().controlSize(.mini)
             } else {
-                Image(systemName: "return").font(.system(size: 10, weight: .bold)).foregroundStyle(text.isEmpty ? .white.opacity(0.3) : tint)
+                Image(systemName: "return").font(.system(size: 10, weight: .bold)).foregroundStyle(text.isEmpty ? AnyShapeStyle(.ink(.faint)) : AnyShapeStyle(tint))
             }
         }
         .padding(.horizontal, 10)
         .frame(height: 28)
-        .background(.white.opacity(0.1), in: .rect(cornerRadius: 9, style: .continuous))
+        .background(.surface(.control), in: .rect(cornerRadius: Corner.row, style: .continuous))
     }
 }
 
@@ -219,28 +225,36 @@ private struct RowList: View {
         ScrollView {
             VStack(spacing: 6) {
                 if let text {
-                    Text(verbatim: text).font(.system(size: 13)).foregroundStyle(.white.opacity(0.9))
+                    Text(verbatim: text).font(.system(size: 13)).foregroundStyle(.ink(.strong))
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                    if let url = row.url?.url {
-                        Button { NSWorkspace.shared.open(url) } label: { line(row, isLink: true) }
-                            .buttonStyle(PressStyle())
-                    } else if let action = row.action {
-                        Button {
-                            Feedback.play(.tick)
-                            choose(action)
-                        } label: { line(row, isLink: false) }
-                            .buttonStyle(PressStyle())
-                    } else {
-                        line(row, isLink: false)
-                    }
+                ForEach(WidgetContent.keyed(rows)) { keyed in
+                    entry(keyed.row)
+                        // The icon and the digits change on their own, but travel with their row.
+                        .geometryGroup()
+                        .transition(.opacity)
                 }
             }
         }
         .scrollIndicators(.never)
         .scrollBounceBehavior(.basedOnSize)
+    }
+
+    @ViewBuilder
+    private func entry(_ row: WidgetContent.Row) -> some View {
+        if let url = row.url?.url {
+            Button { NSWorkspace.shared.open(url) } label: { line(row, isLink: true) }
+                .buttonStyle(PressStyle())
+        } else if let action = row.action {
+            Button {
+                Feedback.play(.tick)
+                choose(action)
+            } label: { line(row, isLink: false) }
+                .buttonStyle(PressStyle())
+        } else {
+            line(row, isLink: false)
+        }
     }
 
     /// Beside the value there is little room: the words count more than the whole image.
@@ -270,35 +284,19 @@ private struct RowList: View {
             }
             if row.value != nil || row.until != nil {
                 WidgetValue(row.value?.text, until: row.until?.date).monospacedDigit().lineLimit(1)
-                    .foregroundStyle(row.color?.tint ?? .white.opacity(0.6))
+                    .foregroundStyle(row.color.map { AnyShapeStyle($0.tint) } ?? AnyShapeStyle(.ink(.soft)))
                     .layoutPriority(row.image == nil ? 0 : 1)
             }
             if isLink {
-                Image(systemName: "arrow.up.right").font(.system(size: 9, weight: .bold)).foregroundStyle(.white.opacity(0.4))
+                Image(systemName: "arrow.up.right").font(.system(size: 9, weight: .bold)).foregroundStyle(.ink(.faint))
             }
         }
         .font(.system(size: 12, weight: .medium))
         .padding(.leading, row.image == nil ? 10 : 4)
         .padding(.trailing, 10)
         .frame(height: row.image == nil ? 26 : 36)
-        .background(.white.opacity(0.06), in: .rect(cornerRadius: 8, style: .continuous))
+        .background(.surface(.card), in: .rect(cornerRadius: Corner.row, style: .continuous))
         .contentShape(.rect)
-    }
-}
-
-struct Line: View {
-    let points: [Double]
-    let tint: Color
-
-    var body: some View {
-        GeometryReader { proxy in
-            Path { path in
-                let step = proxy.size.width / CGFloat(max(points.count - 1, 1))
-                path.addLines(points.enumerated().map { CGPoint(x: CGFloat($0) * step, y: proxy.size.height * (1 - $1)) })
-            }
-            .stroke(tint, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-        }
-        .frame(minHeight: 20)
     }
 }
 
@@ -336,7 +334,7 @@ struct WidgetTile: View {
             VStack(spacing: 6) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                     HStack(spacing: 6) {
-                        Text(verbatim: row.label.text).foregroundStyle(.white.opacity(0.6))
+                        Text(verbatim: row.label.text).foregroundStyle(.ink(.soft))
                         Spacer(minLength: 4)
                         if row.value != nil || row.until != nil { WidgetValue(row.value?.text, until: row.until?.date).monospacedDigit().foregroundStyle(row.color?.tint ?? .white) }
                     }
@@ -361,8 +359,12 @@ struct WidgetTile: View {
             detail: detail.map { Text(verbatim: $0.text) }
         ) {
             HStack(spacing: 8) {
-                WidgetValue(content?.value?.text ?? row?.value?.text, until: content?.until?.date ?? row?.until?.date).foregroundStyle(tint)
-                if size != .small, let content, !content.points.isEmpty { Line(points: content.points, tint: tint) }
+                if content == nil, failure == nil {
+                    Capsule().fill(.surface(.control)).frame(width: 44, height: 14).modifier(Breathing())
+                } else {
+                    WidgetValue(content?.value?.text ?? row?.value?.text, until: content?.until?.date ?? row?.until?.date).foregroundStyle(tint)
+                }
+                if size != .small, let content, !content.points.isEmpty { TrendLine(points: content.points, tint: tint) }
             }
         }
     }

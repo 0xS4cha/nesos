@@ -16,32 +16,45 @@ public struct RoundButton: View {
     let help: LocalizedStringKey
     let size: CGFloat
     let tint: Color?
+    let isTurning: Bool
     let action: () -> Void
 
     @State private var isHovering = false
+    @State private var turns = 0.0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(systemImage: String, help: LocalizedStringKey, size: CGFloat = 30, tint: Color? = nil, action: @escaping () -> Void) {
+    /// `isTurning` turns the symbol while something runs, always to the end of a turn.
+    public init(systemImage: String, help: LocalizedStringKey, size: CGFloat = 30, tint: Color? = nil, isTurning: Bool = false, action: @escaping () -> Void) {
         self.systemImage = systemImage
         self.help = help
         self.size = size
         self.tint = tint
+        self.isTurning = isTurning
         self.action = action
     }
 
     public var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
+                .rotationEffect(.degrees(turns * 360))
+                .opacity(isTurning && reduceMotion ? 0.4 : 1)
                 .contentTransition(.symbolEffect(.replace))
                 .font(.system(size: size * 0.38, weight: .bold))
-                .foregroundStyle(tint == nil ? .white.opacity(isHovering ? 1 : 0.7) : .white)
+                .foregroundStyle(.ink(tint == nil && !isHovering ? .soft : .full))
                 .frame(width: size, height: size)
-                .background(tint?.opacity(isHovering ? 1 : 0.85) ?? .white.opacity(isHovering ? 0.22 : 0.12), in: .circle)
+                .background(tint.map { AnyShapeStyle($0.opacity(isHovering ? 1 : 0.85)) } ?? AnyShapeStyle(.surface(isHovering ? .raised : .control)), in: .circle)
                 .contentShape(.circle)
         }
         .buttonStyle(PressStyle())
         .onHover { isHovering = $0 }
         .animation(.snappy(duration: 0.15), value: isHovering)
         .help(help)
+        .task(id: isTurning) {
+            while isTurning, !reduceMotion, !Task.isCancelled {
+                withAnimation(.linear(duration: 0.7)) { turns += 1 }
+                try? await Task.sleep(for: .seconds(0.7))
+            }
+        }
     }
 }
 
@@ -82,7 +95,7 @@ public struct AnswerButton: View {
             .foregroundStyle(isProminent ? .black : .white)
             .frame(maxWidth: .infinity)
             .frame(height: 30)
-            .background(isProminent ? .white : .white.opacity(0.14), in: .capsule)
+            .background(isProminent ? AnyShapeStyle(.white) : AnyShapeStyle(.surface(.control)), in: .capsule)
             .contentShape(.capsule)
         }
         .buttonStyle(PressStyle())

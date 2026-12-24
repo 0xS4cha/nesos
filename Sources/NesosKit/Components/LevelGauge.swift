@@ -14,7 +14,7 @@ public struct LevelGauge: View {
     public var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                Capsule().fill(.white.opacity(0.2))
+                Capsule().fill(.surface(.raised))
                 Capsule()
                     .fill(tint)
                     .frame(width: value > 0 ? max(proxy.size.height, proxy.size.width * value) : 0)

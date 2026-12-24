@@ -126,7 +126,7 @@ public final class TimerFeature: IslandFeature {
                 ring
                 VStack(alignment: .leading, spacing: 0) {
                     CountdownText(until: end).font(.system(size: 36, weight: .light)).fixedSize()
-                    Text("Ends at \(end.formatted(date: .omitted, time: .shortened))").font(.system(size: 12)).foregroundStyle(.white.opacity(0.65))
+                    Text("Ends at \(end.formatted(date: .omitted, time: .shortened))").font(.system(size: 12)).foregroundStyle(.ink(.soft))
                 }
                 Spacer(minLength: 0)
                 LockButton(systemImage: "plus", help: "One more minute") { self?.perform(.adjust(seconds: 60)) }
@@ -248,7 +248,7 @@ private struct TimerTile: View {
                 .font(.system(size: 12, weight: .semibold))
                 .frame(width: 58)
                 .frame(maxHeight: .infinity)
-                .background(.white.opacity(0.08), in: .rect(cornerRadius: 10, style: .continuous))
+                .background(.surface(.card), in: .rect(cornerRadius: Corner.row, style: .continuous))
                 .contentShape(.rect)
         }
         .buttonStyle(PressStyle())
@@ -279,7 +279,7 @@ private struct RunningTimerView: View {
                 CapsuleButton(title: "Stop", tint: .red) { send(.cancel) }
                 Text("Ends at \(end.formatted(date: .omitted, time: .shortened))")
                     .font(.system(size: 13))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(.ink(.soft))
                     .lineLimit(2)
                 Spacer(minLength: 0)
                 StepButton(systemImage: "minus") { send(.adjust(seconds: -60)) }

@@ -77,7 +77,7 @@ private struct UpdateCard: View {
                     title.font(.system(size: 17, weight: .semibold)).lineLimit(1)
                     detail
                         .font(.system(size: 12))
-                        .foregroundStyle(.white.opacity(0.6))
+                        .foregroundStyle(.ink(.soft))
                         .lineLimit(3)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
