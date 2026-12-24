@@ -178,6 +178,7 @@ private extension IslandActivity {
         }
         .fitted(to: CardHeight.row)
         .hero("call.icon") { _ in CallIcon(model: model) }
+        .bubble { CallIcon(model: model).frame(width: 18, height: 18) }
         .peek { Text(verbatim: model.appName) }
     }
 }
