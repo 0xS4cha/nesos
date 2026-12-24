@@ -81,7 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var window = IslandWindowController(controller: controller, host: host)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        WebCache.keepOffDisk()
+        WebCache.turnOff()
         NSApplication.shared.setActivationPolicy(.accessory)
         window.show()
         host.showSettings = { [weak self] in self?.showSettings() }
