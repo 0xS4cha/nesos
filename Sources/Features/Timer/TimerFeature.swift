@@ -351,7 +351,7 @@ private struct AddTimerButton: View {
 }
 
 private struct TimerList: View {
-    static let rowHeight: CGFloat = 40
+    static let rowHeight: CGFloat = 38
     static let spacing: CGFloat = 4
     static let addHeight: CGFloat = 26
 
@@ -561,7 +561,13 @@ struct TimerRuler: View {
                 .font(.system(size: 8))
                 .foregroundStyle(tint)
         }
-        .onAppear { place(at: minutes) }
+        .task {
+            // Before its first layout, the ruler has nowhere to scroll and stays on the first minute.
+            place(at: minutes)
+            try? await Task.sleep(for: .milliseconds(60))
+            position = nil
+            place(at: minutes)
+        }
         .onChange(of: position) { _, value in
             guard let value, value != minutes else { return }
             if Date.now < placingUntil {
