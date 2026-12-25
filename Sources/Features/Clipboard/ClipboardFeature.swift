@@ -294,7 +294,7 @@ private struct ClipboardSettings: View {
             Text("50 items").tag(50)
         }
         LabeledContent("History") {
-            Button("Clear") { model.clear() }
+            Button("Clear History") { model.clear() }
         }
         Text("Stays on this Mac, in memory: only pinned texts are saved. Passwords from password managers are skipped.")
             .font(.caption)
