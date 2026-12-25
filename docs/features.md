@@ -115,7 +115,7 @@ marked concealed or transient by password managers are never recorded.
 |---|---|---|---|
 | Teleprompter | Your text, scrolling right under the camera while you talk. Rest the pointer on it to pause and see its controls. Other alerts wait in the bubble | The text, steady pace or while you speak, words per minute, text size, hidden from shared screens | Microphone, only to follow your voice: its level is read, nothing is recorded |
 | Mirror | You, under the camera, before a call. The camera turns off as soon as the island closes | Camera, flipped or not | Camera |
-| Calls | duration, microphone and camera in use, a mute button for every app | only with a call app | none |
+| Calls | duration, microphone and camera in use (a green dot on the closed island), a mute button for every app. The microphone and camera indicator below waits until the call ends | only with a call app | none |
 | Microphone & Camera | an orange microphone or green camera whenever one is in use, with the icons of the apps using the microphone, for how long, and a mute button. The microphone comes back on when they are done | none | none |
 | Messages | new messages from Messages, WhatsApp, Telegram, Signal, Slack, Discord, Teams | message text, all apps | Full Disk Access |
 | Calendar | the next event before it starts, with Join for video calls; a page with the rest of the day, then tomorrow | lead time | Calendars |
