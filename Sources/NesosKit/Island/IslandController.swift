@@ -148,8 +148,10 @@ public final class IslandController: ActivitySink {
     }
 
     public var ranked: [Entry] {
-        entries.values
-            .filter { !hidden.contains($0.id) && (!isLocked || $0.activity.showsOnLockScreen) }
+        let shown = entries.values.filter { !hidden.contains($0.id) && (!isLocked || $0.activity.showsOnLockScreen) }
+        let covered = Set(shown.compactMap(\.activity.covered))
+        return shown
+            .filter { !covered.contains($0.id.feature) }
             .sorted { rank($0) > rank($1) }
     }
 

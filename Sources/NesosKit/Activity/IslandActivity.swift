@@ -23,6 +23,7 @@ public struct IslandActivity {
     public private(set) var isHiddenFromCapture = false
     public private(set) var page: FeatureID?
     public private(set) var announces = false
+    public private(set) var covered: FeatureID?
 
     public init<Leading: View, Trailing: View, Expanded: View>(
         key: String,
@@ -146,6 +147,13 @@ public struct IslandActivity {
     public func opening(page: FeatureID) -> Self {
         var copy = self
         copy.page = page
+        return copy
+    }
+
+    /// Says all that another feature shows: that one stays away while this activity is in sight.
+    public func covering(_ feature: FeatureID) -> Self {
+        var copy = self
+        copy.covered = feature
         return copy
     }
 

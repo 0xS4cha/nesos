@@ -245,6 +245,21 @@ struct FeatureEnablementTests {
 
 @MainActor
 struct IslandRankingTests {
+    @Test func aCallSpeaksForItsMicrophone() {
+        let controller = IslandController()
+        controller.present(activity("privacy", .low), from: "privacy")
+        controller.present(activity("music", .low), from: "music")
+        controller.present(activity("call", .high).covering("privacy"), from: "calls")
+        #expect(controller.ranked.map(\.id.feature) == ["calls", "music"])
+
+        // Swiped away, the call says nothing any more.
+        controller.swipeUp()
+        #expect(controller.ranked.map(\.id.feature).contains("privacy"))
+        controller.swipeDown()
+        controller.dismissAll(from: "calls")
+        #expect(controller.ranked.map(\.id.feature).contains("privacy"))
+    }
+
     private func activity(_ key: String, _ priority: ActivityPriority, _ lifetime: ActivityLifetime = .persistent) -> IslandActivity {
         IslandActivity(key: key, priority: priority, lifetime: lifetime) { EmptyView() } trailing: { EmptyView() }
     }

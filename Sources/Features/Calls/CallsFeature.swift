@@ -178,7 +178,9 @@ private extension IslandActivity {
         }
         .fitted(to: CardHeight.row)
         .hero("call.icon") { _ in CallIcon(model: model) }
-        .bubble { CallIcon(model: model).frame(width: 18, height: 18) }
+        .bubble { CallIcon(model: model).frame(width: 18, height: 18).cameraDot(model) }
+        // The microphone and the camera are on the call already.
+        .covering("privacy")
         .peek { Text(verbatim: model.appName) }
     }
 }
@@ -200,12 +202,30 @@ private struct CallBadge: View {
 
     var body: some View {
         HStack(spacing: 5) {
-            CallIcon(model: model).frame(width: 18, height: 18).islandHero("call.icon")
+            CallIcon(model: model).frame(width: 18, height: 18).islandHero("call.icon").cameraDot(model)
             Image(systemName: model.isMuted ? "mic.slash.fill" : "mic.fill")
                 .font(.system(size: 10))
                 .foregroundStyle(model.isMuted ? .red : .green)
                 .symbolEffect(.pulse, options: .repeating, isActive: !model.isMuted)
         }
+    }
+}
+
+private extension View {
+    /// The green dot of macOS, on the call while the camera is on.
+    func cameraDot(_ model: CallModel) -> some View {
+        overlay(alignment: .topTrailing) {
+            if model.state.cameraInUse {
+                Circle().fill(.green)
+                    .frame(width: 6, height: 6)
+                    .padding(1.5)
+                    .background(.black, in: .circle)
+                    .offset(x: 3, y: -3)
+                    .transition(.scale.combined(with: .opacity))
+                    .accessibilityLabel(Text("Camera in use"))
+            }
+        }
+        .animation(.snappy(duration: 0.2), value: model.state.cameraInUse)
     }
 }
 
