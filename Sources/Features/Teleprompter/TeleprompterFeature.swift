@@ -24,6 +24,8 @@ public final class TeleprompterFeature: IslandFeature {
     }
 
     public func makeHomeWidget() -> AnyView? { AnyView(TeleprompterPage(model: model)) }
+    public var settingsTexts: [LocalizedStringResource] { ["Moves", "Pace", "Text size", "Hide it from shared screens"] }
+
     public func makeSettingsView() -> AnyView? { AnyView(TeleprompterSettings(model: model)) }
 
     public var commands: [FeatureCommand] {

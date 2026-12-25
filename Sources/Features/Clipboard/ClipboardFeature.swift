@@ -27,6 +27,8 @@ public final class ClipboardFeature: IslandFeature {
         CardHeight.list(model.items.count, rowHeight: 32, spacing: 2, padding: 6) + (ClipboardPage.hasSearch(model.items.count) ? ClipboardPage.searchHeight : 0)
     }
 
+    public var settingsTexts: [LocalizedStringResource] { ["Keep", "History", "Clear History"] }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(ClipboardSettings(model: model))
     }

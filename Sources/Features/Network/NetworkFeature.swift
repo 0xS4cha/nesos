@@ -29,6 +29,8 @@ public final class NetworkFeature: IslandFeature {
         }
     }
 
+    public var settingsTexts: [LocalizedStringResource] { ["Show VPN connections", "Show network names"] }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(NetworkSettings())
     }

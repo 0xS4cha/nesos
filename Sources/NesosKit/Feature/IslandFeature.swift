@@ -25,6 +25,9 @@ public protocol IslandFeature: AnyObject {
 
     func makeSettingsView() -> AnyView?
 
+    /// What its settings are called, as written there, for the search of the Settings window.
+    var settingsTexts: [LocalizedStringResource] { get }
+
     /// A page of its own in Settings, listed with those of the island, instead of a switch and a form.
     func makeHub(host: FeatureHost) -> AnyView?
 
@@ -49,6 +52,7 @@ public extension IslandFeature {
     func makeHomeTiles() -> [HomeTile] { [] }
     func makeLockItems() -> [LockItem] { [] }
     func makeSettingsView() -> AnyView? { nil }
+    var settingsTexts: [LocalizedStringResource] { [] }
     func makeHub(host: FeatureHost) -> AnyView? { nil }
     func makeDropTargets() -> [DropTarget] { [] }
     var permissions: [Permission] { [] }

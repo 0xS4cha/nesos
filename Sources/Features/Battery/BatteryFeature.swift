@@ -18,6 +18,8 @@ public final class BatteryFeature: IslandFeature {
 
     public init() {}
 
+    public var settingsTexts: [LocalizedStringResource] { ["Low battery warning", "Tell me when fully charged"] }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(BatterySettings())
     }

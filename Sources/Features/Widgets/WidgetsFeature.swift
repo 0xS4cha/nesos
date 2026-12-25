@@ -79,6 +79,8 @@ public final class WidgetsFeature: IslandFeature {
         }]
     }
 
+    public var settingsTexts: [LocalizedStringResource] { ["Discover", "From the community", "Write your own"] }
+
     public func makeHub(host: FeatureHost) -> AnyView? {
         AnyView(HubView(model: model, host: host, feature: descriptor.id))
     }

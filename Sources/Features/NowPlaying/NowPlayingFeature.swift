@@ -69,6 +69,8 @@ public final class NowPlayingFeature: IslandFeature {
         }]
     }
 
+    public var settingsTexts: [LocalizedStringResource] { ["Use the artwork's colour", "Show synced lyrics", "Keep showing after pause"] }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(NowPlayingSettings())
     }

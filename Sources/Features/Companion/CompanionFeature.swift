@@ -30,6 +30,10 @@ public final class CompanionFeature: IslandFeature {
         companion.rest()
     }
 
+    public var settingsTexts: [LocalizedStringResource] {
+        ["Let it live in the island", "Where it shows", "Side", "Show its name when it says hello", "Sit on the progress bar of the player", "Take the colour of the moment"]
+    }
+
     public func makeHub(host: FeatureHost) -> AnyView? {
         AnyView(CompanionHub(host: host, feature: descriptor.id) { [weak self] in self?.companion?.react(.hello) })
     }

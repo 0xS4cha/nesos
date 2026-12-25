@@ -68,6 +68,8 @@ public final class TimerFeature: IslandFeature {
         }]
     }
 
+    public var settingsTexts: [LocalizedStringResource] { ["Sound"] }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(TimerSettings())
     }

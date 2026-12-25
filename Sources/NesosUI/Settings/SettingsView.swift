@@ -26,6 +26,8 @@ public struct SettingsView: View {
     let profiles: ProfileStore
     let shortcuts: ShortcutCenter
     @State private var pane: SettingsPane? = .general
+    @State private var search = ""
+    @State private var isSearching = false
 
     public init(host: FeatureHost, controller: IslandController, profiles: ProfileStore, shortcuts: ShortcutCenter) {
         self.init(host: host, controller: controller, profiles: profiles, shortcuts: shortcuts, pane: SettingsPane(name: ProcessInfo.processInfo.environment["NESOS_SETTINGS"]))
@@ -42,52 +44,12 @@ public struct SettingsView: View {
     public var body: some View {
         NavigationSplitView {
             List(selection: $pane) {
-                Section {
-                    SidebarRow(title: String(localized: "General"), systemImage: "gearshape.fill", tint: .gray, isSelected: pane == .general)
-                        .tag(SettingsPane.general)
-                    SidebarRow(title: String(localized: "Profiles"), systemImage: "person.2.fill", tint: .green, isSelected: pane == .profiles)
-                        .tag(SettingsPane.profiles)
-                    SidebarRow(title: String(localized: "Shortcuts"), systemImage: "command", tint: .orange, isSelected: pane == .shortcuts)
-                        .tag(SettingsPane.shortcuts)
-                }
-                Section("Island") {
-                    SidebarRow(title: String(localized: "Appearance"), systemImage: "paintbrush.fill", tint: .blue, isSelected: pane == .appearance)
-                        .tag(SettingsPane.appearance)
-                    ForEach(host.listed.filter { $0.makeHub(host: host) != nil }, id: \.descriptor.id) { feature in
-                        let descriptor = feature.descriptor
-                        SidebarRow(title: descriptor.name, systemImage: descriptor.systemImage, tint: descriptor.tint,
-                                   isSelected: pane == .feature(descriptor.id))
-                            .tag(SettingsPane.feature(descriptor.id))
-                    }
-                    SidebarRow(title: String(localized: "Pages"), systemImage: "rectangle.stack.fill", tint: .pink, isSelected: pane == .pages)
-                        .tag(SettingsPane.pages)
-                    SidebarRow(title: String(localized: "Priority"), systemImage: "list.number", tint: .indigo, isSelected: pane == .priority)
-                        .tag(SettingsPane.priority)
-                    SidebarRow(title: String(localized: "Permissions"), systemImage: "hand.raised.fill", tint: .teal, isSelected: pane == .permissions)
-                        .tag(SettingsPane.permissions)
-                }
-                ForEach(FeatureCategory.allCases, id: \.self) { category in
-                    let features = host.listed.filter { $0.descriptor.category == category && $0.makeHub(host: host) == nil }
-                    if !features.isEmpty {
-                        Section(String(localized: category.title)) {
-                            ForEach(features, id: \.descriptor.id) { feature in
-                                let descriptor = feature.descriptor
-                                SidebarRow(
-                                    title: descriptor.name,
-                                    systemImage: descriptor.systemImage,
-                                    tint: descriptor.tint,
-                                    isSelected: pane == .feature(descriptor.id),
-                                    isOff: !host.isEnabled(descriptor.id)
-                                )
-                                .tag(SettingsPane.feature(descriptor.id))
-                            }
-                        }
-                    }
-                }
-                Section {
-                    SidebarRow(title: String(localized: "About"), systemImage: "info", tint: .gray, isSelected: pane == .about)
-                        .tag(SettingsPane.about)
-                }
+                if search.allSatisfy(\.isWhitespace) { sections } else { results }
+            }
+            .searchable(text: $search, isPresented: $isSearching, placement: .sidebar, prompt: Text("Search"))
+            .onSubmit(of: .search) { if let first = hits.first { pane = first.id } }
+            .background {
+                Button("Search") { isSearching = true }.keyboardShortcut("f").opacity(0).accessibilityHidden(true)
             }
             .navigationSplitViewColumnWidth(min: 240, ideal: 240, max: 280)
         } detail: {
@@ -103,6 +65,77 @@ public struct SettingsView: View {
         .toolbar(removing: .sidebarToggle)
         .onChange(of: host.settingsRequest, initial: true) { _, request in
             if let request { pane = .feature(request.feature) }
+        }
+    }
+
+    private var hits: [SettingsHit] {
+        SettingsSearch.hits(for: search, in: SettingsSearch.entries(host: host, shortcuts: shortcuts))
+    }
+
+    @ViewBuilder
+    private var results: some View {
+        let hits = hits
+        if hits.isEmpty {
+            Text("Nothing found.").foregroundStyle(.secondary)
+        }
+        ForEach(hits) { hit in
+            VStack(alignment: .leading, spacing: 2) {
+                SidebarRow(title: hit.entry.title, systemImage: hit.entry.systemImage, tint: hit.entry.tint, isSelected: pane == hit.id, isOff: hit.entry.isOff)
+                ForEach(hit.lines, id: \.self) { line in
+                    Text(verbatim: line).font(.caption).foregroundStyle(.secondary).lineLimit(2).padding(.leading, 31)
+                }
+            }
+            .tag(hit.id)
+        }
+    }
+
+    @ViewBuilder
+    private var sections: some View {
+        Section {
+            SidebarRow(title: String(localized: "General"), systemImage: "gearshape.fill", tint: .gray, isSelected: pane == .general)
+                .tag(SettingsPane.general)
+            SidebarRow(title: String(localized: "Profiles"), systemImage: "person.2.fill", tint: .green, isSelected: pane == .profiles)
+                .tag(SettingsPane.profiles)
+            SidebarRow(title: String(localized: "Shortcuts"), systemImage: "command", tint: .orange, isSelected: pane == .shortcuts)
+                .tag(SettingsPane.shortcuts)
+        }
+        Section("Island") {
+            SidebarRow(title: String(localized: "Appearance"), systemImage: "paintbrush.fill", tint: .blue, isSelected: pane == .appearance)
+                .tag(SettingsPane.appearance)
+            ForEach(host.listed.filter { $0.makeHub(host: host) != nil }, id: \.descriptor.id) { feature in
+                let descriptor = feature.descriptor
+                SidebarRow(title: descriptor.name, systemImage: descriptor.systemImage, tint: descriptor.tint,
+                           isSelected: pane == .feature(descriptor.id))
+                    .tag(SettingsPane.feature(descriptor.id))
+            }
+            SidebarRow(title: String(localized: "Pages"), systemImage: "rectangle.stack.fill", tint: .pink, isSelected: pane == .pages)
+                .tag(SettingsPane.pages)
+            SidebarRow(title: String(localized: "Priority"), systemImage: "list.number", tint: .indigo, isSelected: pane == .priority)
+                .tag(SettingsPane.priority)
+            SidebarRow(title: String(localized: "Permissions"), systemImage: "hand.raised.fill", tint: .teal, isSelected: pane == .permissions)
+                .tag(SettingsPane.permissions)
+        }
+        ForEach(FeatureCategory.allCases, id: \.self) { category in
+            let features = host.listed.filter { $0.descriptor.category == category && $0.makeHub(host: host) == nil }
+            if !features.isEmpty {
+                Section(String(localized: category.title)) {
+                    ForEach(features, id: \.descriptor.id) { feature in
+                        let descriptor = feature.descriptor
+                        SidebarRow(
+                            title: descriptor.name,
+                            systemImage: descriptor.systemImage,
+                            tint: descriptor.tint,
+                            isSelected: pane == .feature(descriptor.id),
+                            isOff: !host.isEnabled(descriptor.id)
+                        )
+                        .tag(SettingsPane.feature(descriptor.id))
+                    }
+                }
+            }
+        }
+        Section {
+            SidebarRow(title: String(localized: "About"), systemImage: "info", tint: .gray, isSelected: pane == .about)
+                .tag(SettingsPane.about)
         }
     }
 
