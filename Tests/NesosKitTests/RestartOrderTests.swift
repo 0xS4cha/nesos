@@ -22,15 +22,20 @@ struct RestartOrderTests {
         let feature = Slow()
         let host = FeatureHost(sink: IslandController(), features: [feature], defaults: defaults)
         host.startEnabled()
-        try await Task.sleep(for: .milliseconds(20))
+        func wait(for count: Int) async throws {
+            for _ in 0..<200 where feature.events.count < count { try await Task.sleep(for: .milliseconds(10)) }
+        }
+        try await wait(for: 1)
         host.setEnabled("slow", false)
         host.setEnabled("slow", true)
-        try await Task.sleep(for: .milliseconds(200))
+        try await wait(for: 3)
         #expect(feature.events == ["start", "end", "start"])
         host.setEnabled("slow", false)
         host.setEnabled("slow", true)
         host.setEnabled("slow", false)
-        try await Task.sleep(for: .milliseconds(200))
+        try await wait(for: 4)
+        // Long enough for a start that should not come.
+        try await Task.sleep(for: .milliseconds(100))
         #expect(feature.events == ["start", "end", "start", "end"], "turned off before it could start again")
         #expect(host.running.isEmpty)
     }
