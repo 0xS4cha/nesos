@@ -564,11 +564,18 @@ struct TimerRuler: View {
                 .foregroundStyle(tint)
         }
         .task {
-            // Before its first layout, the ruler has nowhere to scroll and stays on the first minute.
             place(at: minutes)
-            try? await Task.sleep(for: .milliseconds(60))
-            position = nil
-            place(at: minutes)
+            // Asked before its first layout, the ruler can stay on the first minute. The same place asked again changes
+            // nothing: it has to be taken away first. The island takes more or less time to open, hence several tries.
+            let first = minutes
+            for delay in [60, 200, 400] {
+                try? await Task.sleep(for: .milliseconds(delay))
+                guard !Task.isCancelled, dragStart == nil, minutes == first else { return }
+                placingUntil = Date.now.addingTimeInterval(0.5)
+                position = nil
+                try? await Task.sleep(for: .milliseconds(20))
+                place(at: minutes)
+            }
         }
         .onChange(of: position) { _, value in
             guard let value, value != minutes else { return }
