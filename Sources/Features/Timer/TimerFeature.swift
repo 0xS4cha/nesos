@@ -406,7 +406,16 @@ private struct RunningTimerView: View {
     var body: some View {
         VStack(spacing: 8) {
             HStack(alignment: .center, spacing: 14) {
-                RoundButton(systemImage: "stop.fill", help: "Stop", size: 44, tint: .red) { send(.cancel(timer.id)) }
+                Button { send(.cancel(timer.id)) } label: {
+                    Image(systemName: "stop.fill")
+                        .font(.system(size: 16, weight: .bold))
+                        .foregroundStyle(.red)
+                        .frame(width: 44, height: 44)
+                        .background(.red.opacity(0.18), in: .circle)
+                        .contentShape(.circle)
+                }
+                .buttonStyle(PressStyle())
+                .help("Stop")
                 VStack(alignment: .leading, spacing: 2) {
                     if !timer.name.isEmpty { Text(verbatim: timer.name).font(.system(size: 15, weight: .semibold)) }
                     Text("Ends at \(timer.end.formatted(date: .omitted, time: .shortened))")

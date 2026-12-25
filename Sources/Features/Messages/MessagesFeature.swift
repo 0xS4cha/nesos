@@ -124,11 +124,7 @@ private extension IslandActivity {
                     .foregroundStyle(.green)
             }
         } expanded: {
-            if conversations.showsAll {
-                MessagesPage(conversations: conversations)
-            } else {
-                MessageCard(conversation: conversation, conversations: conversations, showsText: showsText)
-            }
+            MessageFace(conversation: conversation, conversations: conversations, showsText: showsText)
         }
         .fitted(to: conversations.showsAll ? MessagesPage.height(for: conversations.list, showsText: showsText)
             : MessageCard.height(for: conversation, showsText: showsText))
@@ -166,6 +162,21 @@ private struct CountBadge: View {
             .frame(minWidth: 18, minHeight: 18)
             .background(.green, in: .capsule)
             .accessibilityLabel(Text("\(count) messages"))
+    }
+}
+
+/// The new message, then all of them when asked.
+private struct MessageFace: View {
+    let conversation: Conversation
+    let conversations: Conversations
+    let showsText: Bool
+
+    var body: some View {
+        if conversations.showsAll {
+            MessagesPage(conversations: conversations)
+        } else {
+            MessageCard(conversation: conversation, conversations: conversations, showsText: showsText)
+        }
     }
 }
 
