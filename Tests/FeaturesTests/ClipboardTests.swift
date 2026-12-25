@@ -56,4 +56,20 @@ struct ClipboardTests {
         }
         #expect(model.items.filter { !$0.isPinned }.count == ClipboardFeature.limit.value)
     }
+
+    @Test func searchForgivesCaseAccentsAndOrder() {
+        let address = ClipItem(content: .text("12 rue des Lilas\n69003 Lyon, chez Zoé"))
+        for search in ["", "lyon", "ZOE", "lyon rue", "  lilas "] { #expect(address.matches(search)) }
+        #expect(!address.matches("lyon paris"))
+        let file = ClipItem(content: .files([URL(filePath: "/tmp/secret/Devis.pdf")]))
+        #expect(file.matches("devis") && !file.matches("secret"))
+    }
+
+    @Test func anExcerptShowsWhatWasFound() {
+        #expect(ClipExcerpt("  short\ntext ", search: "").text == "short text")
+        let far = ClipExcerpt(String(repeating: "word ", count: 40) + "the invoice is here", search: "invoice")
+        #expect(far.text.hasPrefix("…"))
+        #expect(far.found.map { String(far.text[$0]) } == ["invoice"])
+        #expect(far.text.distance(from: far.text.startIndex, to: far.found[0].lowerBound) < 15)
+    }
 }
