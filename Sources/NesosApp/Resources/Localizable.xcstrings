@@ -1064,6 +1064,40 @@
         }
       }
     },
+    "A file for another Mac: your choices, profiles, shortcuts and the options of your widgets. Secret keys, pinned texts, the shelf and the teleprompter's text stay here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Datei für einen anderen Mac: deine Einstellungen, Profile, Kurzbefehle und die Optionen deiner Widgets. Geheime Schlüssel, angeheftete Texte, die Ablage und der Text des Teleprompters bleiben hier."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un archivo para otro Mac: tus ajustes, perfiles, atajos y las opciones de tus widgets. Las claves secretas, los textos fijados, el estante y el texto del teleprompter se quedan aquí."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un fichier pour un autre Mac : tes choix, tes profils, tes raccourcis et les options de tes widgets. Les clés secrètes, les textes épinglés, l’étagère et le texte du téléprompteur restent ici."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un file per un altro Mac: le tue scelte, i profili, le scorciatoie e le opzioni dei widget. Chiavi segrete, testi fissati, ripiano e testo del gobbo restano qui."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um arquivo para outro Mac: suas escolhas, perfis, atalhos e as opções dos seus widgets. Chaves secretas, textos fixados, a prateleira e o texto do teleprompter ficam aqui."
+          }
+        }
+      }
+    },
     "A little blob that lives in the island and comes out when something happens.": {
       "localizations": {
         "de": {
@@ -2965,6 +2999,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voltar aos timers"
+          }
+        }
+      }
+    },
+    "Back up the settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen sichern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar los ajustes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sauvegarder les réglages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva le impostazioni"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fazer backup dos ajustes"
           }
         }
       }
@@ -6676,6 +6744,74 @@
         }
       }
     },
+    "Export this profile, to share it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Profil exportieren, um es zu teilen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar este perfil para compartirlo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter ce profil, pour le partager"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esporta questo profilo, per condividerlo"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar este perfil, para compartilhar"
+          }
+        }
+      }
+    },
+    "Export…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportieren …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporter…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esporta…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar…"
+          }
+        }
+      }
+    },
     "External Drives": {
       "localizations": {
         "de": {
@@ -8441,6 +8577,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Imagem"
+          }
+        }
+      }
+    },
+    "Import…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importieren …"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importer…"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa…"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importar…"
           }
         }
       }
@@ -11065,6 +11235,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "O Nesos não pode usar a câmera"
+          }
+        }
+      }
+    },
+    "Nesos reopens with those of the file, and downloads its widgets from the gallery. The settings you have now are kept in Library/Application Support/Nesos, in a file you can import.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos öffnet sich mit denen der Datei neu und lädt deren Widgets aus der Galerie. Deine jetzigen Einstellungen bleiben in Library/Application Support/Nesos, in einer Datei, die du importieren kannst."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos se vuelve a abrir con los del archivo y descarga sus widgets de la galería. Tus ajustes actuales se guardan en Biblioteca/Application Support/Nesos, en un archivo que puedes importar."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos se rouvre avec ceux du fichier, et télécharge ses widgets depuis la galerie. Tes réglages actuels sont gardés dans Bibliothèque/Application Support/Nesos, dans un fichier que tu peux importer."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos si riapre con quelle del file e scarica i suoi widget dalla galleria. Le impostazioni attuali restano in Libreria/Application Support/Nesos, in un file che puoi importare."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Nesos reabre com os do arquivo e baixa os widgets dele da galeria. Seus ajustes atuais ficam em Biblioteca/Application Support/Nesos, em um arquivo que você pode importar."
           }
         }
       }
@@ -14470,6 +14674,40 @@
         }
       }
     },
+    "Profile added: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil hinzugefügt: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil añadido: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profil ajouté : %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profilo aggiunto: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfil adicionado: %@"
+          }
+        }
+      }
+    },
     "Profiles": {
       "localizations": {
         "de": {
@@ -15282,6 +15520,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "Reabrir"
+          }
+        }
+      }
+    },
+    "Replace all your settings?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle deine Einstellungen ersetzen?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Reemplazar todos tus ajustes?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer tous tes réglages ?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituire tutte le impostazioni?"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substituir todos os seus ajustes?"
+          }
+        }
+      }
+    },
+    "Replace and Reopen": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersetzen und neu öffnen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reemplazar y reabrir"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remplacer et rouvrir"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sostituisci e riapri"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substituir e reabrir"
           }
         }
       }
@@ -18244,6 +18550,40 @@
         }
       }
     },
+    "The file could not be saved.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Datei konnte nicht gesichert werden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo guardar el archivo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le fichier n’a pas pu être enregistré."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile salvare il file."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível salvar o arquivo."
+          }
+        }
+      }
+    },
     "The first change asks for permission to record system audio: Nesos only scales the sound and sends it straight back to your speakers.": {
       "localizations": {
         "de": {
@@ -18720,6 +19060,40 @@
         }
       }
     },
+    "The settings could not be imported.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Einstellungen konnten nicht importiert werden."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron importar los ajustes."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les réglages n’ont pas pu être importés."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile importare le impostazioni."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível importar os ajustes."
+          }
+        }
+      }
+    },
     "The update did not install": {
       "localizations": {
         "de": {
@@ -18822,6 +19196,40 @@
         }
       }
     },
+    "This file comes from a newer Nesos.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Datei stammt von einem neueren Nesos."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este archivo es de un Nesos más reciente."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier vient d’un Nesos plus récent."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questo file viene da un Nesos più recente."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este arquivo é de um Nesos mais recente."
+          }
+        }
+      }
+    },
     "This is all the code it runs.": {
       "localizations": {
         "de": {
@@ -18852,6 +19260,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Este é todo o código que ele executa."
+          }
+        }
+      }
+    },
+    "This is not a file of Nesos settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist keine Datei mit Nesos-Einstellungen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No es un archivo de ajustes de Nesos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce n’est pas un fichier de réglages de Nesos."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non è un file di impostazioni di Nesos."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este não é um arquivo de ajustes do Nesos."
           }
         }
       }
@@ -19537,6 +19979,40 @@
         }
       }
     },
+    "Turn it on in Settings › Profiles.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktiviere es unter Einstellungen › Profile."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actívalo en Ajustes › Perfiles."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active-le dans Réglages › Profils."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attivalo in Impostazioni › Profili."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ative-o em Ajustes › Perfis."
+          }
+        }
+      }
+    },
     "Turn on with the Focus": {
       "localizations": {
         "de": {
@@ -19907,6 +20383,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Atualizar"
+          }
+        }
+      }
+    },
+    "Update Nesos, then import it again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisiere Nesos und importiere sie dann erneut."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actualiza Nesos y vuelve a importarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mets Nesos à jour, puis importe-le de nouveau."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiorna Nesos, poi importalo di nuovo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atualize o Nesos e importe-o de novo."
           }
         }
       }

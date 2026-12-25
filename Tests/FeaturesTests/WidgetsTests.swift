@@ -368,6 +368,33 @@ struct GalleryTests {
         func write(_ secret: String?, for account: String) { secrets[account] = secret }
     }
 
+    @Test func widgetsComeBackFromAFile() async throws {
+        let options = Data(#"[{"id":"CITY","type":"text","title":"City","default":""},{"id":"TOKEN","type":"secret","title":"Token","default":""}]"#.utf8)
+        var card = widget(code)
+        card.options = try JSONDecoder().decode([WidgetOption].self, from: options)
+        let first = FileManager.default.temporaryDirectory.appending(path: "nesos-gallery-\(UUID().uuidString)")
+        let second = FileManager.default.temporaryDirectory.appending(path: "nesos-gallery-\(UUID().uuidString)")
+        defer { [first, second].forEach { try? FileManager.default.removeItem(at: $0) } }
+
+        let old = WidgetsModel(folder: first, active: [], secretStore: MemoryStore()) { _ in }
+        try old.install(card, script: Data(code.utf8))
+        old.setAnswer("Lyon", to: card.options![0], of: "clock.sh")
+        old.setAnswer("s3cret", to: card.options![1], of: "clock.sh")
+        old.setPinned("clock.sh")
+        old.desktop.add("clock.sh", screen: "1", area: CGSize(width: 1000, height: 800))
+        let data = try JSONEncoder().encode(old.backup)
+        #expect(!String(decoding: data, as: UTF8.self).contains("s3cret"))
+
+        let new = WidgetsModel(folder: second, active: [], secretStore: MemoryStore()) { _ in }
+        new.listed = [card]
+        let backup = try JSONDecoder().decode(WidgetsBackup.self, from: data)
+        // Without network, nothing is lost: it is for later.
+        #expect(await !new.restore(backup) { _ throws(GalleryFailure) in throw .unavailable })
+        #expect(await new.restore(backup) { _ throws(GalleryFailure) in Data(code.utf8) })
+        #expect(new.pages.map(\.id) == ["clock.sh"] && new.pinned == "clock.sh" && new.desktop.place(of: "clock.sh") != nil)
+        #expect(new.answer(card.options![0], of: "clock.sh") == "Lyon" && new.answer(card.options![1], of: "clock.sh").isEmpty)
+    }
+
     @Test func secretsStayOutOfThePreferences() async throws {
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: folder) }

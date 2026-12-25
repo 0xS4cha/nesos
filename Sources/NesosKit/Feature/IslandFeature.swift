@@ -28,6 +28,10 @@ public protocol IslandFeature: AnyObject {
     /// What its settings are called, as written there, for the search of the Settings window.
     var settingsTexts: [LocalizedStringResource] { get }
 
+    /// What to write in a file of settings, as JSON, for a feature that keeps more than plain settings. Nothing secret.
+    /// After an import, the feature finds it under `SettingsBackup.pendingKey`.
+    var backup: Data? { get }
+
     /// A page of its own in Settings, listed with those of the island, instead of a switch and a form.
     func makeHub(host: FeatureHost) -> AnyView?
 
@@ -53,6 +57,7 @@ public extension IslandFeature {
     func makeLockItems() -> [LockItem] { [] }
     func makeSettingsView() -> AnyView? { nil }
     var settingsTexts: [LocalizedStringResource] { [] }
+    var backup: Data? { nil }
     func makeHub(host: FeatureHost) -> AnyView? { nil }
     func makeDropTargets() -> [DropTarget] { [] }
     var permissions: [Permission] { [] }

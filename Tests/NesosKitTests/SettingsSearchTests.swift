@@ -32,7 +32,8 @@ struct SettingsSearchTests {
     }
 
     /// The search gives the texts of the settings again: they must stay the same.
-    @Test func whatFeaturesListIsInTheirSettings() throws {
+    /// Away from the main actor: reading all the code would hold up the other tests.
+    @Test @concurrent nonisolated func whatFeaturesListIsInTheirSettings() async throws {
         let sources = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Sources").standardized
         let files = try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)).compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
         let codes = try Dictionary(grouping: files, by: { $0.deletingLastPathComponent() }).mapValues { try $0.map { try String(contentsOf: $0, encoding: .utf8) }.joined() }
