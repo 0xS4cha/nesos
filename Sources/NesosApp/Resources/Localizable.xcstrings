@@ -1030,40 +1030,6 @@
         }
       }
     },
-    "A countdown set from the island.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Countdown, den du in der Insel stellst."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Una cuenta atrás que se ajusta desde la isla."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un compte à rebours réglé depuis l'île."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un conto alla rovescia da impostare nell'isola."
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Uma contagem regressiva definida na ilha."
-          }
-        }
-      }
-    },
     "A little blob that lives in the island and comes out when something happens.": {
       "localizations": {
         "de": {
@@ -1604,6 +1570,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adicionar cidade"
+          }
+        }
+      }
+    },
+    "Add a timer": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timer hinzufügen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir un temporizador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajouter un minuteur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi un timer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adicionar um timer"
           }
         }
       }
@@ -2863,6 +2863,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voltar ao início"
+          }
+        }
+      }
+    },
+    "Back to the timers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurück zu den Timern"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a los temporizadores"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revenir aux minuteurs"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torna ai timer"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voltar aos timers"
           }
         }
       }
@@ -5210,6 +5244,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Não foi possível acessar a galeria."
+          }
+        }
+      }
+    },
+    "Countdowns set from the island, several at once, each with its name.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Countdowns direkt in der Insel, mehrere zugleich, jeder mit seinem Namen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuentas atrás desde la isla, varias a la vez, cada una con su nombre."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des comptes à rebours réglés depuis l’île, plusieurs à la fois, chacun avec son nom."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conti alla rovescia impostati dall’isola, più di uno alla volta, ognuno con il suo nome."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contagens regressivas definidas na ilha, várias ao mesmo tempo, cada uma com seu nome."
           }
         }
       }

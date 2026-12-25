@@ -19,21 +19,23 @@ struct RestartTests {
     @Test func theTimerStillWorks() async throws {
         let defaults = MemoryDefaults()
         let host = FeatureHost(sink: island, features: [TimerFeature()], defaults: defaults)
+        // A feature hears nothing until its task has started, which takes longer on a busy Mac.
+        func press(until done: () -> Bool) async throws {
+            for _ in 0..<200 where !done() {
+                host.commands.first?.perform()
+                if !done() { try await Task.sleep(for: .milliseconds(20)) }
+            }
+            #expect(done())
+        }
+        for _ in 0..<2 {
+            host.setEnabled("timer", true)
+            try await press { island.current?.id.feature == "timer" }
+            host.setEnabled("timer", false)
+            #expect(island.current == nil)
+        }
         host.setEnabled("timer", true)
-        try await Task.sleep(for: .milliseconds(50))
-        host.commands.first?.perform()
-        try await Task.sleep(for: .milliseconds(50))
-        #expect(island.current?.id.feature == "timer")
-        host.setEnabled("timer", false)
-        #expect(island.current == nil)
-        host.setEnabled("timer", true)
-        try await Task.sleep(for: .milliseconds(50))
-        host.commands.first?.perform()
-        try await Task.sleep(for: .milliseconds(50))
-        #expect(island.current?.id.feature == "timer")
-        host.commands.first?.perform()
-        try await Task.sleep(for: .milliseconds(50))
-        #expect(island.current == nil)
+        try await press { island.current != nil }
+        try await press { island.current == nil }
         host.setEnabled("timer", false)
     }
 

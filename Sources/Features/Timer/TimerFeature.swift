@@ -7,7 +7,7 @@ public final class TimerFeature: IslandFeature {
         id: "timer",
         name: "Timer",
         systemImage: "timer",
-        summary: "A countdown set from the island.",
+        summary: "Countdowns set from the island, several at once, each with its name.",
         category: .time,
         tint: .orange,
         enabledByDefault: true
@@ -18,30 +18,35 @@ public final class TimerFeature: IslandFeature {
     static let sound = Setting.feature("timer", "sound", default: "Glass")
 
     enum Command: Sendable {
-        case start(minutes: Int)
-        case adjust(seconds: Int)
-        case cancel
+        case start(minutes: Int, name: String = "")
+        case adjust(RunningTimer.ID, seconds: Int)
+        case cancel(RunningTimer.ID)
     }
 
+    static let maximum = 10
+
     private var context: IslandContext?
-    private var countdown: Task<Void, Never>?
-    private let state = TimerState()
+    private var countdowns: [RunningTimer.ID: Task<Void, Never>] = [:]
+    /// The timers on the island, the last to end first.
+    private var presented: [RunningTimer.ID] = []
+    private var finished: [String] = []
+    let state = TimerState()
 
     public init() {}
 
     public func run(in context: IslandContext) async {
         self.context = context
         await untilCancelled()
-        cancel(context: context)
+        state.timers.forEach { cancel($0.id, context: context) }
         self.context = nil
     }
 
-    private func perform(_ command: Command) {
+    func perform(_ command: Command) {
         guard let context else { return }
         switch command {
-        case .start(let minutes): start(minutes: minutes, context: context)
-        case .adjust(let seconds): adjust(by: seconds, context: context)
-        case .cancel: cancel(context: context)
+        case .start(let minutes, let name): start(minutes: minutes, name: name, context: context)
+        case .adjust(let id, let seconds): adjust(id, by: seconds, context: context)
+        case .cancel(let id): cancel(id, context: context)
         }
     }
 
@@ -49,7 +54,7 @@ public final class TimerFeature: IslandFeature {
         AnyView(TimerPage(state: state) { [weak self] in self?.perform($0) })
     }
 
-    public var pageHeight: CGFloat? { state.end == nil ? nil : CardHeight.rowWithGauge }
+    public var pageHeight: CGFloat? { state.pageHeight }
 
     public func makeHomeTiles() -> [HomeTile] {
         [HomeTile(id: "timer", title: String(localized: "Timer"), systemImage: "timer") { [weak self, state] size in
@@ -59,7 +64,7 @@ public final class TimerFeature: IslandFeature {
 
     public var commands: [FeatureCommand] {
         [FeatureCommand(id: "timer.toggle", title: String(localized: "Start or stop the timer"), systemImage: "timer") { [weak self, state] in
-            self?.perform(state.end == nil ? .start(minutes: Self.lastMinutes.value) : .cancel)
+            self?.perform(state.first.map { .cancel($0.id) } ?? .start(minutes: Self.lastMinutes.value))
         }]
     }
 
@@ -67,47 +72,59 @@ public final class TimerFeature: IslandFeature {
         AnyView(TimerSettings())
     }
 
-    private func start(minutes: Int, context: IslandContext) {
-        countdown?.cancel()
-        context.dismiss(Keys.finished)
+    private func start(minutes: Int, name: String, context: IslandContext) {
+        guard state.timers.count < Self.maximum else { return }
+        finished.forEach(context.dismiss)
+        finished = []
         Self.lastMinutes.value = minutes
-
-        state.start = .now
-        schedule(until: Date.now.addingTimeInterval(TimeInterval(minutes * 60)), context: context)
+        let name = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(30))
+        let timer = RunningTimer(name: name, start: .now, end: Date.now.addingTimeInterval(TimeInterval(minutes * 60)))
+        state.isAdding = false
+        state.put(timer)
+        follow(timer, context: context)
     }
 
-    private func adjust(by seconds: Int, context: IslandContext) {
-        guard let end = state.end else { return }
-        let newEnd = max(end.addingTimeInterval(TimeInterval(seconds)), Date.now.addingTimeInterval(10))
-        schedule(until: newEnd, context: context)
+    private func adjust(_ id: RunningTimer.ID, by seconds: Int, context: IslandContext) {
+        guard var timer = state.timers.first(where: { $0.id == id }) else { return }
+        timer.end = max(timer.end.addingTimeInterval(TimeInterval(seconds)), Date.now.addingTimeInterval(10))
+        state.put(timer)
+        follow(timer, context: context)
     }
 
-    private func schedule(until end: Date, context: IslandContext) {
-        countdown?.cancel()
-        state.end = end
-        context.present(running(from: state.start, until: end))
-        countdown = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(end.timeIntervalSinceNow))
+    private func follow(_ timer: RunningTimer, context: IslandContext) {
+        countdowns[timer.id]?.cancel()
+        show(context: context)
+        countdowns[timer.id] = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(timer.end.timeIntervalSinceNow))
             guard !Task.isCancelled else { return }
-            self?.finish(context: context)
+            self?.finish(timer, context: context)
         }
     }
 
-    private func cancel(context: IslandContext) {
-        countdown?.cancel()
-        countdown = nil
-        state.end = nil
-        context.dismiss(Keys.running)
+    /// The first to end holds the notch and the next one the bubble: what is presented last comes first.
+    private func show(context: IslandContext) {
+        let order = state.timers.reversed().map(\.id)
+        if order != presented { presented.forEach { context.dismiss(Self.key($0)) } }
+        presented = order
+        for timer in state.timers.reversed() { context.present(running(timer)) }
     }
 
-    private func finish(context: IslandContext) {
-        countdown = nil
-        state.end = nil
+    private func cancel(_ id: RunningTimer.ID, context: IslandContext) {
+        countdowns.removeValue(forKey: id)?.cancel()
+        state.remove(id)
+        show(context: context)
+    }
+
+    private func finish(_ timer: RunningTimer, context: IslandContext) {
+        cancel(timer.id, context: context)
         Feedback.play(.alert)
-        context.dismiss(Keys.running)
-        context.present(finished())
+        let end = ended(timer)
+        finished.append(end.key)
+        context.present(end)
         NSSound(named: Self.sound.value)?.play()
     }
+
+    private static func key(_ id: RunningTimer.ID) -> String { "running.\(id)" }
 
     /// From white to the tint.
     private static func blend(_ progress: Double) -> Color {
@@ -117,39 +134,42 @@ public final class TimerFeature: IslandFeature {
     }
 
     public func makeLockItems() -> [LockItem] {
-        guard let end = state.end else { return [] }
-        let ring = RingIcon(systemImage: "timer", progress: .countdown(from: state.start, to: end), tint: Self.tint, size: 54)
-        return [LockItem(id: descriptor.id, rank: .timer, title: String(localized: "Timer")) {
-            TimerBubble(start: state.start, end: end).frame(width: 40, height: 40)
+        guard let timer = state.first else { return [] }
+        let (start, end) = (timer.start, timer.end)
+        let ring = RingIcon(systemImage: "timer", progress: .countdown(from: start, to: end), tint: Self.tint, size: 54)
+        return [LockItem(id: descriptor.id, rank: .timer, title: timer.title) {
+            TimerBubble(start: start, end: end).frame(width: 40, height: 40)
         } card: { [weak self] in
             HStack(spacing: 14) {
                 ring
                 VStack(alignment: .leading, spacing: 0) {
                     CountdownText(until: end).font(.system(size: 36, weight: .light)).fixedSize()
-                    Text("Ends at \(end.formatted(date: .omitted, time: .shortened))").font(.system(size: 12)).foregroundStyle(.ink(.soft))
+                    timer.line.font(.system(size: 12)).foregroundStyle(.ink(.soft)).lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                LockButton(systemImage: "plus", help: "One more minute") { self?.perform(.adjust(seconds: 60)) }
-                LockButton(systemImage: "stop.fill", help: "Stop", tint: .red) { self?.perform(.cancel) }
+                LockButton(systemImage: "plus", help: "One more minute") { self?.perform(.adjust(timer.id, seconds: 60)) }
+                LockButton(systemImage: "stop.fill", help: "Stop", tint: .red) { self?.perform(.cancel(timer.id)) }
             }
         }]
     }
 
-    private enum Keys {
-        static let running = "running"
-        static let finished = "finished"
-    }
-
-    private func running(from start: Date, until end: Date) -> IslandActivity {
-        IslandActivity(key: Keys.running, priority: .normal, accent: Self.tint, compactWidth: 58) {
+    private func running(_ timer: RunningTimer) -> IslandActivity {
+        let (start, end) = (timer.start, timer.end)
+        let activity = IslandActivity(key: Self.key(timer.id), priority: .normal, accent: Self.tint, compactWidth: 58) {
             RingIcon(systemImage: "timer", progress: .countdown(from: start, to: end), tint: Self.tint)
         } trailing: {
             CountdownText(until: end, isQuiet: true).fixedSize().islandHero("timer.digits")
-        } expanded: { [weak self] in
-            RunningTimerView(start: start, end: end) { self?.perform($0) }
+        } expanded: { [weak self, state] in
+            TimerPage(state: state) { self?.perform($0) }
         }
-        .fitted(to: CardHeight.rowWithGauge)
-        .hero("timer.digits") { phase in
+        .fitted(to: self.state.pageHeight)
+        .peek { timer.line }
+        .bubble { TimerBubble(start: start, end: end) }
+        .onStop { [weak self] in self?.perform(.cancel(timer.id)) }
+        .mood(timer.id == state.first?.id ? .watching(until: end) : nil)
+        // In a list, the digits have no large place to travel to.
+        guard state.timers.count == 1 else { return activity }
+        return activity.hero("timer.digits") { phase in
             CountdownText(until: end)
                 .font(.system(size: phase.mix(13, 52), weight: phase.progress < 0.35 ? .semibold : phase.progress < 0.7 ? .regular : .light))
                 .fixedSize()
@@ -157,34 +177,68 @@ public final class TimerFeature: IslandFeature {
                 .foregroundStyle(.white)
                 .colorMultiply(Self.blend(phase.progress))
         }
-        .peek { Text("Ends at \(end.formatted(date: .omitted, time: .shortened))") }
-        .bubble { TimerBubble(start: start, end: end) }
-        .onStop { [weak self] in self?.perform(.cancel) }
-        .mood(.watching(until: end))
     }
 
-    private func finished() -> IslandActivity {
+    private func ended(_ timer: RunningTimer) -> IslandActivity {
         IslandActivity(
-            key: Keys.finished,
+            key: "finished.\(timer.id)",
             priority: .critical,
             lifetime: .transient(.seconds(6)),
             accent: Self.tint,
-            compactWidth: 58
+            compactWidth: timer.name.isEmpty ? 58 : 110
         ) {
             RingingBell(tint: Self.tint)
         } trailing: {
-            Text("Done")
+            if timer.name.isEmpty { Text("Done") } else { Text(verbatim: timer.name).truncationMode(.tail) }
         }
         .arriving(with: .wave)
         .mood(.startled)
     }
 }
 
+nonisolated struct RunningTimer: Identifiable, Equatable, Sendable {
+    let id = UUID()
+    let name: String
+    let start: Date
+    var end: Date
+
+    var title: String { name.isEmpty ? String(localized: "Timer") : name }
+
+    /// Its name, if it has one, and when it ends.
+    @MainActor
+    var line: Text {
+        let ending = Text("Ends at \(end.formatted(date: .omitted, time: .shortened))")
+        return name.isEmpty ? ending : Text(verbatim: name).fontWeight(.semibold) + Text(verbatim: " · ") + ending
+    }
+}
+
 @MainActor
 @Observable
 final class TimerState {
-    var start = Date.now
-    var end: Date?
+    /// The first to end comes first.
+    private(set) var timers: [RunningTimer] = []
+    /// The page sets one more timer while others run.
+    var isAdding = false
+
+    var first: RunningTimer? { timers.first }
+    var canAdd: Bool { timers.count < TimerFeature.maximum }
+
+    var pageHeight: CGFloat? {
+        guard !timers.isEmpty, !isAdding else { return nil }
+        guard timers.count > 1 else { return CardHeight.rowWithGauge }
+        return CardHeight.list(timers.count, rowHeight: TimerList.rowHeight, spacing: TimerList.spacing, padding: 4)
+            + (canAdd ? TimerList.addHeight : 0)
+    }
+
+    func put(_ timer: RunningTimer) {
+        timers.removeAll { $0.id == timer.id }
+        timers.insert(timer, at: timers.firstIndex { $0.end > timer.end } ?? timers.count)
+    }
+
+    func remove(_ id: RunningTimer.ID) {
+        timers.removeAll { $0.id == id }
+        if timers.isEmpty { isAdding = false }
+    }
 }
 
 private struct TimerTile: View {
@@ -198,12 +252,12 @@ private struct TimerTile: View {
         HStack(spacing: 6) {
             Button {
                 Feedback.play(.tick)
-                send(state.end == nil ? .start(minutes: minutes) : .cancel)
+                send(state.first.map { .cancel($0.id) } ?? .start(minutes: minutes))
             } label: {
-                TileFace(systemImage: "timer", tint: TimerFeature.tint, title: Text("Timer")) {
+                TileFace(systemImage: "timer", tint: TimerFeature.tint, title: Text(verbatim: title)) {
                     HStack(spacing: 0) {
                         Group {
-                            if let end = state.end {
+                            if let end = state.first?.end {
                                 CountdownText(until: end)
                             } else {
                                 Text(verbatim: CountdownText.format(minutes * 60))
@@ -211,7 +265,7 @@ private struct TimerTile: View {
                         }
                         .foregroundStyle(TimerFeature.tint)
                         Spacer(minLength: 4)
-                        Image(systemName: state.end == nil ? "play.fill" : "stop.fill")
+                        Image(systemName: state.first == nil ? "play.fill" : "stop.fill")
                             .contentTransition(.symbolEffect(.replace))
                             .font(.system(size: size == .small ? 10 : 13, weight: .bold))
                             .foregroundStyle(TimerFeature.tint)
@@ -221,22 +275,28 @@ private struct TimerTile: View {
                 }
             }
             .buttonStyle(PressStyle())
-            .help(state.end == nil ? "Start Timer" : "Stop")
+            .help(state.first == nil ? "Start Timer" : "Stop")
             if size == .full {
                 Group {
-                    if state.end == nil {
+                    if let id = state.first?.id {
+                        shortcut("+1 min") { send(.adjust(id, seconds: 60)) }
+                        shortcut("+5 min") { send(.adjust(id, seconds: 300)) }
+                    } else {
                         ForEach([5, 15, 25], id: \.self) { choice in
                             shortcut("\(choice) min") { send(.start(minutes: choice)) }
                         }
-                    } else {
-                        shortcut("+1 min") { send(.adjust(seconds: 60)) }
-                        shortcut("+5 min") { send(.adjust(seconds: 300)) }
                     }
                 }
                 .padding(.vertical, 10)
             }
         }
         .padding(.trailing, size == .full ? 10 : 0)
+    }
+
+    /// The first timer to end, and how many more run.
+    private var title: String {
+        guard let first = state.first else { return String(localized: "Timer") }
+        return state.timers.count > 1 ? "\(first.title) +\(state.timers.count - 1)" : first.title
     }
 
     private func shortcut(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
@@ -260,40 +320,115 @@ private struct TimerPage: View {
     let send: (TimerFeature.Command) -> Void
 
     var body: some View {
-        if let end = state.end {
-            RunningTimerView(start: state.start, end: end, send: send)
+        if state.timers.isEmpty || state.isAdding {
+            TimerSetupView(cancel: state.timers.isEmpty ? nil : { state.isAdding = false }) { send(.start(minutes: $0, name: $1)) }
+                .onDisappear { state.isAdding = false }
+        } else if state.timers.count == 1 {
+            RunningTimerView(timer: state.timers[0], add: { state.isAdding = true }, send: send)
         } else {
-            TimerSetupView { send(.start(minutes: $0)) }
+            TimerList(state: state, send: send)
         }
     }
 }
 
+private struct AddTimerButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Feedback.play(.tick)
+            action()
+        } label: {
+            Label("Add a timer", systemImage: "plus")
+                .labelStyle(.titleAndIcon)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(TimerFeature.tint)
+                .lineLimit(1)
+                .contentShape(.rect)
+        }
+        .buttonStyle(PressStyle())
+    }
+}
+
+private struct TimerList: View {
+    static let rowHeight: CGFloat = 40
+    static let spacing: CGFloat = 4
+    static let addHeight: CGFloat = 26
+
+    let state: TimerState
+    let send: (TimerFeature.Command) -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(spacing: Self.spacing) {
+                    ForEach(state.timers) { row($0) }
+                }
+                .padding(.vertical, 4)
+            }
+            .scrollIndicators(.never)
+            .scrollBounceBehavior(.basedOnSize)
+            if state.canAdd {
+                AddTimerButton { state.isAdding = true }.frame(height: Self.addHeight)
+            }
+        }
+        .animation(.snappy(duration: 0.25), value: state.timers.map(\.id))
+    }
+
+    private func row(_ timer: RunningTimer) -> some View {
+        HStack(spacing: 10) {
+            RingIcon(systemImage: "timer", progress: .countdown(from: timer.start, to: timer.end), tint: TimerFeature.tint, size: 26)
+                .id(timer.end)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: timer.title).font(.system(size: 13, weight: .semibold))
+                Text("Ends at \(timer.end.formatted(date: .omitted, time: .shortened))").font(.system(size: 10)).foregroundStyle(.ink(.quiet))
+            }
+            .lineLimit(1)
+            Spacer(minLength: 8)
+            CountdownText(until: timer.end)
+                .font(.system(size: 22, weight: .regular))
+                .foregroundStyle(TimerFeature.tint)
+                .fixedSize()
+            RoundButton(systemImage: "plus", help: "One more minute", size: 26) { send(.adjust(timer.id, seconds: 60)) }
+            RoundButton(systemImage: "xmark", help: "Stop", size: 26) { send(.cancel(timer.id)) }
+        }
+        .padding(.horizontal, 10)
+        .frame(height: Self.rowHeight)
+        .background(.surface(.card), in: .rect(cornerRadius: Corner.row, style: .continuous))
+    }
+}
+
 private struct RunningTimerView: View {
-    let start: Date
-    let end: Date
+    let timer: RunningTimer
+    let add: () -> Void
     let send: (TimerFeature.Command) -> Void
 
     var body: some View {
         VStack(spacing: 8) {
             HStack(alignment: .center, spacing: 14) {
-                CapsuleButton(title: "Stop", tint: .red) { send(.cancel) }
-                Text("Ends at \(end.formatted(date: .omitted, time: .shortened))")
-                    .font(.system(size: 13))
-                    .foregroundStyle(.ink(.soft))
-                    .lineLimit(2)
+                RoundButton(systemImage: "stop.fill", help: "Stop", size: 44, tint: .red) { send(.cancel(timer.id)) }
+                VStack(alignment: .leading, spacing: 2) {
+                    if !timer.name.isEmpty { Text(verbatim: timer.name).font(.system(size: 15, weight: .semibold)) }
+                    Text("Ends at \(timer.end.formatted(date: .omitted, time: .shortened))")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.ink(.soft))
+                    AddTimerButton(action: add)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
                 Spacer(minLength: 0)
-                StepButton(systemImage: "minus") { send(.adjust(seconds: -60)) }
-                CountdownText(until: end)
+                StepButton(systemImage: "minus") { send(.adjust(timer.id, seconds: -60)) }
+                CountdownText(until: timer.end)
                     .font(.system(size: 52, weight: .light))
                     .foregroundStyle(TimerFeature.tint)
                     .fixedSize()
                     .islandHero("timer.digits")
-                StepButton(systemImage: "plus") { send(.adjust(seconds: 60)) }
+                StepButton(systemImage: "plus") { send(.adjust(timer.id, seconds: 60)) }
             }
             .frame(height: 58)
-            TimelineView(.periodic(from: start, by: 1)) { timeline in
+            TimelineView(.periodic(from: timer.start, by: 1)) { timeline in
                 LevelGauge(
-                    value: end.timeIntervalSince(timeline.date) / max(end.timeIntervalSince(start), 1), tint: TimerFeature.tint
+                    value: timer.end.timeIntervalSince(timeline.date) / max(timer.end.timeIntervalSince(timer.start), 1), tint: TimerFeature.tint
                 )
             }
         }
@@ -320,15 +455,26 @@ private struct TimerBubble: View {
 }
 
 private struct TimerSetupView: View {
-    let start: (Int) -> Void
+    /// Back to the timers that run. Nil without any.
+    let cancel: (() -> Void)?
+    let start: (Int, String) -> Void
 
+    @State private var name = ""
     @AppStorage(TimerFeature.lastMinutes.key) private var minutes = TimerFeature.lastMinutes.defaultValue
 
     var body: some View {
         VStack(spacing: 10) {
-            TimerRuler(minutes: $minutes, tint: TimerFeature.tint)
+            HStack(alignment: .bottom, spacing: 16) {
+                IslandTextField(String(localized: "Name"), text: $name) { _ in begin() }
+                    .padding(.horizontal, 10)
+                    .frame(width: 130, height: 30)
+                    .background(.surface(.card), in: .rect(cornerRadius: Corner.row, style: .continuous))
+                    .padding(.bottom, 10)
+                TimerRuler(minutes: $minutes, tint: TimerFeature.tint)
+            }
             HStack(alignment: .center, spacing: 12) {
-                CapsuleButton(title: "Start", tint: TimerFeature.tint) { start(minutes) }
+                CapsuleButton(title: "Start", tint: TimerFeature.tint, action: begin)
+                if let cancel { RoundButton(systemImage: "chevron.left", help: "Back to the timers", action: cancel) }
                 Spacer()
                 StepButton(systemImage: "minus") { minutes = max(minutes - 1, 1) }
                 Text(Duration.seconds(minutes * 60).formatted(.time(pattern: .hourMinuteSecond)))
@@ -341,6 +487,11 @@ private struct TimerSetupView: View {
                 StepButton(systemImage: "plus") { minutes = min(minutes + 1, 180) }
             }
         }
+    }
+
+    private func begin() {
+        IslandKeyboard.giveBack()
+        start(minutes, name)
     }
 }
 
