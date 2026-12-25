@@ -46,7 +46,7 @@ enum SettingsSearch {
                 id: .general, title: String(localized: "General"), systemImage: "gearshape.fill", tint: .gray,
                 texts: texts(
                     "Open at login", "Show in the menu bar", "Open the island", "Peek first", "Hover delay", "Remember last page",
-                    "Hide over full-screen videos", "Open on the lock screen", "Haptic feedback", "Sounds"
+                    "Hide over full-screen videos", "Open on the lock screen", "Haptic feedback", "Sounds", "Back up the settings", "Export…", "Import…"
                 )
             ),
             SettingsEntry(

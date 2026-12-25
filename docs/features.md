@@ -51,6 +51,13 @@ sets which feature wins the notch when several are live.
   ⌃⌥⌘ with N for the island, ← and → for pages, P for the next profile, T for the
   timer, M for the microphone, K to stay awake, C for the colour picker. Once the
   island is open from the keyboard, the arrow keys and Escape work alone.
+- **Backup** (Settings › General): Export writes your choices, profiles, shortcuts and the options of
+  your widgets to a JSON file; Import puts them back, on this Mac or another, and reopens Nesos. Widgets
+  of the gallery are downloaded again; your own scripts are not in the file. Neither are
+  secret keys, pinned texts, the shelf, the colour history, the teleprompter's text, nor what depends on the Mac: display, fit to
+  the notch, camera, opening at login. What you had before an import is kept in
+  `~/Library/Application Support/Nesos/Before the last import.json`. In Settings › Profiles, each
+  profile can be exported alone, to share it: it holds its features, pages and look, nothing else.
 - **Search in Settings** (⌘F in its window): type "lyrics" or "brightness", and the pages that have
   it are listed with the settings that match. Return opens the first one.
 - **Pages** (Settings › Pages): the order of the pages, and which ones show.

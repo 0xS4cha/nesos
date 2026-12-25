@@ -10,6 +10,15 @@ nonisolated public struct Profile: Codable, Identifiable, Equatable, Sendable {
     var enabled: [String]
     var disabled: [String]
     var settings: [String: String]
+
+    /// Read from a file: only what a profile can hold.
+    @MainActor
+    var cleaned: Profile {
+        var copy = self
+        copy.name = String(name.prefix(30))
+        copy.settings = settings.filter { ProfileStore.scoped.contains($0.key) }
+        return copy
+    }
 }
 
 nonisolated public enum ProfileTemplate: CaseIterable, Sendable {
@@ -99,6 +108,21 @@ public final class ProfileStore {
             enabled: profile.enabled.filter { !off.contains(FeatureID($0)) },
             disabled: Array(Set(profile.disabled).union(off.map(\.rawValue))).sorted(),
             settings: profile.settings
+        )
+        profiles.append(profile)
+        save()
+        return profile
+    }
+
+    /// Every profile as it is now: the active one keeps its choices elsewhere until another takes over.
+    public var current: [Profile] { profiles.map { $0.id == activeID ? captured($0) : $0 } }
+
+    /// Adds a profile read from a file, without turning it on.
+    @discardableResult
+    public func add(_ shared: Profile) -> Profile {
+        let profile = Profile(
+            id: UUID().uuidString, name: freeName(shared.name), symbol: shared.symbol, focus: nil,
+            enabled: shared.enabled, disabled: shared.disabled, settings: shared.settings
         )
         profiles.append(profile)
         save()

@@ -73,6 +73,14 @@ final class DesktopBoard {
         }
     }
 
+    /// From a file of settings: the widgets already there stay where they are.
+    func restore(_ saved: [DesktopPlace]) {
+        let new = saved.filter { place(of: $0.file) == nil && $0.x.isFinite && $0.y.isFinite }
+        guard !new.isEmpty else { return }
+        places += new
+        changed()
+    }
+
     func remove(_ file: String) {
         guard place(of: file) != nil else { return }
         places.removeAll { $0.file == file }

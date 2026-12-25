@@ -5,6 +5,7 @@ import SwiftUI
 
 struct ProfilesView: View {
     let profiles: ProfileStore
+    let files: SettingsFiles
 
     @State private var focuses: [FocusMode] = []
     @State private var canReadFocus = FocusMonitor.isReadable
@@ -33,6 +34,8 @@ struct ProfilesView: View {
                                 withAnimation(IslandAnimation.content) { _ = profiles.add(template) }
                             }
                         }
+                        Divider()
+                        Button("Import…", systemImage: "square.and.arrow.down", action: files.open)
                     }
                     .fixedSize()
                 } label: {
@@ -83,6 +86,9 @@ struct ProfilesView: View {
                 } else {
                     Button("Use") { withAnimation(IslandAnimation.content) { profiles.activate(profile.id) } }
                 }
+                Button { files.export(profile) } label: { Image(systemName: "square.and.arrow.up") }
+                    .buttonStyle(.borderless)
+                    .help("Export this profile, to share it")
                 Button { withAnimation(IslandAnimation.content) { profiles.remove(profile.id) } } label: { Image(systemName: "trash") }
                     .buttonStyle(.borderless)
                     .disabled(profiles.profiles.count < 2)

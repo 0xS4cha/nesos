@@ -68,6 +68,8 @@ public struct SettingsView: View {
         }
     }
 
+    private var files: SettingsFiles { SettingsFiles(host: host, profiles: profiles) }
+
     private var hits: [SettingsHit] {
         SettingsSearch.hits(for: search, in: SettingsSearch.entries(host: host, shortcuts: shortcuts))
     }
@@ -144,7 +146,7 @@ public struct SettingsView: View {
         switch pane {
         case .general:
             SettingsPage(title: String(localized: "General"), systemImage: "gearshape.fill", tint: .gray) {
-                GeneralSettingsView(controller: controller)
+                GeneralSettingsView(controller: controller, files: files)
             }
         case .appearance:
             SettingsPage(title: String(localized: "Appearance"), systemImage: "paintbrush.fill", tint: .blue) {
@@ -153,7 +155,7 @@ public struct SettingsView: View {
         case .profiles:
             SettingsPage(title: String(localized: "Profiles"), systemImage: "person.2.fill", tint: .green,
                          subtitle: String(localized: "Different features and looks for different moments.")) {
-                ProfilesView(profiles: profiles)
+                ProfilesView(profiles: profiles, files: files)
             }
         case .shortcuts:
             SettingsPage(title: String(localized: "Shortcuts"), systemImage: "command", tint: .orange,

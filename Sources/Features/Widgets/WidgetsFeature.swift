@@ -79,6 +79,19 @@ public final class WidgetsFeature: IslandFeature {
         }]
     }
 
+    public var backup: Data? { model.backup.isEmpty ? nil : try? JSONEncoder().encode(model.backup) }
+
+    /// After an import. Without network, it waits and tries again.
+    private func restore() async {
+        let key = SettingsBackup.pendingKey(descriptor.id)
+        while !Task.isCancelled, let data = UserDefaults.standard.data(forKey: key) {
+            let isDone = if let backup = try? JSONDecoder().decode(WidgetsBackup.self, from: data) {
+                await model.restore(backup) { [model] widget throws(GalleryFailure) in try await model.gallery.script(of: widget) }
+            } else { true }
+            if isDone { UserDefaults.standard.removeObject(forKey: key) } else { try? await Task.sleep(for: .seconds(60)) }
+        }
+    }
+
     public var settingsTexts: [LocalizedStringResource] { ["Discover", "From the community", "Write your own"] }
 
     public func makeHub(host: FeatureHost) -> AnyView? {
@@ -93,6 +106,8 @@ public final class WidgetsFeature: IslandFeature {
             context.present(activity)
             Feedback.play(.alert)
         }
+        let restoring = Task { await restore() }
+        defer { restoring.cancel() }
         desktop.start { context.openSettings(item: $0) }
         while !Task.isCancelled {
             model.scan()

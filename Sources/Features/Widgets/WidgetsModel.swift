@@ -59,7 +59,7 @@ final class WidgetsModel {
 
     let gallery = WidgetGallery()
     let images = WidgetImages()
-    private(set) var listed: [GalleryWidget]?
+    var listed: [GalleryWidget]?
     private(set) var library: Library
     /// The fingerprint of each script installed from the gallery, by file name.
     private(set) var installed: [String: String]

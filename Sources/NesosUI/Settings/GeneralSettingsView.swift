@@ -4,6 +4,7 @@ import SwiftUI
 
 struct GeneralSettingsView: View {
     let controller: IslandController
+    let files: SettingsFiles
 
     @AppStorage(IslandSettings.hoverDelayMilliseconds.key)
     private var hoverDelay = IslandSettings.hoverDelayMilliseconds.defaultValue
@@ -76,6 +77,7 @@ struct GeneralSettingsView: View {
                 }
                 Toggle("Sounds", isOn: $sounds)
             }
+            Section { BackupRow(files: files) }
         }
         .formStyle(.grouped)
         .onChange(of: hoverDelay, initial: true) { _, delay in
