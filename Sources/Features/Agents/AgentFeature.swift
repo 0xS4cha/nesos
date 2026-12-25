@@ -44,6 +44,8 @@ public final class AgentFeature: IslandFeature {
 
     public var isPageIdle: Bool { model.sessions.isEmpty }
 
+    public var settingsTexts: [LocalizedStringResource] { ["Connection", "Answer with the keyboard"] }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(AgentSettings(model: model))
     }

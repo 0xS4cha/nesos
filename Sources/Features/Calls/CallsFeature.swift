@@ -22,6 +22,8 @@ public final class CallsFeature: IslandFeature {
 
     public init() {}
 
+    public var settingsTexts: [LocalizedStringResource] { ["Only with a call app open"] }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(CallSettings())
     }

@@ -17,6 +17,10 @@ public final class LockScreenFeature: IslandFeature {
 
     public init() {}
 
+    public var settingsTexts: [LocalizedStringResource] {
+        ["Play a sound when unlocking", "Show a card on the lock screen", "Show the title of the event", "Pinned widget"]
+    }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(LockSettings())
     }

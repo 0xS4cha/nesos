@@ -18,6 +18,8 @@ public final class LocalAPIFeature: IslandFeature {
 
     public init() {}
 
+    public var settingsTexts: [LocalizedStringResource] { ["The nesos command"] }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(LocalAPISettings(model: model))
     }

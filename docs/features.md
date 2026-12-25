@@ -51,6 +51,8 @@ sets which feature wins the notch when several are live.
   ⌃⌥⌘ with N for the island, ← and → for pages, P for the next profile, T for the
   timer, M for the microphone, K to stay awake, C for the colour picker. Once the
   island is open from the keyboard, the arrow keys and Escape work alone.
+- **Search in Settings** (⌘F in its window): type "lyrics" or "brightness", and the pages that have
+  it are listed with the settings that match. Return opens the first one.
 - **Pages** (Settings › Pages): the order of the pages, and which ones show.
 - **Spaces**: the island stays still when you switch desktops and stays above
   full-screen apps. Turn on "Hide over full-screen videos" in Settings › General to

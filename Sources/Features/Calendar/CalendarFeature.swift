@@ -116,6 +116,8 @@ public final class CalendarFeature: IslandFeature {
         }]
     }
 
+    public var settingsTexts: [LocalizedStringResource] { ["Show the next event"] }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(CalendarSettings(model: model))
     }

@@ -32,6 +32,10 @@ public final class ToolboxFeature: IslandFeature {
         }]
     }
 
+    public var settingsTexts: [LocalizedStringResource] {
+        ["Stay awake", "Colour picker", "Copy colours as", "Clear Colour History", "Cleaning mode", "Cleaning lasts"]
+    }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(ToolboxSettings(picker: picker))
     }

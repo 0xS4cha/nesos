@@ -57,6 +57,8 @@ public final class MessagesFeature: IslandFeature {
         )]
     }
 
+    public var settingsTexts: [LocalizedStringResource] { ["Show the message text", "Messaging apps only"] }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(MessagesSettings())
     }

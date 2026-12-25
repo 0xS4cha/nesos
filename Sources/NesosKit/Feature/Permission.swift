@@ -2,7 +2,7 @@ import SwiftUI
 
 public struct Permission: Identifiable {
     public let id: String
-    public let title: LocalizedStringKey
+    public let title: LocalizedStringResource
     public let reason: LocalizedStringKey
     public let systemImage: String
     public let isGranted: @MainActor () -> Bool
@@ -10,7 +10,7 @@ public struct Permission: Identifiable {
 
     public init(
         id: String,
-        title: LocalizedStringKey,
+        title: LocalizedStringResource,
         reason: LocalizedStringKey,
         systemImage: String,
         isGranted: @escaping @MainActor () -> Bool,

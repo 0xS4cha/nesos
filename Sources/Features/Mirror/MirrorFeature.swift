@@ -26,6 +26,8 @@ public final class MirrorFeature: IslandFeature {
     }
 
     public func makeHomeWidget() -> AnyView? { AnyView(MirrorPage(model: model)) }
+    public var settingsTexts: [LocalizedStringResource] { ["Flip the picture, as in a mirror"] }
+
     public func makeSettingsView() -> AnyView? { AnyView(MirrorSettings()) }
 
     public var commands: [FeatureCommand] {

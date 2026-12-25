@@ -25,6 +25,8 @@ public final class AppVolumeFeature: IslandFeature {
 
     public var pageHeight: CGFloat? { model.pageHeight }
 
+    public var settingsTexts: [LocalizedStringResource] { ["Reset All"] }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(AppVolumeSettings(model: model))
     }

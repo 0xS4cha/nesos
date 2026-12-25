@@ -43,6 +43,8 @@ public final class BluetoothFeature: IslandFeature {
         }
     }
 
+    public var settingsTexts: [LocalizedStringResource] { ["Also show disconnections"] }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(BluetoothSettings())
     }

@@ -19,6 +19,8 @@ public final class UpdatesFeature: IslandFeature {
 
     public init() {}
 
+    public var settingsTexts: [LocalizedStringResource] { ["Check every day", "Check Now"] }
+
     public func makeSettingsView() -> AnyView? {
         AnyView(UpdatesSettings(model: model))
     }
