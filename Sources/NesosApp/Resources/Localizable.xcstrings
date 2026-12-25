@@ -345,6 +345,40 @@
         }
       }
     },
+    "%lld messages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Nachrichten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mensajes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld messages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld messaggi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mensagens"
+          }
+        }
+      }
+    },
     "%lld min": {
       "localizations": {
         "de": {
@@ -2012,6 +2046,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Todas são opcionais: um recurso sem permissão simplesmente fica quieto."
+          }
+        }
+      }
+    },
+    "All the last messages": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle letzten Nachrichten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos los últimos mensajes"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tous les derniers messages"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tutti gli ultimi messaggi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todas as últimas mensagens"
           }
         }
       }
@@ -18342,6 +18410,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "O teclado e o trackpad não fazem nada por enquanto."
+          }
+        }
+      }
+    },
+    "The last messages wait on a page of the island, grouped by conversation. They stay in memory: nothing is saved, and the page is gone while the Mac is locked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die letzten Nachrichten warten auf einer Seite der Insel, nach Unterhaltung gruppiert. Sie bleiben im Arbeitsspeicher: Nichts wird gesichert, und die Seite verschwindet, solange der Mac gesperrt ist."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los últimos mensajes esperan en una página de la isla, agrupados por conversación. Se quedan en la memoria: no se guarda nada, y la página desaparece mientras el Mac está bloqueado."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les derniers messages attendent sur une page de l’île, regroupés par conversation. Ils restent en mémoire : rien n’est enregistré, et la page disparaît quand le Mac est verrouillé."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli ultimi messaggi aspettano in una pagina dell’isola, raggruppati per conversazione. Restano in memoria: non viene salvato nulla, e la pagina sparisce mentre il Mac è bloccato."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As últimas mensagens esperam em uma página da ilha, agrupadas por conversa. Ficam na memória: nada é salvo, e a página some enquanto o Mac está bloqueado."
           }
         }
       }
