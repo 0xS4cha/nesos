@@ -8,6 +8,12 @@ public protocol KeyboardBorrower: NSWindow {
     func returnKeyboard()
 }
 
+public enum IslandKeyboard {
+    /// Once the typing led somewhere, the keyboard goes back to the app in front.
+    @MainActor
+    public static func giveBack() { (NSApplication.shared.keyWindow as? any KeyboardBorrower)?.returnKeyboard() }
+}
+
 /// A line to type in, for the open island. A usual `TextField` does not work there: the island never takes the
 /// keyboard from the app in front, unless its user clicks this field.
 public struct IslandTextField: NSViewRepresentable {
