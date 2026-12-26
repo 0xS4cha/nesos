@@ -13,6 +13,7 @@ public struct CompanionFigure: View {
     private let since: Date
     private let gesture: CompanionGesture?
     private let isPetted: Bool
+    private let isOnCall: Bool
     private let paint: CompanionPaint
     private let name: String
     private let showsName: Bool
@@ -23,13 +24,14 @@ public struct CompanionFigure: View {
     @Environment(\.companionOut) private var out
 
     public init(
-        mood: CompanionMood, since: Date, gesture: CompanionGesture? = nil, isPetted: Bool = false, paint: CompanionPaint, name: String, showsName: Bool = true,
+        mood: CompanionMood, since: Date, gesture: CompanionGesture? = nil, isPetted: Bool = false, isOnCall: Bool = false, paint: CompanionPaint, name: String, showsName: Bool = true,
         scale: CGFloat = 1, onlyEyes: Bool = false
     ) {
         self.mood = mood
         self.since = since
         self.gesture = gesture
         self.isPetted = isPetted
+        self.isOnCall = isOnCall
         self.paint = paint
         self.name = name
         self.showsName = showsName
@@ -39,7 +41,7 @@ public struct CompanionFigure: View {
 
     public var body: some View {
         CompanionCanvas(
-            mood: mood, since: since, gesture: gesture, isPetted: isPetted, out: out, paint: paint, name: name, tag: showsName ? name : "",
+            mood: mood, since: since, gesture: gesture, isPetted: isPetted, isOnCall: isOnCall, out: out, paint: paint, name: name, tag: showsName ? name : "",
             scale: scale, isStill: reduceMotion, stance: stance
         )
         .frame(width: Self.size.width * scale, height: Self.size.height * scale)
@@ -68,6 +70,7 @@ public struct CompanionInside: View {
     let since: Date
     let gesture: CompanionGesture?
     let isPetted: Bool
+    let isOnCall: Bool
     let paint: CompanionPaint
     let name: String
     let height: CGFloat
@@ -75,12 +78,13 @@ public struct CompanionInside: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
-        mood: CompanionMood, since: Date, gesture: CompanionGesture? = nil, isPetted: Bool = false, paint: CompanionPaint, name: String, height: CGFloat
+        mood: CompanionMood, since: Date, gesture: CompanionGesture? = nil, isPetted: Bool = false, isOnCall: Bool = false, paint: CompanionPaint, name: String, height: CGFloat
     ) {
         self.mood = mood
         self.since = since
         self.gesture = gesture
         self.isPetted = isPetted
+        self.isOnCall = isOnCall
         self.paint = paint
         self.name = name
         self.height = height
@@ -89,7 +93,7 @@ public struct CompanionInside: View {
     public var body: some View {
         let scale = height / Self.room
         CompanionCanvas(
-            mood: mood, since: since, gesture: gesture, isPetted: isPetted, out: 1, paint: paint, name: name, tag: "", scale: scale,
+            mood: mood, since: since, gesture: gesture, isPetted: isPetted, isOnCall: isOnCall, out: 1, paint: paint, name: name, tag: "", scale: scale,
             isStill: reduceMotion, stance: .inside
         )
         .frame(width: CompanionFigure.size.width * scale, height: height)
@@ -126,7 +130,7 @@ public struct CompanionSitter: View {
     public var body: some View {
         if sits, companion.canSit {
             CompanionCanvas(
-                mood: isAsleep ? .sleeping : .listening, since: .distantPast, gesture: nil, isPetted: false, out: 1, paint: paint, name: name,
+                mood: isAsleep ? .sleeping : .listening, since: .distantPast, gesture: nil, isPetted: false, isOnCall: false, out: 1, paint: paint, name: name,
                 tag: "", scale: Self.scale, isStill: reduceMotion, stance: .sitting
             )
             .frame(width: Self.size.width, height: Self.size.height)
@@ -143,6 +147,7 @@ private struct CompanionCanvas: NSViewRepresentable {
     let since: Date
     let gesture: CompanionGesture?
     let isPetted: Bool
+    let isOnCall: Bool
     let out: Double
     let paint: CompanionPaint
     let name: String
@@ -159,7 +164,7 @@ private struct CompanionCanvas: NSViewRepresentable {
         // Without motion, one telling moment of the mood.
         CompanionSketch(
             mood: mood, time: isStill ? 3.2 : max(Date.now.timeIntervalSince(since), 0), now: .now, gesture: isStill ? nil : gesture,
-            isPetted: isPetted, gaze: gaze,
+            isPetted: isPetted, isOnCall: isOnCall, gaze: gaze,
             out: out, stance: stance, paint: paint, tag: tag, shape: shape
         )
     }
@@ -395,6 +400,7 @@ nonisolated struct CompanionSketch {
     let now: Date
     var gesture: CompanionGesture?
     let isPetted: Bool
+    var isOnCall = false
     var gaze = CompanionGaze()
     var out = 1.0
     var stance = CompanionStance.hanging
@@ -415,6 +421,8 @@ nonisolated struct CompanionSketch {
         var eyeHeight: CGFloat = 1
         var gaze = CGPoint.zero
         var winks = false
+        /// How far the tongue hangs.
+        var tongue: CGFloat = 0
         /// How open the mouth is. It only has one to eat and to yawn.
         var mouth: CGFloat = 0
     }
@@ -491,6 +499,28 @@ nonisolated struct CompanionSketch {
         case .gulping:
             pose.eyes = .happy
             pose.squash = time < 0.5 ? 0.3 * CGFloat(sin(time * 2 * .pi)) : 0.1 * wave(3) * CGFloat(max(1 - time / 1.6, 0))
+        case .hungry:
+            // Its belly rumbles, and it looks up at the empty battery.
+            let rumble = max(wave(0.45), 0)
+            pose.squash = -0.09 + 0.025 * wave(9) * rumble
+            pose.x = 0.6 * wave(9) * rumble
+            pose.y = 2
+            pose.gaze = CGPoint(x: 0.7, y: -0.2)
+            pose.mouth = 0.42 + 0.1 * rumble
+        case .hot:
+            // Pants, its tongue out.
+            let breath = wave(1.7)
+            pose.squash = 0.1 + 0.06 * breath
+            pose.y = 2 + breath
+            pose.eyeHeight = 0.5
+            pose.mouth = 0.4 + 0.1 * breath
+            pose.tongue = 1 + 0.25 * breath
+        case .calling:
+            // Speaks, listens, nods.
+            let speaks = time.truncatingRemainder(dividingBy: 3) < 1.7
+            pose.mouth = speaks ? 0.18 + 0.22 * abs(wave(2.3)) : 0
+            pose.tilt = 0.07 * Double(wave(0.4))
+            if !speaks { pose.y += 1.8 * abs(wave(1.2)) }
         case .sleeping:
             if time < 2.2 {
                 let yawn = CGFloat(sin(min(time / 2.2, 1) * .pi))
@@ -513,6 +543,7 @@ nonisolated struct CompanionSketch {
         if isPetted {
             pose.eyes = .happy
             pose.mouth = 0
+            pose.tongue = 0
             pose.squash = 0.12 + 0.04 * wave(2.2)
         }
         return pose
@@ -630,6 +661,7 @@ nonisolated struct CompanionSketch {
             body.setAlpha(min(max(out * 2 - 0.8, 0), 1))
             if isPeek { body.translateBy(x: 0, y: 7) }
             face(body, pose, paint, isPeek: isPeek, opening: isPeek ? min(max(out * 1.6 - 0.6, 0.15), 1) : 1)
+            if !isPeek, isOnCall || mood == .calling { headset(body, pose) }
         }
         if out > 0.8, stance != .sitting { around(context, centre, isPeek: isPeek) }
     }
@@ -732,7 +764,35 @@ nonisolated struct CompanionSketch {
         if pose.mouth > 0.05 {
             let width = 6 + 5 * pose.mouth, height = 9 * pose.mouth
             context.fillRounded(CGRect(x: place.x * 0.6 - width / 2, y: 2, width: width, height: height), radius: 10, with: ink)
+            if pose.tongue > 0 {
+                let tongue = CGRect(x: place.x * 0.6 - 2.4, y: 1 + height * 0.6, width: 4.8, height: 5.5 * pose.tongue)
+                context.fillRounded(tongue, radius: 2.4, with: CGColor(srgbRed: 1, green: 0.42, blue: 0.5, alpha: 1))
+            }
         }
+    }
+
+    /// Light, so that it reads on the island and on every colour.
+    private func headset(_ context: CGContext, _ pose: Pose) {
+        let side = Self.radius * shape.width * (1 + pose.squash), top = Self.radius * (1 - pose.squash)
+        let light = CGColor(gray: 0.93, alpha: 1), dark = CGColor(gray: 0.28, alpha: 1)
+        context.setStrokeColor(light)
+        context.setLineWidth(2.4)
+        context.setLineCap(.round)
+        context.scoped { band in
+            band.scaleBy(x: side, y: top + 1.5)
+            band.addArc(center: .zero, radius: 1, startAngle: .pi * 1.02, endAngle: .pi * 1.98, clockwise: false)
+        }
+        context.strokePath()
+        for end in [-1.0, 1.0] {
+            context.fillRounded(CGRect(x: end * side - 3, y: -4.5, width: 6, height: 10), radius: 3, with: light)
+            context.fillRounded(CGRect(x: end * side - 1.2, y: -2, width: 2.4, height: 5), radius: 1.2, with: dark)
+        }
+        // The microphone, from the left ear to the mouth.
+        context.setLineWidth(1.6)
+        context.move(to: CGPoint(x: -side, y: 5))
+        context.addQuadCurve(to: CGPoint(x: -7.5, y: 9), control: CGPoint(x: -side + 1, y: 10.5))
+        context.strokePath()
+        context.fillRounded(CGRect(x: -9, y: 7.4, width: 4, height: 3.2), radius: 1.6, with: light)
     }
 
     // MARK: Around it
@@ -783,6 +843,34 @@ nonisolated struct CompanionSketch {
             context.setFillColor(NSColor.systemOrange.cgColor)
             context.fillEllipse(in: badge)
             context.write(label("?", size: 10.5, weight: .heavy), centredAt: CGPoint(x: badge.midX, y: badge.midY))
+        case .hungry:
+            // An empty battery, blinking.
+            let left = centre.x + (isPeek ? 20 : 11), top = centre.y + (isPeek ? 7 : -19)
+            context.scoped { battery in
+                battery.setAlpha(0.65 + 0.35 * Double(wave(0.8)))
+                battery.fillRounded(CGRect(x: left - 1.5, y: top - 1.5, width: 20, height: 12), radius: 4, with: .black)
+                battery.setStrokeColor(.white)
+                battery.setLineWidth(1.3)
+                battery.addPath(CGPath(roundedRect: CGRect(x: left, y: top, width: 15, height: 9), cornerWidth: 2.6, cornerHeight: 2.6, transform: nil))
+                battery.strokePath()
+                battery.fillRounded(CGRect(x: left + 15.7, y: top + 2.8, width: 1.6, height: 3.4), radius: 0.8, with: .white)
+                battery.fillRounded(CGRect(x: left + 1.8, y: top + 1.8, width: 3, height: 5.4), radius: 1.2, with: NSColor.systemRed.cgColor)
+            }
+        case .hot:
+            // Drops run down its sides.
+            for index in 0..<3 {
+                let part = (time / 1.5 + Double(index) / 3).truncatingRemainder(dividingBy: 1)
+                let end: CGFloat = index == 1 ? -1 : 1
+                let drop = CGPoint(x: centre.x + end * (14 + 6 * CGFloat(part) + CGFloat(index)), y: centre.y - 14 + 24 * CGFloat(part * part))
+                let path = CGMutablePath()
+                path.move(to: CGPoint(x: drop.x, y: drop.y - 4))
+                path.addQuadCurve(to: CGPoint(x: drop.x, y: drop.y + 2.6), control: CGPoint(x: drop.x + 4.4, y: drop.y + 2.6))
+                path.addQuadCurve(to: CGPoint(x: drop.x, y: drop.y - 4), control: CGPoint(x: drop.x - 4.4, y: drop.y + 2.6))
+                context.scoped { water in
+                    water.setAlpha(min(part * 6, (1 - part) * 3, 1))
+                    water.fill(path, with: CGColor(srgbRed: 0.45, green: 0.8, blue: 1, alpha: 1))
+                }
+            }
         case .sleeping where time > 2.2:
             rise(context, "z", from: CGPoint(x: centre.x + 22, y: centre.y + (isPeek ? 20 : 2)), color: .white)
         default:

@@ -25,6 +25,8 @@ public final class CompanionFeature: IslandFeature {
         if !Self.hasSaidHello.value, companion.react(.hello) { Self.hasSaidHello.value = true }
         while !Task.isCancelled {
             companion.check()
+            // From "serious" on, macOS itself slows the Mac down.
+            if ProcessInfo.processInfo.thermalState.rawValue >= ProcessInfo.ThermalState.serious.rawValue { companion.react(.hot) }
             try? await Task.sleep(for: .seconds(2))
         }
         companion.rest()
@@ -73,6 +75,9 @@ private struct CompanionHub: View {
         Scene(mood: { .cheering }, title: "Good news", systemImage: "party.popper.fill"),
         Scene(mood: { .hiding }, title: "Failed", systemImage: "eye.fill"),
         Scene(mood: { .eating }, title: "Files", systemImage: "doc.fill"),
+        Scene(mood: { .calling }, title: "On a call", systemImage: "phone.fill"),
+        Scene(mood: { .hungry }, title: "Low Battery", systemImage: "battery.25percent"),
+        Scene(mood: { .hot }, title: "The Mac is hot", systemImage: "thermometer.high"),
         Scene(mood: { .sleeping }, title: "Late at night", systemImage: "moon.zzz.fill"),
     ]
 

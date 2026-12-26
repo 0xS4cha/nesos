@@ -21,7 +21,9 @@ sets which feature wins the notch when several are live.
   shows itself for a few seconds when something happens. The island makes room for it
   beside the notch, on the side you choose, so it covers no window; it can also drip out under the notch, or only
   open its eyes in the edge. It bounces to music, jumps when a timer ends, hops when
-  Claude Code or Codex waits for you, cheers after a build and eats the files you drop. In the open
+  Claude Code or Codex waits for you, cheers after a build and eats the files you drop. It is hungry
+  when the battery is low, pants when the Mac is hot and puts its headset on for a call. Its eyes follow
+  the pointer, and it yawns, stretches, sneezes or winks as it likes, never the same way twice in a row. In the open
   player it sits on the progress bar, dancing or asleep. Rest the pointer just under the notch to see it, and stroke it.
   It can be black like the notch, keep its name to itself, or take the colour of the
   artwork or of a build; each name has its own shape. It stays hidden while the screen is
