@@ -21,7 +21,7 @@ public struct SettingsBackup {
         "feature.network.vpn", "feature.timer.lastMinutes", "feature.timer.sound", "feature.updates.automatic", "feature.lockScreen.sound",
         "feature.bluetooth.disconnections", "feature.toolbox.colorFormat", "feature.toolbox.cleaningSeconds", "feature.toolbox.awake",
         "feature.toolbox.picker", "feature.toolbox.cleaning", "feature.battery.lowThreshold", "feature.battery.fullCharge",
-        "feature.mirror.flips", "feature.clipboard.limit",
+        "feature.mirror.flips", "feature.clipboard.limit", "feature.clipboard.suggests",
         "feature.claude.announcesEnd", "feature.claude.shortcuts", "feature.codex.announcesEnd", "feature.codex.shortcuts",
     ])
 

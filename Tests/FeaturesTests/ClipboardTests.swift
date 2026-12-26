@@ -57,6 +57,35 @@ struct ClipboardTests {
         #expect(model.items.filter { !$0.isPinned }.count == ClipboardFeature.limit.value)
     }
 
+    @Test func aCopyThatIsOneThingHasItsAction() throws {
+        #expect(ClipAction(" https://www.nesos.dev/a?token=1\n")?.label == "nesos.dev", "nothing after the site")
+        #expect(ClipAction("www.apple.com")?.destination == URL(string: "https://www.apple.com"))
+        #expect(ClipAction("zoe@example.com") == .mail("zoe@example.com"))
+        #expect(ClipAction("zoe@example.com")?.destination?.absoluteString == "mailto:zoe@example.com")
+        let place = try #require(ClipAction("1 Infinite Loop, Cupertino, CA 95014"))
+        #expect(place.destination?.absoluteString.hasPrefix("maps://?q=1%20Infinite") == true)
+        for text in ["main.rs", "see https://apple.com", "file:///etc/hosts", "javascript:alert(1)", "ssh://a.b", "12", "", "#12", "#include", "https://"] {
+            #expect(ClipAction(text) == nil, "\(text)")
+        }
+    }
+
+    @Test func coloursAreReadAndWrittenInEachFormat() throws {
+        let color = try #require(ClipColor("#7c5cff"))
+        #expect(color.text(as: .hex) == "#7C5CFF" && color.text(as: .rgb) == "rgb(124, 92, 255)" && color.text(as: .hsl) == "hsl(252, 100%, 68%)")
+        #expect(ClipColor("rgb(124, 92, 255)")?.hex == "#7C5CFF" && ClipColor("rgba(124 92 255 / 50%)")?.hex == "#7C5CFF")
+        #expect(ClipColor("hsl(120, 100%, 25%)")?.hex == "#008000")
+        #expect(ClipColor("#fff")?.text(as: .hsl) == "hsl(0, 0%, 100%)")
+        for text in ["rgb(300, 0, 0)", "hsl(20, 200%, 1%)", "7c5cff", "#ggg", "rgb(1,2)"] { #expect(ClipColor(text) == nil, "\(text)") }
+    }
+
+    @Test func onlyWhatOthersCopyIsSuggested() throws {
+        let model = ClipboardModel()
+        copy("https://apple.com")
+        #expect(try #require(model.record(pasteboard)).action != nil)
+        copy("https://apple.com", extraType: "org.nspasteboard.ConcealedType")
+        #expect(model.record(pasteboard) == nil)
+    }
+
     @Test func searchForgivesCaseAccentsAndOrder() {
         let address = ClipItem(content: .text("12 rue des Lilas\n69003 Lyon, chez Zoé"))
         for search in ["", "lyon", "ZOE", "lyon rue", "  lilas "] { #expect(address.matches(search)) }
