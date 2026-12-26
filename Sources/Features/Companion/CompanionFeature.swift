@@ -80,7 +80,7 @@ private struct CompanionHub: View {
             stage.padding(.horizontal, 28).padding(.top, 14)
             Form {
                 Section {
-                    Toggle("Let it live in the island", isOn: Binding { isOn } set: { host.setEnabled(feature, $0) })
+                    Toggle("Let it live in the island", isOn: Binding { isOn } set: { host.setEnabled(feature, $0) }).findable("Let it live in the island")
                     if isOn {
                         LabeledContent("See it in the island") { Button("Say Hello", action: sayHello) }
                     }
@@ -89,11 +89,13 @@ private struct CompanionHub: View {
                         Text("Under the notch").tag(CompanionPlace.below.rawValue)
                         Text("Only its eyes").tag(CompanionPlace.eyes.rawValue)
                     }
+                    .findable("Where it shows")
                     if place == CompanionPlace.island.rawValue {
                         Picker("Side", selection: $side) {
                             Text("Left of the notch").tag(CompanionSide.left.rawValue)
                             Text("Right of the notch").tag(CompanionSide.right.rawValue)
                         }
+                        .findable("Side")
                     }
                 } footer: {
                     Text("It comes out for a few seconds, then goes back in. It hides while your screen is locked, recorded or shared.")
@@ -102,13 +104,14 @@ private struct CompanionHub: View {
                 }
                 Section {
                     CompanionNameField(name: $name)
-                    Toggle("Show its name when it says hello", isOn: $showsName)
+                    Toggle("Show its name when it says hello", isOn: $showsName).findable("Show its name when it says hello")
                     LabeledContent("Colour") { CompanionColorPicker(selection: $color) }
-                    Toggle("Sit on the progress bar of the player", isOn: $sits)
+                    Toggle("Sit on the progress bar of the player", isOn: $sits).findable("Sit on the progress bar of the player")
                     Toggle(isOn: $followsActivity) {
                         Text("Take the colour of the moment")
                         Text("The artwork while music plays, green or red after a build.")
                     }
+                    .findable("Take the colour of the moment")
                 } footer: {
                     Text("Its shape comes from its name.")
                         .font(.caption).foregroundStyle(.secondary)

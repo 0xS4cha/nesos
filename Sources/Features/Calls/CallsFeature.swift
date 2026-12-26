@@ -278,5 +278,6 @@ private struct CallSettings: View {
             Text("Only with a call app open")
             Text("Off: any use of the microphone counts as a call, such as a call in a browser.")
         }
+        .findable("Only with a call app open")
     }
 }

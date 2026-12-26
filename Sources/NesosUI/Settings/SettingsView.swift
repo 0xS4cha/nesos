@@ -28,6 +28,8 @@ public struct SettingsView: View {
     @State private var pane: SettingsPane? = .general
     @State private var search = ""
     @State private var isSearching = false
+    @State private var found: FoundSetting?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(host: FeatureHost, controller: IslandController, profiles: ProfileStore, shortcuts: ShortcutCenter) {
         self.init(host: host, controller: controller, profiles: profiles, shortcuts: shortcuts, pane: SettingsPane(name: ProcessInfo.processInfo.environment["NESOS_SETTINGS"]))
@@ -43,20 +45,30 @@ public struct SettingsView: View {
 
     public var body: some View {
         NavigationSplitView {
-            List(selection: $pane) {
+            List(selection: selection) {
                 if search.allSatisfy(\.isWhitespace) { sections } else { results }
             }
             .searchable(text: $search, isPresented: $isSearching, placement: .sidebar, prompt: Text("Search"))
-            .onSubmit(of: .search) { if let first = hits.first { pane = first.id } }
+            .onSubmit(of: .search) { if let first = hits.first { open(first) } }
             .background {
                 Button("Search") { isSearching = true }.keyboardShortcut("f").opacity(0).accessibilityHidden(true)
             }
             .navigationSplitViewColumnWidth(min: 240, ideal: 240, max: 280)
         } detail: {
-            ZStack {
-                detail(for: pane ?? .general)
-                    .id(pane)
-                    .transition(.asymmetric(insertion: .opacity, removal: .identity))
+            ScrollViewReader { proxy in
+                ZStack {
+                    detail(for: pane ?? .general)
+                        .id(pane)
+                        .transition(.asymmetric(insertion: .opacity, removal: .identity))
+                }
+                .environment(\.foundSetting, found)
+                .task(id: found) {
+                    guard let found else { return }
+                    // The page has to be laid out before it can scroll.
+                    try? await Task.sleep(for: .milliseconds(150))
+                    guard !Task.isCancelled else { return }
+                    withAnimation(reduceMotion ? nil : .smooth(duration: 0.3)) { proxy.scrollTo(found.name, anchor: .center) }
+                }
             }
             .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity, alignment: .top)
             .animation(.easeOut(duration: 0.12), value: pane)
@@ -64,7 +76,9 @@ public struct SettingsView: View {
         .frame(width: 820, height: 620)
         .toolbar(removing: .sidebarToggle)
         .onChange(of: host.settingsRequest, initial: true) { _, request in
-            if let request { pane = .feature(request.feature) }
+            guard let request else { return }
+            found = nil
+            pane = .feature(request.feature)
         }
     }
 
@@ -72,6 +86,24 @@ public struct SettingsView: View {
 
     private var hits: [SettingsHit] {
         SettingsSearch.hits(for: search, in: SettingsSearch.entries(host: host, shortcuts: shortcuts))
+    }
+
+    /// Choosing a page among the results also shows the setting that was found on it.
+    private var selection: Binding<SettingsPane?> {
+        Binding { pane } set: { new in
+            guard let new else { return }
+            if !search.allSatisfy(\.isWhitespace), let hit = hits.first(where: { $0.id == new }) {
+                open(hit)
+            } else {
+                found = nil
+                pane = new
+            }
+        }
+    }
+
+    private func open(_ hit: SettingsHit, line: String? = nil) {
+        found = (line ?? hit.setting).map { FoundSetting(SettingsSearch.row(of: $0)) }
+        pane = hit.id
     }
 
     @ViewBuilder
@@ -84,7 +116,14 @@ public struct SettingsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 SidebarRow(title: hit.entry.title, systemImage: hit.entry.systemImage, tint: hit.entry.tint, isSelected: pane == hit.id, isOff: hit.entry.isOff)
                 ForEach(hit.lines, id: \.self) { line in
-                    Text(verbatim: line).font(.caption).foregroundStyle(.secondary).lineLimit(2).padding(.leading, 31)
+                    Button { open(hit, line: line) } label: {
+                        Text(verbatim: line).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                            .multilineTextAlignment(.leading)
+                            .padding(.leading, 31)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
             .tag(hit.id)

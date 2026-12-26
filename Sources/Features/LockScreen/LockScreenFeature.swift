@@ -83,20 +83,21 @@ private struct LockSettings: View {
     @AppStorage(IslandSettings.showsEventTitlesWhenLocked.key) private var titles = IslandSettings.showsEventTitlesWhenLocked.defaultValue
 
     var body: some View {
-        Toggle("Play a sound when unlocking", isOn: $sound)
+        Toggle("Play a sound when unlocking", isOn: $sound).findable("Play a sound when unlocking")
         Toggle(isOn: $isOn) {
             Text("Show a card on the lock screen")
             Text("Above your password. Anyone in front of your Mac can see it. Messages, coding agents and builds never show.")
         }
+        .findable("Show a card on the lock screen")
         if isOn {
             Toggle("Music", isOn: shows("nowplaying"))
             Toggle("Timer", isOn: shows("timer"))
             Toggle("Calls", isOn: shows("calls"))
             Toggle("Next event", isOn: shows("calendar"))
             if shows("calendar").wrappedValue {
-                Toggle("Show the title of the event", isOn: $titles)
+                Toggle("Show the title of the event", isOn: $titles).findable("Show the title of the event")
             }
-            Toggle("Pinned widget", isOn: shows("widgets"))
+            Toggle("Pinned widget", isOn: shows("widgets")).findable("Pinned widget")
         }
     }
 

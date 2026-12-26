@@ -362,6 +362,7 @@ private struct CalendarSettings: View {
         Picker("Show the next event", selection: $lead) {
             ForEach([5, 10, 15, 30], id: \.self) { Text("\($0) min before").tag($0) }
         }
+        .findable("Show the next event")
         if model.access == .denied || model.access == .restricted {
             LabeledContent("Calendar access is off") {
                 Button("Open Privacy Settings") {

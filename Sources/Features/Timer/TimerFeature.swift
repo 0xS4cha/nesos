@@ -659,6 +659,7 @@ private struct TimerSettings: View {
         Picker("Sound", selection: $sound) {
             ForEach(["Glass", "Hero", "Ping", "Purr", "Submarine"], id: \.self) { Text($0).tag($0) }
         }
+        .findable("Sound")
         .onChange(of: sound) { _, name in NSSound(named: name)?.play() }
     }
 }

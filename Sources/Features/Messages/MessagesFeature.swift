@@ -342,11 +342,12 @@ private struct MessagesSettings: View {
     @AppStorage(MessagesFeature.messagingOnly.key) private var messagingOnly = MessagesFeature.messagingOnly.defaultValue
 
     var body: some View {
-        Toggle("Show the message text", isOn: $preview)
+        Toggle("Show the message text", isOn: $preview).findable("Show the message text")
         Toggle(isOn: $messagingOnly) {
             Text("Messaging apps only")
             Text("Off: every notification shows in the notch.")
         }
+        .findable("Messaging apps only")
         Text("The last messages wait on a page of the island, grouped by conversation. They stay in memory: nothing is saved, and the page is gone while the Mac is locked.")
             .font(.caption)
             .foregroundStyle(.secondary)

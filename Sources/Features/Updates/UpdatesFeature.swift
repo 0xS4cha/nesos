@@ -176,7 +176,7 @@ private struct UpdatesSettings: View {
     @AppStorage(UpdatesFeature.checksAutomatically.key) private var automatic = UpdatesFeature.checksAutomatically.defaultValue
 
     var body: some View {
-        Toggle("Check every day", isOn: $automatic)
+        Toggle("Check every day", isOn: $automatic).findable("Check every day")
         LabeledContent {
             if case .available = model.status {
                 Button("Update") { model.install() }
@@ -190,6 +190,7 @@ private struct UpdatesSettings: View {
             Text("Version \(UpdatesModel.currentVersion ?? "dev")")
             Text(statusText)
         }
+        .findable("Check Now")
         Text("Each update is signed, and Nesos refuses one that was changed on the way.")
             .font(.caption)
             .foregroundStyle(.secondary)

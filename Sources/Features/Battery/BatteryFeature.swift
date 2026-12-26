@@ -207,6 +207,7 @@ private struct BatterySettings: View {
         Picker("Low battery warning", selection: $threshold) {
             ForEach([10, 15, 20, 30], id: \.self) { Text("\($0)%").tag($0) }
         }
-        Toggle("Tell me when fully charged", isOn: $fullCharge)
+        .findable("Low battery warning")
+        Toggle("Tell me when fully charged", isOn: $fullCharge).findable("Tell me when fully charged")
     }
 }

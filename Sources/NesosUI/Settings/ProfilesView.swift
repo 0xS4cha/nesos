@@ -42,6 +42,7 @@ struct ProfilesView: View {
                     Text("New profile")
                     Text("Starts as a copy of the active one. Presentation turns off what an audience should not see.")
                 }
+                .findable("New profile")
                 if !canReadFocus {
                     LabeledContent {
                         Button("Open Privacy Settings") { Permission.openPrivacySettings("Privacy_AllFiles") }
@@ -49,6 +50,7 @@ struct ProfilesView: View {
                         Text("Follow the Focus of the Mac")
                         Text("Needs Full Disk Access: macOS keeps the current Focus in a protected file.")
                     }
+                    .findable("Follow the Focus of the Mac")
                 }
             }
         }

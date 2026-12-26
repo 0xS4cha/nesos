@@ -17,6 +17,7 @@ struct BackupRow: View {
             Text("Back up the settings")
             Text("A file for another Mac: your choices, profiles, shortcuts and the options of your widgets. Secret keys, pinned texts, the shelf and the teleprompter's text stay here.")
         }
+        .findable("Back up the settings")
     }
 }
 

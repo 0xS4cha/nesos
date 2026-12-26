@@ -58,6 +58,7 @@ struct ShortcutsView: View {
                 Text("Its feature is off.")
             }
         }
+        .findable(name: command.title)
     }
 
     private func recordButton(_ id: String, title: Text) -> some View {

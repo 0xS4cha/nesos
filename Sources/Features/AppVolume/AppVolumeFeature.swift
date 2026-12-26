@@ -280,5 +280,6 @@ private struct AppVolumeSettings: View {
             Text("Apps set to 100% play untouched.")
             Text("The first change asks for permission to record system audio: Nesos only scales the sound and sends it straight back to your speakers.")
         }
+        .findable("Reset All")
     }
 }

@@ -20,6 +20,12 @@ struct SettingsSearchTests {
         #expect(hits.map(\.id) == [.feature("player")] && hits[0].lines == ["Afficher les paroles"])
     }
 
+    @Test func theSettingFoundIsShownUnlessThePageIsWhatWasSearched() {
+        #expect(SettingsSearch.hits(for: "paroles", in: entries)[0].setting == "Afficher les paroles")
+        #expect(SettingsSearch.hits(for: "luminosite", in: entries).map(\.setting) == [nil, "Volume et luminosité"])
+        #expect(SettingsSearch.hits(for: "lecture pochette", in: entries)[0].setting == nil)
+    }
+
     @Test func namesComeBeforeSettings() {
         #expect(panes("luminosite") == [.feature("brightness"), .appearance])
         #expect(panes("ECRAN") == [.appearance])
@@ -37,12 +43,16 @@ struct SettingsSearchTests {
         let sources = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Sources").standardized
         let files = try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil)).compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
         let codes = try Dictionary(grouping: files, by: { $0.deletingLastPathComponent() }).mapValues { try $0.map { try String(contentsOf: $0, encoding: .utf8) }.joined() }
+        let parts = await Dictionary(uniqueKeysWithValues: SettingsSearch.parts.map { ($0.text.key, $0.row.key) })
         var checked = 0
         for (folder, code) in codes {
+            // "Discover" is a tab of the widgets, not a row.
+            let rows = code.matches(of: /\.findable\("([^"]+)"\)/).map { String($0.output.1) }
             for list in code.matches(of: /settingsTexts: \[LocalizedStringResource\] \{\s*\[([^\]]+)\]|texts: texts\(([^)]+)\)/) {
                 for text in (list.1 ?? list.2 ?? "").matches(of: /"[^"]+"/) {
-                    let uses = code.components(separatedBy: text.output).count - 1
-                    #expect(uses > 1, "\(folder.lastPathComponent) has no setting named \(text.output)")
+                    let name = text.output.dropFirst().dropLast()
+                    let isFindable = name == "Discover" || rows.contains(parts[String(name)] ?? String(name))
+                    #expect(isFindable, "\(folder.lastPathComponent) has no row .findable(\(text.output))")
                     checked += 1
                 }
             }

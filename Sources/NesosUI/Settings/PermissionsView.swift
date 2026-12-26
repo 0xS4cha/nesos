@@ -21,6 +21,7 @@ public struct PermissionsView: View {
                 ForEach(host.permissions) { permission in
                     PermissionRow(permission: permission, isGranted: permission.isGranted())
                         .id("\(permission.id)-\(tick)")
+                        .findable(name: String(localized: permission.title))
                 }
             } footer: {
                 Text("All are optional: a feature without its permission simply stays quiet.")

@@ -123,6 +123,7 @@ private struct AgentSettings: View {
             }
             if let failure { Text(verbatim: failure).foregroundStyle(.red) }
         }
+        .findable("Connection")
         .onAppear { connection = hooks.status }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             connection = hooks.status
@@ -149,6 +150,7 @@ private struct AgentSettings: View {
             Text("Answer with the keyboard")
             Text("\(AnswerShortcuts.allow) allows and \(AnswerShortcuts.deny) denies, only while the question is on screen.")
         }
+        .findable("Answer with the keyboard")
         Text("Your prompts and the replies of \(agent.shortName) never reach the island, only the name of the folder and what needs your answer.")
             .font(.caption)
             .foregroundStyle(.secondary)
