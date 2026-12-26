@@ -114,7 +114,7 @@ track are sent there. Turn "Show synced lyrics" off to stop it.
 | Feature | What it does | Permission |
 |---|---|---|
 | Downloads & AirDrop | progress, speed and time left of files arriving in Downloads, then a preview to drag, Open and Show in Finder | none |
-| Shelf & AirDrop | drag files onto the notch to keep them, drag them out later, AirDrop them | none |
+| Shelf & AirDrop | drag files onto the notch to keep them, drag them out later, AirDrop them. Point at one to compress it, convert a picture to JPEG, PNG or HEIC, or make it lighter (2560 pixels at most): the new file goes beside the original, which stays as it is. New pictures do not carry the place where the photo was taken | none |
 | Screenshots | new screenshots and recordings: copy, show in Finder, AirDrop, delete, drag away | none |
 | Clipboard | the last copied texts, images and files; click to copy again, pin to keep. From four items on, a search: click it, type, and Return copies the first result and gives the keyboard back. A copied link, email or postal address offers to open it for a few seconds, a colour shows itself and can be copied as hex, RGB or HSL | none |
 
