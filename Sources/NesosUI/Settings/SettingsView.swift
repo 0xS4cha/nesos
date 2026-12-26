@@ -78,7 +78,9 @@ public struct SettingsView: View {
         .onChange(of: host.settingsRequest, initial: true) { _, request in
             guard let request else { return }
             found = nil
-            pane = .feature(request.feature)
+            pane = SettingsPane(name: request.feature.rawValue)
+            // The widgets still have to find the item. Otherwise the same request must work again later.
+            if request.item == nil { host.settingsRequest = nil }
         }
     }
 

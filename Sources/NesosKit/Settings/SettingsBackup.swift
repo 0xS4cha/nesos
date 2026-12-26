@@ -30,7 +30,7 @@ public struct SettingsBackup {
         // Private: texts, files and colours the user keeps.
         "feature.clipboard.pinned", "feature.shelf.items", "feature.teleprompter.script", "feature.toolbox.colors",
         // This Mac: its screens, its camera, what it has already shown.
-        "island.display", "island.notchHeightOffset", "island.notchWidthOffset", "feature.mirror.camera", "app.onboardingRevision",
+        "island.display", "island.notchHeightOffset", "island.notchWidthOffset", "feature.mirror.camera", "app.onboardingRevision", "feature.updates.seenVersion",
         "feature.companion.hasSaidHello", "feature.claude.hasCalled", "feature.codex.hasCalled", "profiles.return", "profiles.automatic",
         // Written by `ProfileStore` and by the widgets themselves, see `IslandFeature.backup`.
         "profiles.list", "profiles.active", "feature.widgets.active", "feature.widgets.installed", "feature.widgets.library",

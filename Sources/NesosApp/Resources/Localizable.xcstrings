@@ -1132,6 +1132,40 @@
         }
       }
     },
+    "A handier shelf": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine praktischere Ablage"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un estante más útil"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une étagère plus utile"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un ripiano più utile"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma prateleira mais útil"
+          }
+        }
+      }
+    },
     "A little blob that lives in the island and comes out when something happens.": {
       "localizations": {
         "de": {
@@ -1234,6 +1268,40 @@
         }
       }
     },
+    "A livelier companion": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein lebendigerer Begleiter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un compañero más vivo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un compagnon plus vivant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un compagno più vivace"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um companheiro mais vivo"
+          }
+        }
+      }
+    },
     "A new version is available.": {
       "localizations": {
         "de": {
@@ -1264,6 +1332,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Há uma nova versão disponível."
+          }
+        }
+      }
+    },
+    "A profile can turn on at set hours, or as soon as you plug in a display.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Profil kann sich zu festen Zeiten einschalten oder sobald du einen Bildschirm anschließt."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un perfil puede activarse a ciertas horas o en cuanto conectas una pantalla."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un profil peut s’activer à certaines heures, ou dès que tu branches un écran."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un profilo può attivarsi a orari fissi, o appena colleghi uno schermo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um perfil pode se ativar em horários definidos ou assim que você conecta um monitor."
           }
         }
       }
@@ -5690,6 +5792,40 @@
         }
       }
     },
+    "Copy a link or an address to open it from the island, or a colour to see it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopiere einen Link oder eine Adresse und öffne sie aus der Insel, oder eine Farbe, um sie zu sehen."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia un enlace o una dirección para abrirlos desde la isla, o un color para verlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copie un lien ou une adresse pour l’ouvrir depuis l’île, ou une couleur pour la voir."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia un link o un indirizzo per aprirlo dall’isola, o un colore per vederlo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copie um link ou um endereço para abri-lo pela ilha, ou uma cor para vê-la."
+          }
+        }
+      }
+    },
     "Copy colours as": {
       "localizations": {
         "de": {
@@ -5720,6 +5856,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copiar cores como"
+          }
+        }
+      }
+    },
+    "Copy, then act": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopieren, dann handeln"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia y actúa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copie, puis agis"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copia, poi agisci"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copie e aja"
           }
         }
       }
@@ -9737,6 +9907,40 @@
         }
       }
     },
+    "It follows the pointer with its eyes, has gestures of its own, and gets hungry with your battery.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er folgt dem Zeiger mit den Augen, hat eigene Gesten und wird hungrig, wenn dein Akku leer wird."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigue el puntero con la mirada, tiene gestos propios y le entra hambre cuando baja tu batería."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il suit le pointeur des yeux, a ses propres gestes, et a faim quand ta batterie baisse."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segue il puntatore con gli occhi, ha gesti tutti suoi e ha fame quando la batteria si scarica."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ele segue o ponteiro com os olhos, tem gestos próprios e fica com fome quando a bateria baixa."
+          }
+        }
+      }
+    },
     "Its feature is off.": {
       "localizations": {
         "de": {
@@ -12187,6 +12391,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Novo perfil"
+          }
+        }
+      }
+    },
+    "Next": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivant"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanti"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próxima"
           }
         }
       }
@@ -15286,6 +15524,40 @@
         }
       }
     },
+    "Point at a file on the shelf to compress it, convert it or make it lighter.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeige auf eine Datei in der Ablage, um sie zu komprimieren, umzuwandeln oder zu verkleinern."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Señala un archivo del estante para comprimirlo, convertirlo o aligerarlo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pointe un fichier de l’étagère pour le compresser, le convertir ou l’alléger."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punta un file sul ripiano per comprimerlo, convertirlo o alleggerirlo."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aponte para um arquivo na prateleira para comprimi-lo, convertê-lo ou deixá-lo mais leve."
+          }
+        }
+      }
+    },
     "Position": {
       "localizations": {
         "de": {
@@ -15588,6 +15860,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Perfis"
+          }
+        }
+      }
+    },
+    "Profiles on their own": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profile von selbst"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfiles que van solos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des profils tout seuls"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profili che fanno da soli"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfis que agem sozinhos"
           }
         }
       }
@@ -16986,6 +17292,40 @@
         }
       }
     },
+    "Search in Settings now takes you to the setting itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Suche in den Einstellungen führt dich jetzt direkt zur Einstellung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La búsqueda de Ajustes ahora te lleva al ajuste mismo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La recherche des réglages t’emmène maintenant au réglage lui-même."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ricerca nelle impostazioni ora ti porta all’impostazione stessa."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A busca nos Ajustes agora leva você ao próprio ajuste."
+          }
+        }
+      }
+    },
     "See What Changes": {
       "localizations": {
         "de": {
@@ -17186,6 +17526,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajustes"
+          }
+        }
+      }
+    },
+    "Settings you can find": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen, die man findet"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes fáciles de encontrar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des réglages faciles à trouver"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni facili da trovare"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes fáceis de encontrar"
           }
         }
       }
@@ -22049,6 +22423,74 @@
           "stringUnit": {
             "state": "translated",
             "value": "O que você copia aparece aqui"
+          }
+        }
+      }
+    },
+    "What’s New": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuigkeiten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novedades"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouveautés"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novità"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novidades"
+          }
+        }
+      }
+    },
+    "What’s new in Nesos": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu in Nesos"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novedades de Nesos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les nouveautés de Nesos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le novità di Nesos"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novidades do Nesos"
           }
         }
       }

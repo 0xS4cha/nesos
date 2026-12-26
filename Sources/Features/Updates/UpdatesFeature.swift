@@ -16,24 +16,31 @@ public final class UpdatesFeature: IslandFeature {
     static let checksAutomatically = Setting.feature("updates", "automatic", default: true)
 
     private let model = UpdatesModel()
+    private let news = NewsModel()
 
     public init() {}
 
-    public var settingsTexts: [LocalizedStringResource] { ["Check every day", "Check Now"] }
+    public var settingsTexts: [LocalizedStringResource] { ["Check every day", "Check Now", "What’s new in Nesos"] }
 
     public func makeSettingsView() -> AnyView? {
-        AnyView(UpdatesSettings(model: model))
+        AnyView(UpdatesSettings(model: model, news: news))
     }
 
     public func run(in context: IslandContext) async {
         model.context = context
+        news.context = context
         model.start()
-        try? await Task.sleep(for: .seconds(10))
+        // The island comes first. A new user has the welcome window instead.
+        let isNewUser = IslandSettings.onboardingRevision.value == 0
+        try? await Task.sleep(for: .seconds(2))
+        if !Task.isCancelled { news.start(version: UpdatesModel.currentVersion, isNewUser: isNewUser) }
+        try? await Task.sleep(for: .seconds(8))
         while !Task.isCancelled {
             if Self.checksAutomatically.value { model.check(manual: false) }
             try? await Task.sleep(for: .seconds(24 * 60 * 60))
         }
         model.later()
+        news.context = nil
     }
 }
 
@@ -173,6 +180,7 @@ private extension UpdatesModel {
 
 private struct UpdatesSettings: View {
     let model: UpdatesModel
+    let news: NewsModel
     @AppStorage(UpdatesFeature.checksAutomatically.key) private var automatic = UpdatesFeature.checksAutomatically.defaultValue
 
     var body: some View {
@@ -191,6 +199,11 @@ private struct UpdatesSettings: View {
             Text(statusText)
         }
         .findable("Check Now")
+        let latest = Novelty.latest(in: UpdatesModel.currentVersion ?? "")
+        LabeledContent("What’s new in Nesos") {
+            Button("Show") { news.show(latest) }.disabled(latest.isEmpty || news.context == nil)
+        }
+        .findable("What’s new in Nesos")
         Text("Each update is signed, and Nesos refuses one that was changed on the way.")
             .font(.caption)
             .foregroundStyle(.secondary)
