@@ -65,7 +65,7 @@ enum SettingsSearch {
             ),
             SettingsEntry(
                 id: .profiles, title: String(localized: "Profiles"), systemImage: "person.2.fill", tint: .green,
-                summary: String(localized: "Different features and looks for different moments."), texts: texts("New profile", "Follow the Focus of the Mac")
+                summary: String(localized: "Different features and looks for different moments."), texts: texts("New profile", "Automatic profiles", "Follow the Focus of the Mac")
             ),
             SettingsEntry(
                 id: .shortcuts, title: String(localized: "Shortcuts"), systemImage: "command", tint: .orange,

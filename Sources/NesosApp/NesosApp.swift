@@ -78,6 +78,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) lazy var profiles = ProfileStore(host: host)
     private lazy var shortcuts = ShortcutCenter(controller: controller, host: host, profiles: profiles)
     private var focusWatch: Task<Void, Never>?
+    private var profileWatch: Task<Void, Never>?
+    /// Nil until macOS has said which Focus is on, if any.
+    private var focus: String??
     private lazy var window = IslandWindowController(controller: controller, host: host)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -89,6 +92,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         shortcuts.start()
         profiles.didSwitch = { [controller] in controller.present(.profile($0), from: "profiles") }
         focusWatch = Task { await followFocus() }
+        profileWatch = Task { await followConditions() }
         if ProcessInfo.processInfo.environment["NESOS_EXPANDED"] != nil {
             controller.expand()
         }
@@ -115,10 +119,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func followFocus() async {
         while !Task.isCancelled {
             if profiles.usesFocus, FocusMonitor.isReadable {
-                for await mode in FocusMonitor.updates() { profiles.focusChanged(to: mode?.identifier) }
+                for await mode in FocusMonitor.updates() {
+                    focus = .some(mode?.identifier)
+                    followNow(hasExternalDisplay: ExternalDisplay.isConnected)
+                }
             }
+            focus = nil
             try? await Task.sleep(for: .seconds(5))
         }
+    }
+
+    /// The hours and the displays. A display that comes and goes, as when the Mac wakes up, must stay a moment to count.
+    private func followConditions() async {
+        var hadDisplay = ExternalDisplay.isConnected
+        while !Task.isCancelled {
+            let hasDisplay = ExternalDisplay.isConnected
+            if hasDisplay == hadDisplay { followNow(hasExternalDisplay: hasDisplay) }
+            hadDisplay = hasDisplay
+            try? await Task.sleep(for: .seconds(2))
+        }
+    }
+
+    private func followNow(hasExternalDisplay: Bool) {
+        // Without the Focus it waits for, a profile would leave at each start, then come back.
+        if profiles.usesFocus, FocusMonitor.isReadable, focus == nil { return }
+        profiles.follow(ProfileConditions(focus: focus ?? nil, hasExternalDisplay: hasExternalDisplay))
     }
 
     private var onboardingWindow: NSWindow?
@@ -173,6 +198,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         focusWatch?.cancel()
+        profileWatch?.cancel()
         host.stopAll()
         window.hide()
     }

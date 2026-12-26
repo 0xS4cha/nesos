@@ -7,6 +7,10 @@ nonisolated public struct Profile: Codable, Identifiable, Equatable, Sendable {
     public var symbol: String
     /// The identifier of the macOS Focus that turns this profile on.
     public var focus: String?
+    /// The hours when it turns on by itself.
+    public var schedule: ProfileSchedule?
+    /// Whether an external display turns it on. Nil in the lists of older versions.
+    public var usesDisplay: Bool?
     var enabled: [String]
     var disabled: [String]
     var settings: [String: String]
@@ -16,6 +20,7 @@ nonisolated public struct Profile: Codable, Identifiable, Equatable, Sendable {
     var cleaned: Profile {
         var copy = self
         copy.name = String(name.prefix(30))
+        copy.schedule = schedule?.cleaned
         copy.settings = settings.filter { ProfileStore.scoped.contains($0.key) }
         return copy
     }
@@ -63,11 +68,11 @@ public final class ProfileStore {
 
     @ObservationIgnored private let host: FeatureHost
     @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private var lastFocus: String??
 
     private static let listKey = "profiles.list"
     private static let activeKey = "profiles.active"
     private static let returnKey = "profiles.return"
+    private static let automaticKey = "profiles.automatic"
 
     static let scoped = [
         IslandSettings.featureOrder, IslandSettings.pageOrder, IslandSettings.hiddenPages, IslandSettings.shownPages,
@@ -132,9 +137,13 @@ public final class ProfileStore {
     public func update(_ id: String, _ edit: (inout Profile) -> Void) {
         guard let index = profiles.firstIndex(where: { $0.id == id }) else { return }
         edit(&profiles[index])
-        // One Focus turns on one profile.
+        // A Focus turns on one profile.
         if let focus = profiles[index].focus {
             for other in profiles.indices where other != index && profiles[other].focus == focus { profiles[other].focus = nil }
+        }
+        // And so does the display. Hours can meet: the first of the list has them.
+        if profiles[index].usesDisplay == true {
+            for other in profiles.indices where other != index { profiles[other].usesDisplay = nil }
         }
         save()
     }
@@ -147,12 +156,21 @@ public final class ProfileStore {
         save()
     }
 
-    /// Follows the Focus until it ends, then goes back, unless another profile was chosen by hand meanwhile.
-    public func focusChanged(to focus: String?) {
-        // The first answer always counts: the Focus may have changed while Nesos was closed.
-        if let lastFocus, focus == lastFocus { return }
-        lastFocus = .some(focus)
-        if let focus, let target = profiles.first(where: { $0.focus == focus }) {
+    /// The profile called for: by the display first, then by the Focus, then by the hours.
+    func wanted(in conditions: ProfileConditions) -> Profile? {
+        if conditions.hasExternalDisplay, let found = profiles.first(where: { $0.usesDisplay == true }) { return found }
+        if let focus = conditions.focus, let found = profiles.first(where: { $0.focus == focus }) { return found }
+        return profiles.first { $0.schedule?.contains(conditions.date) == true }
+    }
+
+    /// Turns on the profile called for, and goes back when nothing calls any more. A profile chosen by hand meanwhile stays:
+    /// only a change of what is called for counts, even across a restart.
+    public func follow(_ conditions: ProfileConditions) {
+        let target = wanted(in: conditions)
+        let isFirst = defaults.object(forKey: Self.automaticKey) == nil
+        guard isFirst || (target?.id ?? "") != defaults.string(forKey: Self.automaticKey) else { return }
+        defaults.set(target?.id ?? "", forKey: Self.automaticKey)
+        if let target {
             guard target.id != activeID else { return }
             if returnTo == nil { returnTo = activeID }
             change(to: target.id)
@@ -162,7 +180,7 @@ public final class ProfileStore {
         }
     }
 
-    /// Kept on disk: the Focus may end after a restart.
+    /// Kept on disk: what called for a profile may end after a restart.
     private var returnTo: String? {
         get { defaults.string(forKey: Self.returnKey) }
         set { defaults.set(newValue, forKey: Self.returnKey) }

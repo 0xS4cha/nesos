@@ -46,7 +46,9 @@ sets which feature wins the notch when several are live.
   open island; fine-tuning to your notch; which display.
 - **Profiles** (Settings › Profiles): each one keeps its own features, priority,
   pages, blocks, look, header and level style. Switch from the menu bar icon, a shortcut,
-  or with a macOS Focus: the profile comes with it and leaves with it. Reading the
+  or let each turn on by itself: at set hours, with an external display, or with a macOS Focus.
+  The display goes first, then the Focus, then the hours, and the profile you had comes back
+  afterwards. One you choose yourself stays until the next change. Reading the
   Focus needs Full Disk Access. Size, display and the settings inside each
   feature are shared by all profiles.
 - **Shortcuts** (Settings › Shortcuts): none is set at first. "Use Suggested" sets
