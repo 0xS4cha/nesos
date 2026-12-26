@@ -20,6 +20,7 @@ public final class ShelfFeature: IslandFeature {
 
     public func run(in context: IslandContext) async {
         self.context = context
+        model.didFinish = { context.present(.finished($0)) }
         await untilCancelled()
         self.context = nil
     }
@@ -57,6 +58,25 @@ public final class ShelfFeature: IslandFeature {
     }
 }
 
+private extension IslandActivity {
+    static func finished(_ outcome: ShelfModel.Outcome) -> Self {
+        let isDone = if case .made = outcome { true } else { false }
+        let tint: Color = isDone ? .green : .orange
+        return IslandActivity(key: "made", priority: .critical, lifetime: .transient(.seconds(3)), accent: tint, compactWidth: 110) {
+            Image(systemName: isDone ? "checkmark.circle.fill" : "exclamationmark.triangle.fill").foregroundStyle(tint)
+        } trailing: {
+            switch outcome {
+            case .made(.zip, _): Text("Compressed")
+            case .made(.convert(let format), _): Text(verbatim: format.name)
+            case .made(.lighten, let saved): Text(verbatim: "−" + (saved ?? 0).formatted(.percent.precision(.fractionLength(0))))
+            case .alreadyLight: Text("Already light")
+            case .failed: Text("Not possible")
+            }
+        }
+        .arriving(with: isDone ? nil : .shake)
+    }
+}
+
 private struct ShelfView: View {
     let model: ShelfModel
 
@@ -77,13 +97,17 @@ private struct ShelfView: View {
         } else {
             HStack(spacing: 12) {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
+                    HStack(alignment: .top, spacing: 10) {
                         ForEach(model.items, id: \.self) { url in
-                            FileTile(url: url) { model.remove(url) }
+                            FileTile(url: url, model: model)
                         }
                     }
                 }
-                VStack(spacing: 8) {
+                VStack(spacing: 6) {
+                    ShelfButton(systemImage: "doc.zipper", help: "Compress all") {
+                        Task { await model.make(.zip, of: model.items) }
+                    }
+                    .disabled(!model.busy.isEmpty)
                     ShelfButton(systemImage: AirDrop.systemImage, help: "AirDrop all") {
                         AirDrop.share(model.items)
                     }
@@ -98,13 +122,17 @@ private struct ShelfView: View {
 
 private struct FileTile: View {
     let url: URL
-    let remove: () -> Void
+    let model: ShelfModel
+    @State private var isHovering = false
 
     var body: some View {
+        let isBusy = model.busy.contains(url)
         VStack(spacing: 6) {
             Image(nsImage: NSWorkspace.shared.icon(forFile: url.path))
                 .resizable()
                 .frame(width: 48, height: 48)
+                .opacity(isBusy ? 0.35 : 1)
+                .overlay { if isBusy { ProgressView().controlSize(.small) } }
             Text(url.lastPathComponent)
                 .font(.system(size: 11, weight: .medium))
                 .lineLimit(2)
@@ -112,7 +140,24 @@ private struct FileTile: View {
                 .frame(width: 76)
         }
         .padding(6)
+        .overlay(alignment: .topTrailing) {
+            if isHovering, !isBusy {
+                Menu { work } label: {
+                    Image(systemName: "wand.and.stars")
+                        .font(.system(size: 11, weight: .bold))
+                        .frame(width: 24, height: 24)
+                        .background(.surface(.raised), in: .circle)
+                        .contentShape(.circle)
+                }
+                .menuStyle(.button)
+                .buttonStyle(.plain)
+                .menuIndicator(.hidden)
+                .fixedSize()
+                .help("Compress or convert")
+            }
+        }
         .contentShape(.rect)
+        .onHover { isHovering = $0 }
         .draggable(url)
         .onTapGesture(count: 2) { NSWorkspace.shared.open(url) }
         .contextMenu {
@@ -120,9 +165,24 @@ private struct FileTile: View {
             Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
             Button("AirDrop") { AirDrop.share([url]) }
             Divider()
-            Button("Remove from Shelf", role: .destructive, action: remove)
+            work.disabled(isBusy)
+            Divider()
+            Button("Remove from Shelf", role: .destructive) { model.remove(url) }
         }
         .help(url.path)
+    }
+
+    @ViewBuilder
+    private var work: some View {
+        if FileWork.isPicture(url) { Button("Make Lighter", systemImage: "arrow.down.right.and.arrow.up.left") { make(.lighten) } }
+        ForEach(FileWork.formats(for: url), id: \.self) { format in
+            Button("Convert to \(format.name)", systemImage: "photo") { make(.convert(format)) }
+        }
+        Button("Compress", systemImage: "doc.zipper") { make(.zip) }
+    }
+
+    private func make(_ work: ShelfModel.Work) {
+        Task { await model.make(work, of: [url]) }
     }
 }
 
