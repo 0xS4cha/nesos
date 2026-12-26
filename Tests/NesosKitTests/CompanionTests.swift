@@ -165,6 +165,43 @@ struct CompanionTests {
         clock.finish()
     }
 
+    @Test func keepsItsHeadsetForTheWholeCall() async {
+        let call = ActivityID(feature: "calls", key: "call")
+        wake()
+        companion.feel(.calling, about: call)
+        #expect(companion.isOut && companion.mood == .calling && companion.isOnCall)
+        await clock.pass(10)
+        #expect(!companion.isOut)
+        companion.react(.cheering)
+        #expect(companion.isOnCall && companion.mood == .cheering)
+        companion.forget(call)
+        #expect(!companion.isOnCall)
+        clock.finish()
+    }
+
+    @Test func aHotMacIsNotSaidAgainAndAgain() async {
+        wake()
+        #expect(companion.react(.hot))
+        await clock.pass(60)
+        #expect(!companion.react(.hot))
+        await clock.pass(1800)
+        #expect(companion.react(.hot))
+        clock.finish()
+    }
+
+    @Test func pluggingInFeedsIt() async {
+        let low = ActivityID(feature: "battery", key: "low"), power = ActivityID(feature: "battery", key: "power")
+        wake()
+        companion.feel(.hungry, about: low)
+        #expect(companion.mood == .hungry)
+        companion.feel(.gulping, about: power)
+        companion.forget(low)
+        #expect(companion.isOut && companion.mood == .gulping)
+        await clock.pass(2)
+        #expect(!companion.isOut)
+        clock.finish()
+    }
+
     @Test func neverTheSameGestureTwiceInARow() async throws {
         wake()
         var last: CompanionGesture?

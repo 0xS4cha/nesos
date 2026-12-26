@@ -31,7 +31,7 @@ nonisolated public enum CompanionGesture: CaseIterable, Sendable {
         case .watching: ([.yawn, .scratch, .lookAround], 1.6)
         case .listening: (dances, 0)
         case .cheering: ([.hop, .flip], 0)
-        case .sleeping, .hiding, .startled, .asking, .eating, .gulping: ([], 0)
+        case .sleeping, .hiding, .startled, .asking, .eating, .gulping, .hungry, .hot, .calling: ([], 0)
         }
     }
 

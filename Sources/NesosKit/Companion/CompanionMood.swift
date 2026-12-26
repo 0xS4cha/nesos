@@ -17,12 +17,18 @@ nonisolated public enum CompanionMood: Equatable, Sendable {
     case asking
     case eating
     case gulping
+    /// The battery is low.
+    case hungry
+    /// The Mac slows down to cool.
+    case hot
+    /// Wears its headset.
+    case calling
 
     /// A mood gives way only to one as strong.
     var rank: Int {
         switch self {
         case .curious, .sleeping: 1
-        case .listening, .typing, .watching: 2
+        case .listening, .typing, .watching, .hungry, .hot, .calling: 2
         case .hello, .cheering, .hiding, .startled: 3
         case .asking: 4
         case .eating, .gulping: 5
@@ -36,6 +42,7 @@ nonisolated public enum CompanionMood: Equatable, Sendable {
         case .curious, .hiding: 5
         case .typing: 8
         case .watching: 5
+        case .hungry, .hot, .calling: 6
         case .listening, .sleeping: 10
         case .gulping: 1.6
         case .asking: 30
@@ -47,7 +54,9 @@ nonisolated public enum CompanionMood: Equatable, Sendable {
     var pause: TimeInterval {
         switch self {
         case .listening, .typing, .watching: 180
-        case .curious: 600
+        case .curious, .hungry: 600
+        case .hot: 1800
+        case .calling: 30
         default: 0
         }
     }
@@ -77,7 +86,7 @@ nonisolated public enum CompanionMood: Equatable, Sendable {
         switch self {
         case .gulping: 1
         case .startled: 0.8
-        case .hello, .cheering, .asking, .listening, .eating: 0.45
+        case .hello, .cheering, .asking, .listening, .eating, .hungry, .hot, .calling: 0.45
         default: 0
         }
     }

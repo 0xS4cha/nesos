@@ -183,6 +183,7 @@ private extension IslandActivity {
         .bubble { CallIcon(model: model).frame(width: 18, height: 18).cameraDot(model) }
         // The microphone and the camera are on the call already.
         .covering("privacy")
+        .mood(.calling)
         .peek { Text(verbatim: model.appName) }
     }
 }

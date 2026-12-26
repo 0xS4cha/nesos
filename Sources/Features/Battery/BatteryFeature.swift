@@ -29,7 +29,8 @@ public final class BatteryFeature: IslandFeature {
         for await status in BatteryMonitor.updates() {
             if let previous {
                 if previous.isPluggedIn != status.isPluggedIn {
-                    context.present(.powerSourceChanged(status))
+                    // Plugged in at last: the companion is fed.
+                    context.present(.powerSourceChanged(status).mood(status.isPluggedIn && previous.level <= Self.lowThreshold.value ? .gulping : nil))
                 } else if status.isPluggedIn, status.level >= 100, previous.level < 100, Self.announcesFullCharge.value {
                     context.present(.fullyCharged(status))
                 }
@@ -100,6 +101,7 @@ private extension IslandActivity {
         .peek { Text("Low Battery") }
         .announcing()
         .bubble { BatteryGlyph(level: Double(status.level) / 100, tint: .red).frame(width: 20, height: 10) }
+        .mood(.hungry)
         .arriving(with: .shake)
     }
 }

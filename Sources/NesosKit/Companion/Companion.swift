@@ -15,6 +15,8 @@ public final class Companion {
     public private(set) var since = Date.distantPast
     /// What it does of its own accord this time.
     public private(set) var gesture: CompanionGesture?
+    /// It keeps its headset during a call, whatever else happens.
+    public private(set) var isOnCall = false
 
     /// The colour of the activity it reacts to.
     public private(set) var tint: Color?
@@ -87,6 +89,7 @@ public final class Companion {
     func feel(_ mood: CompanionMood, about id: ActivityID, tint: Color? = nil) {
         moods[id] = mood
         tints[id] = tint
+        isOnCall = moods.values.contains(.calling)
         guard isAwake else { return }
         if case .watching(let end) = mood { comeBack(for: end, id: id) }
         react(mood, about: id)
@@ -95,6 +98,7 @@ public final class Companion {
     func forget(_ id: ActivityID) {
         guard let mood = moods.removeValue(forKey: id) else { return }
         tints[id] = nil
+        isOnCall = moods.values.contains(.calling)
         countdowns.removeValue(forKey: id)?.cancel()
         // Good or bad news outlive their activity, the rest makes no sense without it.
         if source == id, isOut, mood.rank == 2 || mood == .asking { finish() }
