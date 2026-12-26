@@ -269,7 +269,7 @@ struct Visitor: View {
         Canvas { context, _ in
             context.withCGContext { page in
                 CompanionSketch(
-                    mood: .hello, time: time, now: .now, isPetted: false, look: look, out: out, paint: CompanionColor.black.paint,
+                    mood: .hello, time: time, now: .now, isPetted: false, gaze: CompanionGaze(eyes: look), out: out, paint: CompanionColor.black.paint,
                     tag: "", shape: CompanionShape(name: "Ploc")
                 ).draw(in: page)
             }

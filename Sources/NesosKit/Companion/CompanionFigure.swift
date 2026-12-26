@@ -17,15 +17,13 @@ public struct CompanionFigure: View {
     private let showsName: Bool
     private let scale: CGFloat
     private let stance: CompanionStance
-    private let gaze: () -> CGPoint?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.companionOut) private var out
 
-    /// `gaze` is where to look from its eyes: right and down are positive, 1 is as far as they go.
     public init(
         mood: CompanionMood, since: Date, isPetted: Bool = false, paint: CompanionPaint, name: String, showsName: Bool = true,
-        scale: CGFloat = 1, onlyEyes: Bool = false, gaze: @escaping () -> CGPoint? = { nil }
+        scale: CGFloat = 1, onlyEyes: Bool = false
     ) {
         self.mood = mood
         self.since = since
@@ -35,13 +33,12 @@ public struct CompanionFigure: View {
         self.showsName = showsName
         self.scale = scale
         stance = onlyEyes ? .peeking : .hanging
-        self.gaze = gaze
     }
 
     public var body: some View {
         CompanionCanvas(
             mood: mood, since: since, isPetted: isPetted, out: out, paint: paint, name: name, tag: showsName ? name : "",
-            scale: scale, isStill: reduceMotion, stance: stance, gaze: gaze
+            scale: scale, isStill: reduceMotion, stance: stance
         )
         .frame(width: Self.size.width * scale, height: Self.size.height * scale)
         .accessibilityHidden(true)
@@ -71,13 +68,11 @@ public struct CompanionInside: View {
     let paint: CompanionPaint
     let name: String
     let height: CGFloat
-    let gaze: () -> CGPoint?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
-        mood: CompanionMood, since: Date, isPetted: Bool = false, paint: CompanionPaint, name: String, height: CGFloat,
-        gaze: @escaping () -> CGPoint? = { nil }
+        mood: CompanionMood, since: Date, isPetted: Bool = false, paint: CompanionPaint, name: String, height: CGFloat
     ) {
         self.mood = mood
         self.since = since
@@ -85,14 +80,13 @@ public struct CompanionInside: View {
         self.paint = paint
         self.name = name
         self.height = height
-        self.gaze = gaze
     }
 
     public var body: some View {
         let scale = height / Self.room
         CompanionCanvas(
             mood: mood, since: since, isPetted: isPetted, out: 1, paint: paint, name: name, tag: "", scale: scale,
-            isStill: reduceMotion, stance: .inside, gaze: gaze
+            isStill: reduceMotion, stance: .inside
         )
         .frame(width: CompanionFigure.size.width * scale, height: height)
         .accessibilityHidden(true)
@@ -129,7 +123,7 @@ public struct CompanionSitter: View {
         if sits, companion.canSit {
             CompanionCanvas(
                 mood: isAsleep ? .sleeping : .listening, since: .distantPast, isPetted: false, out: 1, paint: paint, name: name,
-                tag: "", scale: Self.scale, isStill: reduceMotion, stance: .sitting, gaze: { nil }
+                tag: "", scale: Self.scale, isStill: reduceMotion, stance: .sitting
             )
             .frame(width: Self.size.width, height: Self.size.height)
             .allowsHitTesting(false)
@@ -151,16 +145,15 @@ private struct CompanionCanvas: NSViewRepresentable {
     let scale: CGFloat
     let isStill: Bool
     let stance: CompanionStance
-    let gaze: () -> CGPoint?
 
     func makeNSView(context: Context) -> CompanionNSView { CompanionNSView() }
 
     func updateNSView(_ view: CompanionNSView, context: Context) { view.show(self) }
 
-    func sketch(shape: CompanionShape) -> CompanionSketch {
+    func sketch(shape: CompanionShape, gaze: CompanionGaze) -> CompanionSketch {
         // Without motion, one telling moment of the mood.
         CompanionSketch(
-            mood: mood, time: isStill ? 3.2 : max(Date.now.timeIntervalSince(since), 0), now: .now, isPetted: isPetted, look: gaze(),
+            mood: mood, time: isStill ? 3.2 : max(Date.now.timeIntervalSince(since), 0), now: .now, isPetted: isPetted, gaze: gaze,
             out: out, stance: stance, paint: paint, tag: tag, shape: shape
         )
     }
@@ -173,6 +166,8 @@ private final class CompanionNSView: NSView {
     /// Its own layer: a view that needs display makes SwiftUI lay the whole island out again.
     private let picture = CALayer()
     private var page: CGContext?
+    private var gaze = CompanionGaze()
+    private var rate: Float = 0
 
     override var isFlipped: Bool { true }
 
@@ -214,15 +209,26 @@ private final class CompanionNSView: NSView {
         if link == nil {
             link = displayLink(target: self, selector: #selector(tick))
             link?.add(to: .main, forMode: .common)
+            rate = 0
         }
-        let rate = figure.mood.frameRate(isPetted: figure.isPetted)
+        let rate = figure.mood.frameRate(isPetted: figure.isPetted, isFollowing: gaze.isFollowing)
+        guard rate != self.rate else { return }
+        self.rate = rate
         link?.preferredFrameRateRange = CAFrameRateRange(minimum: rate / 2, maximum: rate, preferred: rate)
     }
 
-    @objc private func tick() { draw() }
+    @objc private func tick() {
+        draw()
+        follow()
+    }
 
     private func draw() {
         guard let figure, let window, bounds.width > 0 else { return }
+        // On something, it minds its own business.
+        if figure.stance != .sitting {
+            let middle = window.convertPoint(toScreen: convert(CGPoint(x: bounds.midX, y: bounds.midY), to: nil))
+            gaze.follow(NSEvent.mouseLocation, from: middle, at: CACurrentMediaTime())
+        }
         let scale = window.backingScaleFactor
         let width = Int(bounds.width * scale), height = Int(bounds.height * scale)
         if page?.width != width || page?.height != height {
@@ -236,7 +242,7 @@ private final class CompanionNSView: NSView {
         page.scoped { context in
             context.translateBy(x: 0, y: CGFloat(height))
             context.scaleBy(x: scale * figure.scale, y: -scale * figure.scale)
-            figure.sketch(shape: shape).draw(in: context)
+            figure.sketch(shape: shape, gaze: gaze).draw(in: context)
         }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -382,7 +388,7 @@ nonisolated struct CompanionSketch {
     let time: Double
     let now: Date
     let isPetted: Bool
-    let look: CGPoint?
+    var gaze = CompanionGaze()
     var out = 1.0
     var stance = CompanionStance.hanging
     let paint: CompanionPaint
@@ -417,14 +423,16 @@ nonisolated struct CompanionSketch {
         var pose = Pose()
         pose.squash = 0.02 * wave(0.4)
         pose.y = 1.2 * wave(0.3)
-        pose.gaze = look ?? CGPoint(x: 0.15, y: 0)
+        let look = gaze.eyes ?? CGPoint(x: 0.15, y: 0)
+        pose.gaze = look
         switch mood {
         case .hello:
             let greeting = CGFloat(max(1 - time / 2.4, 0))
             pose.tilt = 0.28 * Double(greeting * wave(1.6))
             pose.y = -3 * greeting * abs(wave(1.6))
         case .curious:
-            pose.tilt = 0.1 * Double(wave(0.2))
+            pose.tilt = 0.05 * Double(wave(0.2)) + 0.12 * look.x
+            pose.x = 2 * look.x
         case .listening:
             let beat = abs(wave(0.95))
             pose.eyes = .happy
@@ -454,7 +462,7 @@ nonisolated struct CompanionSketch {
             pose.y = -5 * hop
             pose.squash = turn < 0.8 ? 0.08 - 0.14 * hop : 0.02 * wave(0.4)
             pose.eyeHeight = 1.15
-            pose.tilt = 0.12
+            pose.tilt = 0.12 * (look.x < 0 ? -1 : 1) * min(abs(look.x) * 4, 1)
         case .cheering:
             let hop = abs(wave(1.1))
             pose.y = 5 - 10 * hop
@@ -486,6 +494,11 @@ nonisolated struct CompanionSketch {
                 pose.tilt = 0.12
                 pose.y = 2 + 1.5 * wave(0.28)
             }
+        }
+        if mood == .typing || mood.isSameKind(as: .watching(until: now)) {
+            // Busy, but a pointer that moves is worth a look.
+            let glance = gaze.attention
+            pose.gaze = CGPoint(x: pose.gaze.x + (look.x - pose.gaze.x) * glance, y: pose.gaze.y + (look.y - pose.gaze.y) * glance)
         }
         if isPetted {
             pose.eyes = .happy
@@ -594,7 +607,7 @@ nonisolated struct CompanionSketch {
 
     private func face(_ context: CGContext, _ pose: Pose, _ paint: CompanionPaint, isPeek: Bool, opening: Double) {
         let ink = paint.eyes.cg
-        let isBlinking = pose.eyes == .open && time.truncatingRemainder(dividingBy: 3.7) > 3.57
+        let isBlinking = pose.eyes == .open && (gaze.isBlinking || time.truncatingRemainder(dividingBy: 3.7) > 3.57)
         // The whole eyes move: they have no pupils.
         let reach: CGFloat = isPeek ? 0.45 : 1
         let place = CGPoint(x: pose.gaze.x * 4.2 * reach, y: -1.5 + pose.gaze.y * 4 * reach - 3.5 * pose.mouth)
