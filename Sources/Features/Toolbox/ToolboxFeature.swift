@@ -245,22 +245,24 @@ private struct ToolboxSettings: View {
     @AppStorage(ColorPickerModel.format.key) private var format = ColorPickerModel.format.defaultValue
 
     var body: some View {
-        Toggle("Stay awake", isOn: $showsAwake)
-        Toggle("Colour picker", isOn: $showsPicker)
+        Toggle("Stay awake", isOn: $showsAwake).findable("Stay awake")
+        Toggle("Colour picker", isOn: $showsPicker).findable("Colour picker")
         Picker("Copy colours as", selection: $format) {
             Text("Hex").tag(ColorFormat.hex.rawValue)
             Text("RGB").tag(ColorFormat.rgb.rawValue)
             Text("HSL").tag(ColorFormat.hsl.rawValue)
         }
+        .findable("Copy colours as")
         .disabled(!showsPicker)
-        Button("Clear Colour History", action: picker.clear)
+        Button("Clear Colour History", action: picker.clear).findable("Clear Colour History")
             .disabled(picker.colors.isEmpty)
-        Toggle("Cleaning mode", isOn: $showsCleaning)
+        Toggle("Cleaning mode", isOn: $showsCleaning).findable("Cleaning mode")
         Picker("Cleaning lasts", selection: $cleaningSeconds) {
             Text("30 seconds").tag(30)
             Text("1 minute").tag(60)
             Text("2 minutes").tag(120)
         }
+        .findable("Cleaning lasts")
         .disabled(!showsCleaning)
     }
 }

@@ -22,6 +22,7 @@ struct HubView: View {
         let request = UUID()
     }
 
+    @Environment(\.foundSetting) private var foundSetting
     @State private var tab = Tab.discover
     @State private var screen = Screen.list
     @State private var search = ""
@@ -76,6 +77,11 @@ struct HubView: View {
                 screen = .list
             }
             host.settingsRequest = nil
+        }
+        .onChange(of: foundSetting, initial: true) { _, found in
+            guard let found else { return }
+            screen = .list
+            tab = found.name == String(localized: "Discover") ? .discover : .installed
         }
     }
 
@@ -294,7 +300,7 @@ private struct InstalledList: View {
                 }
             }
             if !community.isEmpty {
-                Section("From the community") { ForEach(community) { row($0) } }
+                Section { ForEach(community) { row($0) } } header: { Text("From the community").findable("From the community") }
             }
             Section("Yours") {
                 ForEach(own) { row($0) }
@@ -313,6 +319,7 @@ private struct InstalledList: View {
                     Text("Write your own")
                     if let failure { Text(verbatim: failure).foregroundStyle(.red) }
                 }
+                .findable("Write your own")
                 LabeledContent("Guide") {
                     Link("Keys and examples", destination: URL(string: "https://github.com/0xS4cha/nesos/blob/main/docs/widgets.md")!)
                 }

@@ -210,16 +210,18 @@ private struct NowPlayingSettings: View {
     @AppStorage(NowPlayingFeature.showsLyrics.key) private var lyrics = NowPlayingFeature.showsLyrics.defaultValue
 
     var body: some View {
-        Toggle("Use the artwork's colour", isOn: $artworkColor)
+        Toggle("Use the artwork's colour", isOn: $artworkColor).findable("Use the artwork's colour")
         Toggle(isOn: $lyrics) {
             Text("Show synced lyrics")
             Text("Sends the title, artist, album and length of what plays to lrclib.net, videos in your browser included.")
         }
+        .findable("Show synced lyrics")
         Picker("Keep showing after pause", selection: $hideDelay) {
             Text("Hide at once").tag(0)
             Text("5 seconds").tag(5)
             Text("30 seconds").tag(30)
             Text("5 minutes").tag(300)
         }
+        .findable("Keep showing after pause")
     }
 }

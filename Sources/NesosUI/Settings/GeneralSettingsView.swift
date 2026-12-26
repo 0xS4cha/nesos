@@ -26,11 +26,12 @@ struct GeneralSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Open at login", isOn: launchAtLoginBinding)
+                Toggle("Open at login", isOn: launchAtLoginBinding).findable("Open at login")
                 Toggle(isOn: $showsMenuBarIcon) {
                     Text("Show in the menu bar")
                     Text("Hidden, open Nesos again from the Applications folder to reach these settings.")
                 }
+                .findable("Show in the menu bar")
                 if let loginError {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
@@ -40,11 +41,13 @@ struct GeneralSettingsView: View {
                     Text("On hover").tag(true)
                     Text("On click").tag(false)
                 }
+                .findable("Open the island")
                 .pickerStyle(.segmented)
                 Toggle(isOn: $peeks) {
                     Text("Peek first")
                     Text("The pointer shows one line, such as the track or the time left. The island opens if it stays, or on click.")
                 }
+                .findable("Peek first")
                 LabeledContent("Hover delay") {
                     HStack {
                         SteppedSlider(value: $hoverDelay, in: 0...500, step: 20)
@@ -54,15 +57,18 @@ struct GeneralSettingsView: View {
                             .frame(width: 56, alignment: .trailing)
                     }
                 }
-                Toggle("Remember last page", isOn: $rememberLastPage)
+                .findable("Hover delay")
+                Toggle("Remember last page", isOn: $rememberLastPage).findable("Remember last page")
                 Toggle(isOn: $hidesOverVideos) {
                     Text("Hide over full-screen videos")
                     Text("Nothing shows while you watch, even paused: no activity, no volume or brightness level, no question from Claude Code or Codex. The island stays above other full-screen apps.")
                 }
+                .findable("Hide over full-screen videos")
                 Toggle(isOn: $opensOnLockScreen) {
                     Text("Open on the lock screen")
                     Text("Off, the island only shows activities while the Mac is locked: its pages, like the clipboard, stay out of reach.")
                 }
+                .findable("Open on the lock screen")
             } footer: {
                 Text("The hover delay is how long the pointer rests on the island before it answers. Swipe up on the island with two fingers to hide an activity, and down to bring it back.")
                     .font(.caption)
@@ -75,7 +81,8 @@ struct GeneralSettingsView: View {
                     Text("Haptic feedback")
                     Text("Felt on the trackpad when the island opens, closes or changes page.")
                 }
-                Toggle("Sounds", isOn: $sounds)
+                .findable("Haptic feedback")
+                Toggle("Sounds", isOn: $sounds).findable("Sounds")
             }
             Section { BackupRow(files: files) }
         }

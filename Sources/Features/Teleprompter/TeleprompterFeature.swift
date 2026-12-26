@@ -287,18 +287,22 @@ private struct TeleprompterSettings: View {
             Text("At a steady pace").tag(false)
             Text("While I speak").tag(true)
         }
+        .findable("Moves")
         Slider(value: Binding { Double(pace) } set: { pace = Int($0) }, in: 60...260, step: 5) {
             Text("Pace")
             Text("\(pace) words/min").monospacedDigit()
         }
+        .findable("Pace")
         Slider(value: $fontSize, in: TeleprompterModel.fontSizes, step: 1) {
             Text("Text size")
             Text("\(Int(fontSize)) pt").monospacedDigit()
         }
+        .findable("Text size")
         Toggle(isOn: $hides) {
             Text("Hide it from shared screens")
             Text("The whole island stays out of recordings and screenshots while the text runs. Check with your call app before you count on it.")
         }
+        .findable("Hide it from shared screens")
         Text("Rest the pointer on the text to pause it and see its controls. Settings › Shortcuts has keys to start, pause and change the pace.")
             .font(.caption).foregroundStyle(.secondary)
             .onChange(of: [AnyHashable(pace), fontSize, followsVoice, hides]) { model.refresh() }

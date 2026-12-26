@@ -59,7 +59,8 @@ sets which feature wins the notch when several are live.
   `~/Library/Application Support/Nesos/Before the last import.json`. In Settings › Profiles, each
   profile can be exported alone, to share it: it holds its features, pages and look, nothing else.
 - **Search in Settings** (⌘F in its window): type "lyrics" or "brightness", and the pages that have
-  it are listed with the settings that match. Return opens the first one.
+  it are listed with the settings that match. Return opens the first one, a click on a setting opens that one: the page
+  scrolls to it, and it blinks.
 - **Pages** (Settings › Pages): the order of the pages, and which ones show.
 - **Spaces**: the island stays still when you switch desktops and stays above
   full-screen apps. Turn on "Hide over full-screen videos" in Settings › General to

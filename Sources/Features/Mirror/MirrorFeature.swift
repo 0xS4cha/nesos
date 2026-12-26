@@ -187,7 +187,7 @@ private struct MirrorSettings: View {
             if !camera.isEmpty, !devices.contains(where: { $0.id == camera }) { Text("Not connected").tag(camera) }
         }
         .onAppear { devices = MirrorCamera.devices.map { ($0.uniqueID, $0.localizedName) } }
-        Toggle("Flip the picture, as in a mirror", isOn: $flips)
+        Toggle("Flip the picture, as in a mirror", isOn: $flips).findable("Flip the picture, as in a mirror")
         Text("The camera turns on when you open the mirror, and off as soon as the island closes. Nothing is recorded.")
             .font(.caption).foregroundStyle(.secondary)
     }

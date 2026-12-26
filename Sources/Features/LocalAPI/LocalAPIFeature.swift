@@ -77,6 +77,7 @@ private struct LocalAPISettings: View {
                 Text("Adds a link to it in a folder of your terminal's path.")
             }
         }
+        .findable("The nesos command")
         LabeledContent("Try it") {
             Text(verbatim: "nesos notify \"Hello\" --icon hand.wave.fill")
                 .font(.system(size: 11, design: .monospaced))

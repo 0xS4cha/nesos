@@ -16,12 +16,25 @@ struct SettingsHit: Identifiable {
     let entry: SettingsEntry
     /// The settings that match, unless the name of the page says it all.
     let lines: [String]
+    /// Whether the search is the name of the page itself.
+    var isNamed = false
 
     var id: SettingsPane { entry.id }
+    /// What to show on the page when nothing more precise is chosen.
+    var setting: String? { isNamed ? nil : lines.first }
 }
 
 enum SettingsSearch {
     static let maximumLines = 3
+
+    /// Texts that are only a part of a row, and the name of that row.
+    static let parts: [(text: LocalizedStringResource, row: LocalizedStringResource)] = [
+        ("Export…", "Back up the settings"), ("Import…", "Back up the settings"), ("Glass", "Look"), ("Clear History", "History"),
+    ]
+
+    static func row(of text: String) -> String {
+        parts.first { String(localized: $0.text) == text }.map { String(localized: $0.row) } ?? text
+    }
 
     /// Every word must be found, whatever its case and accents. Names come first, then settings, then descriptions.
     static func hits(for search: String, in entries: [SettingsEntry]) -> [SettingsHit] {
@@ -30,8 +43,9 @@ enum SettingsSearch {
         func matches(_ text: String) -> Bool { words.allSatisfy { text.localizedStandardContains($0) } }
         let found = entries.compactMap { entry -> (rank: Int, hit: SettingsHit)? in
             let lines = Array(entry.texts.filter(matches).prefix(maximumLines))
-            let hit = SettingsHit(entry: entry, lines: lines)
-            if matches(entry.title) { return (0, hit) }
+            let isNamed = matches(entry.title)
+            let hit = SettingsHit(entry: entry, lines: lines, isNamed: isNamed)
+            if isNamed { return (0, hit) }
             if !lines.isEmpty { return (1, hit) }
             // Words spread over the page, such as "battery warning" for two of its texts.
             return matches(([entry.title, entry.summary] + entry.texts).joined(separator: " ")) ? (2, hit) : nil

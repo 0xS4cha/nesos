@@ -96,11 +96,12 @@ private struct NetworkSettings: View {
     @State private var location = LocationAccess()
 
     var body: some View {
-        Toggle("Show VPN connections", isOn: $vpn)
+        Toggle("Show VPN connections", isOn: $vpn).findable("Show VPN connections")
         if !location.isAuthorized {
             LabeledContent("Show network names") {
                 Button("Allow Location") { location.request() }
             }
+            .findable("Show network names")
         }
     }
 }

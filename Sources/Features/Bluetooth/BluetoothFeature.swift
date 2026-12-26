@@ -120,6 +120,6 @@ private struct BluetoothSettings: View {
     private var disconnections = BluetoothFeature.showsDisconnections.defaultValue
 
     var body: some View {
-        Toggle("Also show disconnections", isOn: $disconnections)
+        Toggle("Also show disconnections", isOn: $disconnections).findable("Also show disconnections")
     }
 }

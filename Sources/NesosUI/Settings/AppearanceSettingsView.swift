@@ -43,8 +43,9 @@ struct AppearanceSettingsView: View {
                     Text("Clear").tag(WidgetStyle.clear.rawValue)
                     Text("Tinted").tag(WidgetStyle.tinted.rawValue)
                 }
+                .findable("Widget style")
             } header: {
-                Text("Look")
+                Text("Look").findable("Look")
             } footer: {
                 Text("The widget style is the one in System Settings › Appearance: Clear turns the open island into glass, Tinted colours it with your accent colour.")
                     .font(.caption).foregroundStyle(.secondary)
@@ -77,21 +78,23 @@ struct AppearanceSettingsView: View {
                         }
                     }
                 }
+                .findable("Display")
                 Picker("Top-left corner", selection: $headerClock) {
                     Text("Nothing").tag(HeaderClock.hidden.rawValue)
                     Text("Date").tag(HeaderClock.date.rawValue)
                     Text("Time").tag(HeaderClock.time.rawValue)
                     Text("Date and time").tag(HeaderClock.dateAndTime.rawValue)
                 }
+                .findable("Top-left corner")
             } header: {
-                Text("Position")
+                Text("Position").findable("Position")
             } footer: {
                 Text("Automatic attaches the island to the notch, and floats it on screens without one.")
                     .font(.caption).foregroundStyle(.secondary)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            Section("Volume and brightness") {
+            Section {
                 TilePicker(selection: $levelStyle, options: [
                     TileOption(LevelStyle.bar.rawValue, "Bar") {
                         LevelPreview { LevelGauge(value: 0.62).frame(width: 30) }
@@ -103,10 +106,14 @@ struct AppearanceSettingsView: View {
                         LevelPreview { Text(verbatim: "62%").font(.system(size: 10, weight: .semibold)).foregroundStyle(.white) }
                     },
                 ])
+            } header: {
+                Text("Volume and brightness").findable("Volume and brightness")
             }
-            Section("Open island size") {
+            Section {
                 SizeSlider(title: "Width", value: $width, range: 420...640)
                 SizeSlider(title: "Height", value: $height, range: 150...260)
+            } header: {
+                Text("Open island size").findable("Open island size")
             }
             Section {
                 SizeSlider(title: "Height", value: $notchHeightOffset, range: -4...4, signed: true)
@@ -116,7 +123,7 @@ struct AppearanceSettingsView: View {
                     notchWidthOffset = 0
                 }
             } header: {
-                Text("Fit to the notch")
+                Text("Fit to the notch").findable("Fit to the notch")
             } footer: {
                 Text("If the closed island looks taller, shorter, wider or narrower than your notch, nudge it here, point by point.")
                     .font(.caption).foregroundStyle(.secondary)
