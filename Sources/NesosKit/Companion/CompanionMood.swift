@@ -62,9 +62,9 @@ nonisolated public enum CompanionMood: Equatable, Sendable {
     }
 
     /// Slow moods need fewer frames.
-    func frameRate(isPetted: Bool) -> Float {
+    func frameRate(isPetted: Bool, isFollowing: Bool = false) -> Float {
         if ProcessInfo.processInfo.isLowPowerModeEnabled { return 15 }
-        if isPetted { return 30 }
+        if isPetted || isFollowing { return 30 }
         return switch self {
         case .curious, .watching, .sleeping: 15
         case .typing, .hiding, .asking: 20

@@ -165,6 +165,35 @@ struct CompanionTests {
         clock.finish()
     }
 
+    @Test func theEyesFollowThePointerWithoutJumping() throws {
+        var gaze = CompanionGaze()
+        let middle = CGPoint(x: 500, y: 900)
+        gaze.follow(CGPoint(x: 300, y: 900), from: middle, at: 10)
+        #expect(try #require(gaze.eyes).x < -0.7 && !gaze.isFollowing)
+        gaze.follow(CGPoint(x: 340, y: 900), from: middle, at: 10.033)
+        gaze.follow(CGPoint(x: 700, y: 700), from: middle, at: 10.4)
+        let first = try #require(gaze.eyes)
+        #expect(gaze.isFollowing && first.x < 0.7)
+        for step in 1...30 { gaze.follow(CGPoint(x: 700, y: 700), from: middle, at: 10.4 + Double(step) / 30) }
+        let last = try #require(gaze.eyes)
+        #expect(last.x > 0.6 && last.y > 0.6 && hypot(last.x, last.y) <= 1, "down is positive")
+        #expect(gaze.attention > 0.9)
+        for step in 1...90 { gaze.follow(CGPoint(x: 700, y: 700), from: middle, at: 11.4 + Double(step) / 30) }
+        #expect(!gaze.isFollowing && gaze.attention < 0.1, "a pointer at rest is forgotten")
+    }
+
+    @Test func aPointerTooFastMakesItBlinkOnce() {
+        var gaze = CompanionGaze()
+        gaze.follow(CGPoint(x: 0, y: 0), from: .zero, at: 5)
+        gaze.follow(CGPoint(x: 20, y: 0), from: .zero, at: 5.03)
+        #expect(!gaze.isBlinking)
+        gaze.follow(CGPoint(x: 220, y: 0), from: .zero, at: 5.06)
+        #expect(gaze.isBlinking)
+        gaze.follow(CGPoint(x: 420, y: 0), from: .zero, at: 5.26)
+        gaze.follow(CGPoint(x: 720, y: 0), from: .zero, at: 5.29)
+        #expect(!gaze.isBlinking, "it does not flutter")
+    }
+
     @Test func smallMomentsStayInTheIsland() {
         let now = Date(timeIntervalSince1970: 0)
         #expect(CompanionMood.typing.isPeek(at: now) && CompanionMood.typing.kick == 0)

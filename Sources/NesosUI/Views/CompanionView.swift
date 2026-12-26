@@ -55,8 +55,8 @@ struct CompanionView: View {
                 CompanionFigure(
                     mood: companion.mood, since: companion.since, isPetted: companion.isPetted,
                     paint: paint, name: name, showsName: showsName, onlyEyes: onlyEyes
-                ) { [companion] in Self.gaze(from: companion.origin, x: 0, down: edge + CompanionFigure.drop) }
-                    .transition(reduceMotion ? .opacity : .companion)
+                )
+                .transition(reduceMotion ? .opacity : .companion)
             }
         }
         .frame(width: CompanionFigure.size.width, height: CompanionFigure.size.height, alignment: .top)
@@ -92,9 +92,7 @@ struct CompanionView: View {
                         CompanionInside(
                             mood: companion.mood, since: companion.since, isPetted: companion.isPetted, paint: paint, name: name,
                             height: height
-                        ) { [companion, size] in
-                            Self.gaze(from: companion.origin, x: outward * (size.width / 2 + width / 2 - inset), down: height / 2)
-                        }
+                        )
                         .frame(width: IslandLayout.companionWidth)
                         if greets {
                             Text(verbatim: name)
@@ -120,17 +118,6 @@ struct CompanionView: View {
     private static func width(of name: String) -> CGFloat {
         let text = (name as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 12, weight: .semibold)])
         return min(text.width.rounded(.up) + 12, 84)
-    }
-
-    /// Toward the pointer, from a point beside and under the middle of the top of the island.
-    private static func gaze(from origin: CGPoint?, x: CGFloat, down: CGFloat) -> CGPoint? {
-        guard let origin else { return nil }
-        let pointer = NSEvent.mouseLocation
-        let away = CGPoint(x: pointer.x - origin.x - x, y: origin.y - down - pointer.y)
-        let distance = hypot(away.x, away.y)
-        guard distance > 1 else { return .zero }
-        let reach = min(distance / 60, 1)
-        return CGPoint(x: away.x / distance * reach, y: away.y / distance * reach)
     }
 }
 
