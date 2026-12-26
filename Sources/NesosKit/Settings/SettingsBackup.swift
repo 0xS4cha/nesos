@@ -31,7 +31,7 @@ public struct SettingsBackup {
         "feature.clipboard.pinned", "feature.shelf.items", "feature.teleprompter.script", "feature.toolbox.colors",
         // This Mac: its screens, its camera, what it has already shown.
         "island.display", "island.notchHeightOffset", "island.notchWidthOffset", "feature.mirror.camera", "app.onboardingRevision",
-        "feature.companion.hasSaidHello", "feature.claude.hasCalled", "feature.codex.hasCalled", "profiles.return",
+        "feature.companion.hasSaidHello", "feature.claude.hasCalled", "feature.codex.hasCalled", "profiles.return", "profiles.automatic",
         // Written by `ProfileStore` and by the widgets themselves, see `IslandFeature.backup`.
         "profiles.list", "profiles.active", "feature.widgets.active", "feature.widgets.installed", "feature.widgets.library",
         "feature.widgets.desktop", "feature.widgets.pinned", "feature.widgets.muted", "feature.widgets.alerts",
@@ -67,10 +67,12 @@ public struct SettingsBackup {
         features = Dictionary(uniqueKeysWithValues: host.features.compactMap { feature in feature.backup.map { (feature.descriptor.id.rawValue, $0) } })
     }
 
-    /// One profile, for someone else: their Mac does not know this one's Focus.
+    /// One profile, for someone else, without what turns it on: they choose when.
     public init(sharing profile: Profile) {
         var profile = profile
         profile.focus = nil
+        profile.schedule = nil
+        profile.usesDisplay = nil
         settings = [:]
         profiles = [profile]
         active = nil
@@ -113,6 +115,7 @@ public struct SettingsBackup {
             defaults.set(try JSONEncoder().encode(profiles), forKey: "profiles.list")
             defaults.set(active ?? profiles[0].id, forKey: "profiles.active")
             defaults.removeObject(forKey: "profiles.return")
+            defaults.removeObject(forKey: "profiles.automatic")
         }
         for (feature, data) in features { defaults.set(data, forKey: Self.pendingKey(FeatureID(feature))) }
     }

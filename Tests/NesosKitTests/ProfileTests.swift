@@ -27,6 +27,9 @@ struct ProfileTests {
         host.startEnabled()
     }
 
+    /// A Wednesday.
+    private let noon = Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 16, hour: 12))!
+
     private func store() -> ProfileStore { ProfileStore(host: host, defaults: defaults) }
 
     @Test func eachProfileKeepsItsOwnChoices() {
@@ -69,9 +72,9 @@ struct ProfileTests {
         let work = store.add(.work), other = store.add(.personal)
         store.update(work.id) { $0.focus = "focus.work" }
         store.activate(other.id)
-        store.focusChanged(to: "focus.work")
+        store.follow(ProfileConditions(focus: "focus.work", date: noon))
         #expect(store.activeID == work.id)
-        store.focusChanged(to: nil)
+        store.follow(ProfileConditions(date: noon))
         #expect(store.activeID == other.id)
     }
 
@@ -79,10 +82,10 @@ struct ProfileTests {
         let first = store()
         let work = first.add(.work)
         first.update(work.id) { $0.focus = "focus.work" }
-        first.focusChanged(to: "focus.work")
+        first.follow(ProfileConditions(focus: "focus.work", date: noon))
         #expect(first.activeID == work.id)
         let second = store()
-        second.focusChanged(to: nil)
+        second.follow(ProfileConditions(date: noon))
         #expect(second.activeID == "main")
     }
 
@@ -90,11 +93,11 @@ struct ProfileTests {
         let store = store()
         let work = store.add(.work), other = store.add(.personal)
         store.update(work.id) { $0.focus = "focus.work" }
-        store.focusChanged(to: "focus.work")
+        store.follow(ProfileConditions(focus: "focus.work", date: noon))
         store.activate(other.id)
-        store.focusChanged(to: "focus.work")
+        store.follow(ProfileConditions(focus: "focus.work", date: noon))
         #expect(store.activeID == other.id, "The same Focus, read again")
-        store.focusChanged(to: nil)
+        store.follow(ProfileConditions(date: noon))
         #expect(store.activeID == other.id)
     }
 
@@ -102,12 +105,64 @@ struct ProfileTests {
         let first = store()
         let work = first.add(.work)
         first.update(work.id) { $0.focus = "focus.work" }
-        first.focusChanged(to: "focus.work")
+        first.follow(ProfileConditions(focus: "focus.work", date: noon))
         let second = store()
         #expect(second.activeID == work.id)
-        second.focusChanged(to: "focus.work")
-        second.focusChanged(to: nil)
+        second.follow(ProfileConditions(focus: "focus.work", date: noon))
+        second.follow(ProfileConditions(date: noon))
         #expect(second.activeID == "main")
+    }
+
+    @Test func theHoursBringTheirProfileThenLeave() {
+        let store = store()
+        let work = store.add(.work)
+        store.update(work.id) { $0.schedule = .office }
+        store.follow(ProfileConditions(date: noon.addingTimeInterval(-4 * 3600)))
+        #expect(store.activeID == "main")
+        store.follow(ProfileConditions(date: noon))
+        #expect(store.activeID == work.id)
+        store.follow(ProfileConditions(date: noon.addingTimeInterval(6 * 3600)))
+        #expect(store.activeID == "main")
+    }
+
+    @Test func theDisplayGoesBeforeTheFocusAndTheHours() {
+        let store = store()
+        let work = store.add(.work), stage = store.add(.presentation), calm = store.add(.personal)
+        store.update(work.id) { $0.schedule = .office }
+        store.update(stage.id) { $0.usesDisplay = true }
+        store.update(calm.id) { $0.focus = "calm" }
+        store.follow(ProfileConditions(date: noon))
+        store.follow(ProfileConditions(focus: "calm", date: noon))
+        #expect(store.activeID == calm.id)
+        store.follow(ProfileConditions(focus: "calm", hasExternalDisplay: true, date: noon))
+        #expect(store.activeID == stage.id)
+        store.follow(ProfileConditions(date: noon))
+        #expect(store.activeID == work.id, "the hours are not over")
+        store.follow(ProfileConditions(date: noon.addingTimeInterval(8 * 3600)))
+        #expect(store.activeID == "main", "back to the first one")
+    }
+
+    @Test func aChoiceMadeByHandSurvivesARestart() {
+        let first = store()
+        let work = first.add(.work)
+        first.update(work.id) { $0.schedule = .office }
+        first.follow(ProfileConditions(date: noon))
+        first.activate("main")
+        let second = store()
+        second.follow(ProfileConditions(date: noon.addingTimeInterval(60)))
+        #expect(second.activeID == "main")
+    }
+
+    @Test func aSharedProfileDoesNotTurnOnByItself() throws {
+        let store = store()
+        let work = store.add(.work)
+        store.update(work.id) {
+            $0.schedule = .office
+            $0.usesDisplay = true
+        }
+        let file = try SettingsBackup(reading: SettingsBackup(sharing: store.profiles[1]).data())
+        #expect(file.profiles[0].schedule == nil && file.profiles[0].usesDisplay == nil)
+        #expect(try JSONDecoder().decode([Profile].self, from: JSONEncoder().encode(store.profiles)) == store.profiles)
     }
 
     @Test func oneFocusTurnsOnOneProfile() {
@@ -127,6 +182,37 @@ struct ProfileTests {
         store.remove("main")
         #expect(store.profiles.count == 1)
         #expect(store.add(.work).name != store.add(.work).name)
+    }
+}
+
+struct ProfileScheduleTests {
+    private var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Paris")!
+        return calendar
+    }
+
+    /// The 14th is a Monday.
+    private func date(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
+    }
+
+    @Test func officeHours() {
+        let office = ProfileSchedule.office
+        #expect(office.contains(date(14, 9), calendar: calendar) && office.contains(date(18, 17, 59), calendar: calendar))
+        #expect(!office.contains(date(14, 8, 59), calendar: calendar) && !office.contains(date(14, 18), calendar: calendar))
+        #expect(!office.contains(date(19, 12), calendar: calendar), "a Saturday")
+    }
+
+    @Test func aNightBelongsToTheDayItBegins() {
+        let night = ProfileSchedule(days: [7], start: 22 * 60, end: 7 * 60)
+        #expect(night.contains(date(19, 23), calendar: calendar) && night.contains(date(20, 6), calendar: calendar))
+        #expect(!night.contains(date(19, 6), calendar: calendar) && !night.contains(date(20, 23), calendar: calendar))
+    }
+
+    @Test func aStrangeFileIsCleaned() {
+        #expect(ProfileSchedule(days: [0, 3, 9], start: 0, end: 60).cleaned?.days == [3])
+        #expect(ProfileSchedule(days: [9], start: 0, end: 60).cleaned == nil && ProfileSchedule(days: [1], start: -5, end: 60).cleaned == nil)
     }
 }
 

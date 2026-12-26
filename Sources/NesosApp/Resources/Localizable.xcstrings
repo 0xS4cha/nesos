@@ -2935,6 +2935,40 @@
         }
       }
     },
+    "At set hours": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu festen Zeiten"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A ciertas horas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À certaines heures"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A orari fissi"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em horários definidos"
+          }
+        }
+      }
+    },
     "Attached to the notch": {
       "localizations": {
         "de": {
@@ -3033,6 +3067,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "“Automático” prende a ilha ao notch e a deixa flutuar nas telas sem notch."
+          }
+        }
+      }
+    },
+    "Automatic profiles": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatische Profile"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfiles automáticos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profils automatiques"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Profili automatici"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfis automáticos"
           }
         }
       }
@@ -7288,6 +7356,40 @@
         }
       }
     },
+    "External display": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Externer Bildschirm"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pantalla externa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écran externe"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schermo esterno"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monitor externo"
+          }
+        }
+      }
+    },
     "Failed": {
       "localizations": {
         "de": {
@@ -7828,6 +7930,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Acompanha os builds iniciados pelos seus pushes e abre a etapa que falhou."
+          }
+        }
+      }
+    },
+    "From": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dalle"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das"
           }
         }
       }
@@ -11881,6 +12017,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rede"
+          }
+        }
+      }
+    },
+    "Never": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jamais"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mai"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca"
           }
         }
       }
@@ -20250,6 +20420,40 @@
         }
       }
     },
+    "To": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bis"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Às"
+          }
+        }
+      }
+    },
     "To catch the volume and brightness keys and replace the macOS indicator.": {
       "extractionState": "stale",
       "localizations": {
@@ -20761,36 +20965,36 @@
         }
       }
     },
-    "Turn on with the Focus": {
+    "Turns on by itself": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit dem Fokus einschalten"
+            "value": "Schaltet sich selbst ein"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activar con el modo de concentración"
+            "value": "Se activa solo"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Activer avec la concentration"
+            "value": "S’active tout seul"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attiva con la Full Immersion"
+            "value": "Si attiva da solo"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ativar com o Foco"
+            "value": "Ativa-se sozinho"
           }
         }
       }
@@ -22461,6 +22665,40 @@
         }
       }
     },
+    "With an external display": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit externem Bildschirm"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con una pantalla externa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec un écran externe"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con uno schermo esterno"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com um monitor externo"
+          }
+        }
+      }
+    },
     "With example data.": {
       "localizations": {
         "de": {
@@ -22495,6 +22733,40 @@
         }
       }
     },
+    "With the Focus": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit dem Fokus"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con el modo de concentración"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avec la concentration"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con la modalità"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com o Foco"
+          }
+        }
+      }
+    },
     "With the menu bar": {
       "localizations": {
         "de": {
@@ -22525,6 +22797,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Com a barra de menus"
+          }
+        }
+      }
+    },
+    "With two profiles or more, each can turn on by itself. The display goes first, then the Focus, then the hours. When it is over, the profile you had comes back. One you choose yourself stays until the next change.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ab zwei Profilen kann sich jedes selbst einschalten. Zuerst zählt der Bildschirm, dann der Fokus, dann die Uhrzeit. Danach kommt dein vorheriges Profil zurück. Eines, das du selbst wählst, bleibt bis zur nächsten Änderung."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con dos perfiles o más, cada uno puede activarse solo. Primero cuenta la pantalla, luego el modo de concentración y luego las horas. Al terminar, vuelve el perfil que tenías. El que eliges tú se queda hasta el próximo cambio."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À partir de deux profils, chacun peut s’activer tout seul. L’écran passe en premier, puis la concentration, puis les heures. Quand c’est fini, ton profil d’avant revient. Celui que tu choisis toi-même reste jusqu’au prochain changement."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con due o più profili, ognuno può attivarsi da solo. Prima conta lo schermo, poi la modalità, poi gli orari. Alla fine torna il profilo che avevi. Quello che scegli tu resta fino al prossimo cambiamento."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Com dois ou mais perfis, cada um pode se ativar sozinho. Primeiro conta o monitor, depois o Foco, depois os horários. No fim, volta o perfil que você tinha. O que você escolhe fica até a próxima mudança."
           }
         }
       }
