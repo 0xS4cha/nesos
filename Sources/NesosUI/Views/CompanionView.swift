@@ -53,7 +53,7 @@ struct CompanionView: View {
         return ZStack(alignment: .top) {
             if isShown {
                 CompanionFigure(
-                    mood: companion.mood, since: companion.since, isPetted: companion.isPetted,
+                    mood: companion.mood, since: companion.since, gesture: companion.gesture, isPetted: companion.isPetted,
                     paint: paint, name: name, showsName: showsName, onlyEyes: onlyEyes
                 )
                 .transition(reduceMotion ? .opacity : .companion)
@@ -90,7 +90,7 @@ struct CompanionView: View {
                 if isShown {
                     HStack(spacing: 0) {
                         CompanionInside(
-                            mood: companion.mood, since: companion.since, isPetted: companion.isPetted, paint: paint, name: name,
+                            mood: companion.mood, since: companion.since, gesture: companion.gesture, isPetted: companion.isPetted, paint: paint, name: name,
                             height: height
                         )
                         .frame(width: IslandLayout.companionWidth)

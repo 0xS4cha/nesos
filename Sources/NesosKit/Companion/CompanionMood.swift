@@ -32,8 +32,8 @@ nonisolated public enum CompanionMood: Equatable, Sendable {
     /// How long it lasts. Nil until told otherwise.
     var duration: TimeInterval? {
         switch self {
-        case .hello, .curious, .cheering, .startled: 4
-        case .hiding: 5
+        case .hello, .cheering, .startled: 4
+        case .curious, .hiding: 5
         case .typing: 8
         case .watching: 5
         case .listening, .sleeping: 10
@@ -62,9 +62,9 @@ nonisolated public enum CompanionMood: Equatable, Sendable {
     }
 
     /// Slow moods need fewer frames.
-    func frameRate(isPetted: Bool, isFollowing: Bool = false) -> Float {
+    func frameRate(isPetted: Bool, isFollowing: Bool = false, isActing: Bool = false) -> Float {
         if ProcessInfo.processInfo.isLowPowerModeEnabled { return 15 }
-        if isPetted || isFollowing { return 30 }
+        if isPetted || isFollowing || isActing { return 30 }
         return switch self {
         case .curious, .watching, .sleeping: 15
         case .typing, .hiding, .asking: 20

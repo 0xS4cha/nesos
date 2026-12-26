@@ -165,6 +165,28 @@ struct CompanionTests {
         clock.finish()
     }
 
+    @Test func neverTheSameGestureTwiceInARow() async throws {
+        wake()
+        var last: CompanionGesture?
+        for _ in 0..<12 {
+            #expect(companion.react(.curious))
+            let gesture = try #require(companion.gesture)
+            #expect(gesture != last)
+            last = gesture
+            await clock.pass(700)
+        }
+        companion.react(.asking)
+        #expect(companion.gesture == nil, "a question is serious")
+        clock.finish()
+    }
+
+    @Test func gesturesEndBeforeItGoesBackIn() {
+        for mood in [CompanionMood.curious, .hello, .typing, .watching(until: .now)] {
+            let (gestures, start) = CompanionGesture.choices(for: mood)
+            #expect(!gestures.isEmpty && gestures.allSatisfy { start + $0.length <= (mood.duration ?? 0) + 0.45 }, "\(mood)")
+        }
+    }
+
     @Test func theEyesFollowThePointerWithoutJumping() throws {
         var gaze = CompanionGaze()
         let middle = CGPoint(x: 500, y: 900)
