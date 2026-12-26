@@ -14,6 +14,7 @@ public final class ClipboardFeature: IslandFeature {
     )
 
     static let limit = Setting.feature("clipboard", "limit", default: 20)
+    static let suggests = Setting.feature("clipboard", "suggests", default: true)
 
     private let model = ClipboardModel()
 
@@ -27,7 +28,7 @@ public final class ClipboardFeature: IslandFeature {
         CardHeight.list(model.items.count, rowHeight: 32, spacing: 2, padding: 6) + (ClipboardPage.hasSearch(model.items.count) ? ClipboardPage.searchHeight : 0)
     }
 
-    public var settingsTexts: [LocalizedStringResource] { ["Keep", "History", "Clear History"] }
+    public var settingsTexts: [LocalizedStringResource] { ["Keep", "Suggest what to do with a copy", "History", "Clear History"] }
 
     public func makeSettingsView() -> AnyView? {
         AnyView(ClipboardSettings(model: model))
@@ -40,7 +41,12 @@ public final class ClipboardFeature: IslandFeature {
             try? await Task.sleep(for: .milliseconds(500))
             guard pasteboard.changeCount != lastChange else { continue }
             lastChange = pasteboard.changeCount
-            model.record(pasteboard)
+            if let item = model.record(pasteboard), let action = item.action, Self.suggests.value, !pasteboard.isFromNesos {
+                context.present(.suggestion(action, model: model))
+            } else {
+                // It was about what was copied before.
+                context.dismiss(IslandActivity.suggestionKey)
+            }
         }
     }
 }
@@ -90,8 +96,15 @@ struct ClipItem: Identifiable {
 
     let id = UUID()
     let content: Content
+    let action: ClipAction?
     let date = Date.now
-    var isPinned = false
+    var isPinned: Bool
+
+    init(content: Content, isPinned: Bool = false) {
+        self.content = content
+        self.isPinned = isPinned
+        action = if case .text(let text) = content { ClipAction(text) } else { nil }
+    }
 
     var text: String? {
         if case .text(let text) = content { text } else { nil }
@@ -153,10 +166,12 @@ final class ClipboardModel {
         items = pinned.map { ClipItem(content: .text($0), isPinned: true) }
     }
 
-    func record(_ pasteboard: NSPasteboard) {
-        guard pasteboard.changeCount != ownChange else { return }
+    /// The item that was copied, unless it is Nesos that copied, or a password.
+    @discardableResult
+    func record(_ pasteboard: NSPasteboard) -> ClipItem? {
+        guard pasteboard.changeCount != ownChange else { return nil }
         let types = Set(pasteboard.types?.map(\.rawValue) ?? [])
-        guard types.isDisjoint(with: Self.ignoredTypes) else { return }
+        guard types.isDisjoint(with: Self.ignoredTypes) else { return nil }
 
         let content: ClipItem.Content
         if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL],
@@ -165,16 +180,15 @@ final class ClipboardModel {
         } else if let text = pasteboard.string(forType: .string), !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             if let existing = items.firstIndex(where: { $0.text == text }) {
                 let item = items.remove(at: existing)
-                insert(ClipItem(content: item.content, isPinned: item.isPinned))
-                return
+                return insert(ClipItem(content: item.content, isPinned: item.isPinned))
             }
             content = .text(text)
         } else if let image = ClipImage(pasteboard) {
             content = .image(image)
         } else {
-            return
+            return nil
         }
-        insert(ClipItem(content: content))
+        return insert(ClipItem(content: content))
     }
 
     func copy(_ item: ClipItem) {
@@ -195,6 +209,15 @@ final class ClipboardModel {
         }
     }
 
+    /// Copies a text made from an item, such as a colour written in another way.
+    func copy(text: String) {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+        ownChange = pasteboard.changeCount
+        Feedback.play(.tick)
+    }
+
     func togglePin(_ item: ClipItem) {
         guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
         items[index].isPinned.toggle()
@@ -210,7 +233,7 @@ final class ClipboardModel {
         items.removeAll { !$0.isPinned }
     }
 
-    private func insert(_ item: ClipItem) {
+    private func insert(_ item: ClipItem) -> ClipItem {
         items.insert(item, at: 0)
         let limit = ClipboardFeature.limit.value
         var unpinned = 0
@@ -220,6 +243,7 @@ final class ClipboardModel {
             return unpinned <= limit
         }
         savePins()
+        return item
     }
 
     private func savePins() {
@@ -312,6 +336,13 @@ private struct ClipRow: View {
                         .foregroundStyle(.green)
                         .transition(.blurReplace)
                 } else if isHovering || item.isPinned {
+                    if isHovering, let action = item.action, let link = action.destination {
+                        Button { NSWorkspace.shared.open(link) } label: {
+                            Image(systemName: "arrow.up.right").font(.system(size: 11, weight: .bold)).foregroundStyle(.secondary).contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .help(action.verb)
+                    }
                     Button { model.togglePin(item) } label: {
                         Image(systemName: item.isPinned ? "pin.fill" : "pin")
                             .font(.system(size: 11))
@@ -334,6 +365,11 @@ private struct ClipRow: View {
         .onHover { isHovering = $0 }
         .animation(.snappy(duration: 0.2), value: model.justCopied)
         .contextMenu {
+            if let action = item.action {
+                if let link = action.destination { Button(action.verb) { NSWorkspace.shared.open(link) } }
+                if case .color(let color) = action { ColorCopies(color: color, model: model) { Button("Copy \($0)", action: $1) } }
+                Divider()
+            }
             Button(item.isPinned ? "Unpin" : "Pin") { model.togglePin(item) }
             Button("Delete", role: .destructive) { model.remove(item) }
             Divider()
@@ -345,7 +381,11 @@ private struct ClipRow: View {
     private var preview: some View {
         switch item.content {
         case .text(let text):
-            Image(systemName: "text.alignleft").foregroundStyle(.secondary).frame(width: 16)
+            if case .color(let color) = item.action {
+                Swatch(color: color).frame(width: 14, height: 14).frame(width: 16)
+            } else {
+                Image(systemName: item.action?.systemImage ?? "text.alignleft").font(.system(size: 12)).foregroundStyle(.secondary).frame(width: 16)
+            }
             Text(ClipExcerpt(text, search: search).attributed)
                 .font(.system(size: 12))
                 .lineLimit(1)
@@ -372,6 +412,7 @@ private struct ClipRow: View {
 private struct ClipboardSettings: View {
     let model: ClipboardModel
     @AppStorage(ClipboardFeature.limit.key) private var limit = ClipboardFeature.limit.defaultValue
+    @AppStorage(ClipboardFeature.suggests.key) private var suggests = ClipboardFeature.suggests.defaultValue
 
     var body: some View {
         Picker("Keep", selection: $limit) {
@@ -380,6 +421,11 @@ private struct ClipboardSettings: View {
             Text("50 items").tag(50)
         }
         .findable("Keep")
+        Toggle(isOn: $suggests) {
+            Text("Suggest what to do with a copy")
+            Text("Open a link, write to an address, find a place in Maps, or see a colour and copy it in another format.")
+        }
+        .findable("Suggest what to do with a copy")
         LabeledContent("History") {
             Button("Clear History") { model.clear() }
         }

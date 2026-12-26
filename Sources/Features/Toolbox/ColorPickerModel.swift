@@ -26,6 +26,7 @@ final class ColorPickerModel {
         let text = Self.formatted(hex, as: ColorFormat(rawValue: Self.format.value) ?? .hex)
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
+        NSPasteboard.general.signAsNesos()
         context?.present(.picked(hex: hex, text: text))
         Feedback.play(.tick)
     }

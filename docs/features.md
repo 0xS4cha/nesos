@@ -116,7 +116,7 @@ track are sent there. Turn "Show synced lyrics" off to stop it.
 | Downloads & AirDrop | progress, speed and time left of files arriving in Downloads, then a preview to drag, Open and Show in Finder | none |
 | Shelf & AirDrop | drag files onto the notch to keep them, drag them out later, AirDrop them | none |
 | Screenshots | new screenshots and recordings: copy, show in Finder, AirDrop, delete, drag away | none |
-| Clipboard | the last copied texts, images and files; click to copy again, pin to keep. From four items on, a search: click it, type, and Return copies the first result and gives the keyboard back | none |
+| Clipboard | the last copied texts, images and files; click to copy again, pin to keep. From four items on, a search: click it, type, and Return copies the first result and gives the keyboard back. A copied link, email or postal address offers to open it for a few seconds, a colour shows itself and can be copied as hex, RGB or HSL | none |
 
 The clipboard history stays in memory; only pinned texts are saved. Items
 marked concealed or transient by password managers are never recorded.
