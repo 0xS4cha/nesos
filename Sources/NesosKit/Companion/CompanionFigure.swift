@@ -11,6 +11,7 @@ public struct CompanionFigure: View {
 
     private let mood: CompanionMood
     private let since: Date
+    private let gesture: CompanionGesture?
     private let isPetted: Bool
     private let paint: CompanionPaint
     private let name: String
@@ -22,11 +23,12 @@ public struct CompanionFigure: View {
     @Environment(\.companionOut) private var out
 
     public init(
-        mood: CompanionMood, since: Date, isPetted: Bool = false, paint: CompanionPaint, name: String, showsName: Bool = true,
+        mood: CompanionMood, since: Date, gesture: CompanionGesture? = nil, isPetted: Bool = false, paint: CompanionPaint, name: String, showsName: Bool = true,
         scale: CGFloat = 1, onlyEyes: Bool = false
     ) {
         self.mood = mood
         self.since = since
+        self.gesture = gesture
         self.isPetted = isPetted
         self.paint = paint
         self.name = name
@@ -37,7 +39,7 @@ public struct CompanionFigure: View {
 
     public var body: some View {
         CompanionCanvas(
-            mood: mood, since: since, isPetted: isPetted, out: out, paint: paint, name: name, tag: showsName ? name : "",
+            mood: mood, since: since, gesture: gesture, isPetted: isPetted, out: out, paint: paint, name: name, tag: showsName ? name : "",
             scale: scale, isStill: reduceMotion, stance: stance
         )
         .frame(width: Self.size.width * scale, height: Self.size.height * scale)
@@ -64,6 +66,7 @@ public struct CompanionInside: View {
 
     let mood: CompanionMood
     let since: Date
+    let gesture: CompanionGesture?
     let isPetted: Bool
     let paint: CompanionPaint
     let name: String
@@ -72,10 +75,11 @@ public struct CompanionInside: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(
-        mood: CompanionMood, since: Date, isPetted: Bool = false, paint: CompanionPaint, name: String, height: CGFloat
+        mood: CompanionMood, since: Date, gesture: CompanionGesture? = nil, isPetted: Bool = false, paint: CompanionPaint, name: String, height: CGFloat
     ) {
         self.mood = mood
         self.since = since
+        self.gesture = gesture
         self.isPetted = isPetted
         self.paint = paint
         self.name = name
@@ -85,7 +89,7 @@ public struct CompanionInside: View {
     public var body: some View {
         let scale = height / Self.room
         CompanionCanvas(
-            mood: mood, since: since, isPetted: isPetted, out: 1, paint: paint, name: name, tag: "", scale: scale,
+            mood: mood, since: since, gesture: gesture, isPetted: isPetted, out: 1, paint: paint, name: name, tag: "", scale: scale,
             isStill: reduceMotion, stance: .inside
         )
         .frame(width: CompanionFigure.size.width * scale, height: height)
@@ -122,7 +126,7 @@ public struct CompanionSitter: View {
     public var body: some View {
         if sits, companion.canSit {
             CompanionCanvas(
-                mood: isAsleep ? .sleeping : .listening, since: .distantPast, isPetted: false, out: 1, paint: paint, name: name,
+                mood: isAsleep ? .sleeping : .listening, since: .distantPast, gesture: nil, isPetted: false, out: 1, paint: paint, name: name,
                 tag: "", scale: Self.scale, isStill: reduceMotion, stance: .sitting
             )
             .frame(width: Self.size.width, height: Self.size.height)
@@ -137,6 +141,7 @@ public struct CompanionSitter: View {
 private struct CompanionCanvas: NSViewRepresentable {
     let mood: CompanionMood
     let since: Date
+    let gesture: CompanionGesture?
     let isPetted: Bool
     let out: Double
     let paint: CompanionPaint
@@ -153,7 +158,8 @@ private struct CompanionCanvas: NSViewRepresentable {
     func sketch(shape: CompanionShape, gaze: CompanionGaze) -> CompanionSketch {
         // Without motion, one telling moment of the mood.
         CompanionSketch(
-            mood: mood, time: isStill ? 3.2 : max(Date.now.timeIntervalSince(since), 0), now: .now, isPetted: isPetted, gaze: gaze,
+            mood: mood, time: isStill ? 3.2 : max(Date.now.timeIntervalSince(since), 0), now: .now, gesture: isStill ? nil : gesture,
+            isPetted: isPetted, gaze: gaze,
             out: out, stance: stance, paint: paint, tag: tag, shape: shape
         )
     }
@@ -211,7 +217,7 @@ private final class CompanionNSView: NSView {
             link?.add(to: .main, forMode: .common)
             rate = 0
         }
-        let rate = figure.mood.frameRate(isPetted: figure.isPetted, isFollowing: gaze.isFollowing)
+        let rate = figure.mood.frameRate(isPetted: figure.isPetted, isFollowing: gaze.isFollowing, isActing: figure.gesture != nil)
         guard rate != self.rate else { return }
         self.rate = rate
         link?.preferredFrameRateRange = CAFrameRateRange(minimum: rate / 2, maximum: rate, preferred: rate)
@@ -387,6 +393,7 @@ nonisolated struct CompanionSketch {
     let mood: CompanionMood
     let time: Double
     let now: Date
+    var gesture: CompanionGesture?
     let isPetted: Bool
     var gaze = CompanionGaze()
     var out = 1.0
@@ -407,6 +414,7 @@ nonisolated struct CompanionSketch {
         var eyes = Eyes.open
         var eyeHeight: CGFloat = 1
         var gaze = CGPoint.zero
+        var winks = false
         /// How open the mouth is. It only has one to eat and to yawn.
         var mouth: CGFloat = 0
     }
@@ -434,12 +442,7 @@ nonisolated struct CompanionSketch {
             pose.tilt = 0.05 * Double(wave(0.2)) + 0.12 * look.x
             pose.x = 2 * look.x
         case .listening:
-            let beat = abs(wave(0.95))
-            pose.eyes = .happy
-            pose.tilt = 0.16 * Double(wave(0.95))
-            pose.x = 2.5 * wave(0.95)
-            pose.y = 3 * beat - 2
-            pose.squash = 0.1 * beat - 0.05
+            dance(&pose)
         case .typing:
             // Reads along a line, then starts the next one.
             let line = (time / 1.3).truncatingRemainder(dividingBy: 1)
@@ -469,6 +472,12 @@ nonisolated struct CompanionSketch {
             pose.squash = 0.18 * (1 - hop) - 0.08
             pose.eyes = .happy
             pose.tilt = 0.14 * Double(wave(0.55))
+            if gesture == .flip {
+                // Head over heels, during the second hop.
+                let turn = min(max((time - 0.48) / 0.4, 0), 1)
+                pose.tilt = turn * turn * (3 - 2 * turn) * 2 * .pi
+                if turn > 0, turn < 1 { pose.y -= 4 * CGFloat(sin(turn * .pi)) }
+            }
         case .hiding:
             // A look out, back in, then out again.
             let isIn = time < 0.3 || (1.7..<2.3).contains(time)
@@ -500,12 +509,102 @@ nonisolated struct CompanionSketch {
             let glance = gaze.attention
             pose.gaze = CGPoint(x: pose.gaze.x + (look.x - pose.gaze.x) * glance, y: pose.gaze.y + (look.y - pose.gaze.y) * glance)
         }
+        act(&pose)
         if isPetted {
             pose.eyes = .happy
             pose.mouth = 0
             pose.squash = 0.12 + 0.04 * wave(2.2)
         }
         return pose
+    }
+
+    private func dance(_ pose: inout Pose) {
+        pose.eyes = .happy
+        var style = gesture
+        var energy: CGFloat = 1
+        if stance == .sitting {
+            // It stays there for whole songs, and changes from time to time.
+            let turn = now.timeIntervalSinceReferenceDate / 16
+            style = CompanionGesture.dances[Int(turn) % CompanionGesture.dances.count]
+            let part = turn - turn.rounded(.down)
+            energy = CGFloat(min(part * 30, (1 - part) * 30, 1))
+        }
+        let beat = abs(wave(0.95))
+        switch style {
+        case .bounce:
+            pose.y = 3 - 6 * beat * energy
+            pose.squash = (0.14 - 0.2 * beat) * energy
+        case .nod:
+            pose.tilt = 0.1 * Double(energy) * (wave(0.24) > 0 ? 1 : -1) * Double(min(abs(wave(0.24)) * 4, 1))
+            pose.squash = 0.15 * beat * energy
+            pose.y = 2.5 * beat * energy
+        default:
+            pose.tilt = 0.16 * Double(wave(0.95) * energy)
+            pose.x = 2.5 * wave(0.95) * energy
+            pose.y = 3 * beat * energy - 2
+            pose.squash = (0.1 * beat - 0.05) * energy
+        }
+    }
+
+    /// How long ago its gesture began, while it lasts.
+    private var acting: TimeInterval? {
+        guard let gesture, !isPetted else { return nil }
+        let age = time - CompanionGesture.choices(for: mood).start
+        return age >= 0 && age < gesture.length ? age : nil
+    }
+
+    private func act(_ pose: inout Pose) {
+        guard let gesture, let age = acting else { return }
+        let part = age / gesture.length
+        let swell = CGFloat(sin(part * .pi))
+        switch gesture {
+        case .yawn:
+            pose.mouth = 0.75 * swell
+            pose.squash = -0.1 * swell
+            if swell > 0.4 { pose.eyes = .closed }
+        case .stretch:
+            if part < 0.65 {
+                let up = CGFloat(sin(part / 0.65 * .pi))
+                pose.squash = -0.2 * up
+                pose.y -= 2 * up
+                pose.x += 0.4 * up * wave(9)
+                if up > 0.3 { pose.eyes = .closed }
+            } else {
+                pose.squash = 0.12 * wave(3) * CGFloat((1 - part) / 0.35)
+            }
+        case .sneeze:
+            if age < 1 {
+                // It comes…
+                let up = CGFloat(age * age)
+                pose.squash = -0.12 * up
+                pose.tilt -= 0.16 * Double(up)
+                pose.gaze.y -= up
+                pose.eyeHeight = 1 - 0.55 * up
+                pose.mouth = 0.3 * up
+            } else {
+                let blow = CGFloat(exp(-(age - 1) * 5))
+                pose.squash = 0.26 * blow
+                pose.y += 5 * blow
+                pose.tilt += 0.12 * Double(blow)
+                if age < 1.4 { pose.eyes = .closed }
+            }
+        case .scratch:
+            let rub = min(swell * 2, 1)
+            pose.tilt = 0.22 * Double(rub)
+            pose.x += (1.2 * wave(7) - 2) * rub
+            pose.squash = 0.05 * wave(7) * rub
+            if rub > 0.6 { pose.eyes = .happy }
+        case .wink:
+            pose.tilt += 0.14 * Double(swell)
+            pose.winks = (0.25..<0.7).contains(part)
+        case .lookAround:
+            // Left, right, then back.
+            let side = CGFloat(-sin(part * 2 * .pi))
+            pose.gaze = CGPoint(x: max(min(side * 1.8, 1), -1), y: -0.25)
+            pose.tilt = 0.12 * Double(side)
+        case .sway, .bounce, .nod, .hop, .flip:
+            break
+        }
     }
 
     /// In a context whose y points down.
@@ -614,7 +713,7 @@ nonisolated struct CompanionSketch {
         for side in [-1.0, 1.0] {
             context.scoped { eye in
                 eye.translateBy(x: place.x + side * shape.eyeSpacing, y: place.y)
-                switch pose.eyes {
+                switch pose.winks && side > 0 ? .happy : pose.eyes {
                 case .open:
                     eye.rotate(by: shape.eyeTilt)
                     let height = isBlinking ? 2 : shape.eyeHeight * pose.eyeHeight * (1 - 0.25 * pose.mouth) * opening
@@ -689,6 +788,7 @@ nonisolated struct CompanionSketch {
         default:
             break
         }
+        if gesture == .sneeze, let age = acting, age > 1 { spray(context, centre, isPeek: isPeek, age: age - 1) }
         if isPetted { rise(context, "♥", from: CGPoint(x: centre.x + 22, y: centre.y + (isPeek ? 22 : -2)), color: .systemPink) }
         if mood == .hello, !tag.isEmpty, stance != .inside {
             let name = label(tag, size: 9.5, weight: .semibold)
@@ -701,6 +801,19 @@ nonisolated struct CompanionSketch {
                 )
                 faded.write(name, centredAt: CGPoint(x: Self.middle, y: 67.5))
             }
+        }
+    }
+
+    /// The drops of a sneeze.
+    private func spray(_ context: CGContext, _ centre: CGPoint, isPeek: Bool, age: TimeInterval) {
+        let part = age / 0.6
+        guard part < 1 else { return }
+        context.setFillColor(NSColor.white.withAlphaComponent(0.85 * (1 - part)).cgColor)
+        for index in 0..<5 {
+            let angle = 0.25 + Double(index) * 0.32
+            let far = 12 + 16 * (1 - pow(1 - part, 2)) + Double(index % 2) * 3
+            let dot = CGPoint(x: centre.x + 4 + cos(angle) * far, y: centre.y + (isPeek ? 8 : 0) + sin(angle) * far * 0.8)
+            context.fillEllipse(in: CGRect(x: dot.x - 1.2, y: dot.y - 1.2, width: 2.4, height: 2.4))
         }
     }
 

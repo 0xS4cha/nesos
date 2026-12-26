@@ -53,6 +53,7 @@ private struct CompanionHub: View {
     @AppStorage(CompanionSettings.color.key) private var color = CompanionSettings.color.defaultValue
     @State private var mood = CompanionMood.hello
     @State private var since = Date.now
+    @State private var gesture: CompanionGesture?
 
     private struct Scene: Identifiable {
         let mood: () -> CompanionMood
@@ -63,6 +64,7 @@ private struct CompanionHub: View {
 
     private static let scenes = [
         Scene(mood: { .hello }, title: "Hello", systemImage: "hand.wave.fill"),
+        Scene(mood: { .curious }, title: "Curious", systemImage: "eyes"),
         Scene(mood: { .listening }, title: "Music", systemImage: "headphones"),
         Scene(mood: { .watching(until: .now.addingTimeInterval(45)) }, title: "Timer", systemImage: "timer"),
         Scene(mood: { .startled }, title: "Time's up", systemImage: "bell.fill"),
@@ -133,7 +135,7 @@ private struct CompanionHub: View {
             if place == CompanionPlace.island.rawValue {
                 HStack(spacing: 0) {
                     if side == CompanionSide.right.rawValue { Spacer(minLength: 0) }
-                    CompanionInside(mood: mood, since: since, paint: paint, name: name, height: 58)
+                    CompanionInside(mood: mood, since: since, gesture: gesture, paint: paint, name: name, height: 58)
                         .frame(width: 70)
                     if side == CompanionSide.left.rawValue { Spacer(minLength: 0) }
                 }
@@ -147,7 +149,7 @@ private struct CompanionHub: View {
                     .frame(width: 210, height: 30)
                     .zIndex(1)
                 CompanionFigure(
-                    mood: mood, since: since, paint: paint, name: name, showsName: showsName, scale: 1.9,
+                    mood: mood, since: since, gesture: gesture, paint: paint, name: name, showsName: showsName, scale: 1.9,
                     onlyEyes: place == CompanionPlace.eyes.rawValue
                 )
                 .id("\(since) \(place)")
@@ -160,7 +162,9 @@ private struct CompanionHub: View {
                     ForEach(Self.scenes) { scene in
                         let isSelected = scene.mood().isSameKind(as: mood)
                         Button {
-                            mood = scene.mood()
+                            let next = scene.mood()
+                            gesture = .next(for: next, after: next.isSameKind(as: mood) ? gesture : nil)
+                            mood = next
                             since = .now
                         } label: {
                             Label(scene.title, systemImage: scene.systemImage)

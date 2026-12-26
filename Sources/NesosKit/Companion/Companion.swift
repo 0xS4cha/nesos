@@ -13,6 +13,8 @@ public final class Companion {
     public private(set) var isPetted = false
     /// When the mood began.
     public private(set) var since = Date.distantPast
+    /// What it does of its own accord this time.
+    public private(set) var gesture: CompanionGesture?
 
     /// The colour of the activity it reacts to.
     public private(set) var tint: Color?
@@ -32,6 +34,7 @@ public final class Companion {
     @ObservationIgnored private var tints: [ActivityID: Color] = [:]
     @ObservationIgnored private var source: ActivityID?
     @ObservationIgnored private var outings: [String: Date] = [:]
+    @ObservationIgnored private var gestures: [String: CompanionGesture] = [:]
     @ObservationIgnored private var countdowns: [ActivityID: Task<Void, Never>] = [:]
     @ObservationIgnored private var ending: Task<Void, Never>?
     @ObservationIgnored private var dwelling: Task<Void, Never>?
@@ -121,6 +124,9 @@ public final class Companion {
         source = id
         self.mood = mood
         tint = id.flatMap { tints[$0] }
+        // The last seconds of a timer are no time to yawn.
+        gesture = isDue ? nil : .next(for: mood, after: gestures[mood.name])
+        gestures[mood.name] = gesture
         since = now()
         isOut = true
         push(mood.kick)
