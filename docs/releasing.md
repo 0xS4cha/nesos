@@ -5,7 +5,9 @@ They read `appcast.xml` from the latest GitHub release, so each release needs
 two files: the disk image and that feed.
 
 1. Write the release notes in a file outside the repository. The first three
-   points under `## New` show in the island.
+   points under `## New` show in the island, before the update. What shows after
+   it is in `Sources/Features/Updates/Novelty.swift`: add the few things worth a
+   card there, with the version you are about to release.
 2. From an up-to-date `main`, with nothing left to commit:
 
    ```sh

@@ -118,7 +118,7 @@ public final class FeatureHost {
 
     public func start(_ id: FeatureID) {
         guard tasks[id] == nil, let feature = feature(id) else { return }
-        let context = IslandContext(featureID: id, sink: sink) { [weak self] in self?.openSettings(of: id, item: $0) }
+        let context = IslandContext(featureID: id, sink: sink) { [weak self] in self?.openSettings(of: $0, item: $1) }
         let previous = ending.removeValue(forKey: id)
         tasks[id] = Task {
             await previous?.value
