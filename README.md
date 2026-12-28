@@ -2,7 +2,9 @@
 
 <h1 align="center">Nesos</h1>
 
-<p align="center"><em>νῆσος: island.</em> A live island in your Mac's notch.</p>
+<p align="center"><em>νῆσος: island.</em> A free, open source Dynamic Island for your Mac's notch.</p>
+
+<p align="center"><a href="https://nesos.sacha-dev.me">Website</a> · <a href="https://nesos.sacha-dev.me/download/">Download</a> · <a href="https://nesos.sacha-dev.me/widgets/">Widgets</a></p>
 
 <p align="center">
   <img src="docs/screenshots/hero.webp" width="760" alt="The island opens on the player when the pointer reaches the notch, closes, shows the volume, then the companion drops out from under it">
@@ -82,4 +84,4 @@ described in [SECURITY](SECURITY.md).
 
 ## License
 
-[GPL-3.0](LICENSE).
+[GPL-3.0](LICENSE). Nesos is not affiliated with Apple.
