@@ -74,7 +74,10 @@ struct TrailerTests {
 
 /// What the companion does, one thing at a time. Between two, it goes back in the island.
 private struct TrailerScene: View {
-    static let duration = 14.8
+    /// The beat of its dance: everything starts on one, and so does the music.
+    static let beat = 1 / 1.9
+    static let duration = at(37) + 0.2
+    static func at(_ beat: Double) -> Double { 0.4 + beat * Self.beat }
 
     struct Part {
         let start: Double
@@ -86,14 +89,14 @@ private struct TrailerScene: View {
     }
 
     static let parts = [
-        Part(start: 0.35, mood: .hello, color: .init(red: 0.9, green: 0.9, blue: 1), english: "Someone lives in\nyour Mac's notch.", french: "Quelqu'un vit dans\nl'encoche de ton Mac."),
-        Part(start: 2.9, mood: .listening, gesture: .bounce, color: .init(red: 1, green: 0.89, blue: 0.93), english: "It dances\nto your music.", french: "Il danse\nsur ta musique."),
-        Part(start: 5.2, mood: .eating, color: .init(red: 0.87, green: 0.94, blue: 1), english: "It eats the files\nyou drop.", french: "Il mange les fichiers\nque tu déposes."),
-        Part(start: 7.8, mood: .hungry, color: .init(red: 1, green: 0.93, blue: 0.85), english: "It gets hungry when\nthe battery is low.", french: "Il a faim quand\nla batterie baisse."),
-        Part(start: 10, mood: .cheering, gesture: .flip, color: .init(red: 0.88, green: 0.97, blue: 0.91), english: "It cheers when\nyour build passes.", french: "Il fait la fête quand\nton build passe."),
-        Part(start: 12.1, mood: .hello, gesture: .wink, color: .init(red: 0.95, green: 0.95, blue: 0.96), english: "", french: ""),
+        Part(start: at(0), mood: .hello, color: .init(red: 0.9, green: 0.9, blue: 1), english: "Someone lives in\nyour Mac's notch.", french: "Quelqu'un vit dans\nl'encoche de ton Mac."),
+        Part(start: at(6), mood: .listening, gesture: .bounce, color: .init(red: 1, green: 0.89, blue: 0.93), english: "It dances\nto your music.", french: "Il danse\nsur ta musique."),
+        Part(start: at(12), mood: .eating, color: .init(red: 0.87, green: 0.94, blue: 1), english: "It eats the files\nyou drop.", french: "Il mange les fichiers\nque tu déposes."),
+        Part(start: at(20), mood: .hungry, color: .init(red: 1, green: 0.93, blue: 0.85), english: "It gets hungry when\nthe battery is low.", french: "Il a faim quand\nla batterie baisse."),
+        Part(start: at(26), mood: .cheering, gesture: .flip, color: .init(red: 0.88, green: 0.97, blue: 0.91), english: "It cheers when\nyour build passes.", french: "Il fait la fête quand\nton build passe."),
+        Part(start: at(32), mood: .hello, gesture: .wink, color: .init(red: 0.95, green: 0.95, blue: 0.96), english: "", french: ""),
     ]
-    private static let gulpAt = 1.35
+    private static let gulpAt = 5 * beat
 
     let time: Double
     let size: CGSize
@@ -108,11 +111,14 @@ private struct TrailerScene: View {
         let next = index + 1 < Self.parts.count ? Self.parts[index + 1].start : 99
         let leaving = Motion.easeInOut(Motion.progress(time, from: next - 0.55, to: next - 0.25))
         let out = Motion.spring(age, response: 0.5, damping: 0.66) * (1 - leaving)
-        let near = Motion.easeInOut(Motion.progress(time, from: 0.5, to: 1.5)) - Motion.easeInOut(Motion.progress(time, from: 11.7, to: 12.7))
+        let near = Motion.easeInOut(Motion.progress(time, from: 0.5, to: 1.5)) - Motion.easeInOut(Motion.progress(time, from: Self.at(31), to: Self.at(33)))
         let zoom = Motion.mix(isTall ? 2.35 : 2.6, isTall ? 5.2 : 4.2, near)
         let edge = Motion.mix(isTall ? 270 : 120, isTall ? 305 : 118, near)
         let bar = Stage.geometry.notchSize
         let isGulping = part.mood == .eating && age > Self.gulpAt
+        // The hops of the app are a little faster than the beat.
+        // And the last wink comes sooner.
+        let played = part.mood == .cheering ? age * 0.95 / 1.1 : isLast ? age + 0.7 : age
         ZStack(alignment: .topLeading) {
             background
             Canvas { context, _ in
@@ -122,7 +128,7 @@ private struct TrailerScene: View {
                     page.saveGState()
                     page.translateBy(x: -CompanionFigure.size.width / 2, y: -CompanionFigure.overlap)
                     CompanionSketch(
-                        mood: isGulping ? .gulping : part.mood, time: max(isGulping ? age - Self.gulpAt : age, 0), now: .now, gesture: part.gesture, isPetted: false,
+                        mood: isGulping ? .gulping : part.mood, time: max(isGulping ? age - Self.gulpAt : played, 0), now: .now, gesture: part.gesture, isPetted: false,
                         gaze: CompanionGaze(eyes: gaze(part, age)), out: out, paint: CompanionColor.violet.paint, tag: "", shape: CompanionShape(name: "Ploc")
                     ).draw(in: page)
                     page.restoreGState()
@@ -153,7 +159,7 @@ private struct TrailerScene: View {
 
     private func gaze(_ part: Part, _ age: Double) -> CGPoint? {
         switch part.mood {
-        case .eating: Motion.mix(CGPoint(x: 1, y: 0.9), CGPoint(x: 0, y: 0.6), Motion.easeInOut(Motion.progress(age, from: 0.5, to: Self.gulpAt)))
+        case .eating: Motion.mix(CGPoint(x: 1, y: 0.9), CGPoint(x: 0, y: 0.6), Motion.easeInOut(Motion.progress(age, from: 0.7, to: Self.gulpAt)))
         case .hello:
             [(0.7, CGPoint(x: -1, y: 0.1)), (1.15, CGPoint(x: 1, y: 0.1)), (1.6, CGPoint(x: 0, y: 0.1))]
                 .reduce(CGPoint.zero) { Motion.mix($0, $1.1, Motion.easeInOut(Motion.progress(age, from: $1.0, to: $1.0 + 0.22))) }
@@ -163,7 +169,7 @@ private struct TrailerScene: View {
 
     /// A picture dragged to its mouth.
     private func file(_ age: Double, edge: CGFloat, zoom: CGFloat) -> some View {
-        let way = Motion.easeInOut(Motion.progress(age, from: 0.15, to: Self.gulpAt))
+        let way = Motion.easeInOut(Motion.progress(age, from: 0.4, to: Self.gulpAt))
         let mouth = CGPoint(x: size.width / 2, y: edge + 29 * zoom)
         let place = Motion.mix(CGPoint(x: size.width + 60, y: edge + 75 * zoom), mouth, way)
         return Image(systemName: "photo.fill")
