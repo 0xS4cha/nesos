@@ -84,6 +84,7 @@ git fetch --quiet --tags origin
 
 # Its download button and its list of versions. It also looks by itself every morning.
 gh workflow run widgets.yml --repo 0xS4cha/nesos-web || echo "The site will show $version tomorrow morning."
+gh workflow run update.yml --repo 0xS4cha/homebrew-nesos || echo "Homebrew will have $version tomorrow morning."
 
 # What installed copies will read. GitHub can take a moment to serve it.
 for _ in 1 2 3 4 5 6; do

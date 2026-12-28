@@ -21,7 +21,8 @@ that the feed is online. If something fails before that question, `Info.plist`
 goes back to what it was.
 
 Last, it starts the workflow of [nesos-web](https://github.com/0xS4cha/nesos-web)
-that points the download button to the new version and lists it on the site.
+that points the download button to the new version and lists it on the site, and that of
+[homebrew-nesos](https://github.com/0xS4cha/homebrew-nesos), which points Homebrew to it.
 
 ## The window of the disk image
 

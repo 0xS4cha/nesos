@@ -45,6 +45,7 @@ signature: with an ad hoc one, it asks for them again after every build.
 | `scripts/update-strings.sh` | adds new strings from the code to the string catalog |
 | `scripts/make-icon.sh` | redraws the app icon and the one of the README from `NesosMark`, which the menu bar also uses |
 | `scripts/make-dmg-background.sh` | redraws the background of the disk image |
+| `scripts/render-trailer.sh <folder>` | films the companion for social networks: MP4, in English and French, tall and wide |
 | `scripts/render-motion.sh` | renders the README animations from synthetic data into `docs/screenshots/*.webp` (needs Python with Pillow) |
 
 ## Debugging
