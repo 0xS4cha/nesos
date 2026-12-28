@@ -56,7 +56,8 @@ scripts/make-dmg.sh
 codesign --verify --deep --strict build/Nesos.app
 # The feed offers the update to every Mac: each file must run on both chips.
 for file in MacOS/Nesos Helpers/nesos Frameworks/libNesosMediaRemoteBridge.dylib Frameworks/Sparkle.framework/Versions/B/Sparkle; do
-    lipo "build/Nesos.app/Contents/$file" -verify_arch arm64 x86_64 || fail "$file is not built for both Apple silicon and Intel"
+    built=" $(lipo -archs "build/Nesos.app/Contents/$file") "
+    [[ "$built" == *" arm64 "* && "$built" == *" x86_64 "* ]] || fail "$file is not built for both Apple silicon and Intel"
 done
 scripts/make-appcast.sh "$notes"
 
