@@ -45,6 +45,7 @@ Details, settings and permissions: [docs/features.md](docs/features.md).
 ## Install
 
 Download the `.dmg` from the [latest release](https://github.com/0xS4cha/nesos/releases/latest), open it and drag Nesos to Applications.
+It needs macOS 14 or later, on Apple silicon or Intel (Intel support is in beta).
 Launch it from Applications: from Downloads, macOS does not keep its permissions.
 The build is not notarized yet, so macOS blocks the first launch: open
 **System Settings › Privacy & Security** and click **Open Anyway** next to Nesos.

@@ -9,8 +9,10 @@ if [[ "$running" == *"$PWD/build/Nesos.app/Contents/MacOS/Nesos"* ]]; then
     echo "build/Nesos.app is open. Quit it first." >&2
     exit 1
 fi
-swift build -c release
-bin="$(swift build -c release --show-bin-path)"
+# One app for Apple silicon and Intel.
+archs=(--arch arm64 --arch x86_64)
+swift build -c release "${archs[@]}"
+bin="$(swift build -c release "${archs[@]}" --show-bin-path)"
 
 app="build/Nesos.app"
 rm -rf "$app"

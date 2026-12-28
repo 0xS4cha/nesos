@@ -34,7 +34,6 @@ cat > build/appcast.xml <<XML
       <sparkle:version>$(plutil -extract CFBundleVersion raw "$plist")</sparkle:version>
       <sparkle:shortVersionString>$version</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>$(plutil -extract LSMinimumSystemVersion raw "$plist")</sparkle:minimumSystemVersion>
-      <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
       <description sparkle:format="plain-text"><![CDATA[$notes]]></description>
       <enclosure url="$base/$(basename "$dmg")" type="application/octet-stream" $signature />
     </item>
