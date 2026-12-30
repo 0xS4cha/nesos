@@ -47,15 +47,28 @@ A latest release without `appcast.xml` stops updates until the next one.
 
 ## The certificate
 
-macOS remembers permissions, such as Accessibility, for the signature of an app.
-Releases are signed with a certificate made once by `scripts/make-certificate.sh`,
-so that they stay valid from one version to the next. `make-dmg.sh` finds it by
-its name, "Nesos Release". It is not from Apple: the first launch still needs
-**Open Anyway**.
+Releases are signed with a "Developer ID Application" certificate and notarized by
+Apple, so macOS opens them without a warning. `make-dmg.sh` does both when the
+certificate is in the keychain, and `release.sh` refuses to publish a build that is
+not notarized. Once per Mac:
 
-Keep a copy: in Keychain Access, select "Nesos Release" with its private key,
-then File › Export Items. A new certificate would make every user grant
-permissions again.
+1. In Xcode › Settings › Accounts, select the team, then Manage Certificates › + ›
+   Developer ID Application. Only the account holder can create it.
+2. Create an app-specific password on [account.apple.com](https://account.apple.com),
+   and keep it in the keychain under the name `nesos`:
+
+   ```sh
+   xcrun notarytool store-credentials nesos --apple-id <Apple Account> --team-id <Team ID>
+   ```
+
+`scripts/notarize.sh --check` tells whether that password works. What the app may ask
+for under the hardened runtime is in `Resources/Nesos.entitlements`: a feature that
+needs the camera, the contacts or another protected resource needs its line there.
+
+macOS remembers permissions, such as Accessibility, for the signature of an app, so
+keep the same team. Up to 0.21.0, releases were signed with a certificate made by
+`scripts/make-certificate.sh`: the first notarized one asks for permissions again.
+Without a Developer ID, `make-dmg.sh` still uses that certificate, for tests.
 
 ## The signing key
 

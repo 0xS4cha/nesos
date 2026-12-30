@@ -33,13 +33,20 @@ done
 identity=$(security find-identity -v -p codesigning | awk -F'"' '/Apple Development|Developer ID Application/ {print $2; exit}')
 identity=${NESOS_SIGN_IDENTITY:-${identity:--}}
 echo "Signing with: $identity"
+# Apple only notarizes apps with the hardened runtime and a timestamp. The runtime refuses
+# libraries from another team, so it needs a certificate from Apple: development builds have it too.
+options=(--force --sign "$identity")
+name=
+[[ "$identity" == - ]] || name=$(security find-identity -v -p codesigning | grep -F -- "$identity" || true)
+[[ "$name" != *"Apple Development"* && "$name" != *"Developer ID Application"* ]] || options+=(--options runtime)
+[[ "$name" != *"Developer ID Application"* ]] || options+=(--timestamp)
 sparkle="$app/Contents/Frameworks/Sparkle.framework"
-codesign --force --sign "$identity" "$sparkle/Versions/B/Autoupdate"
-codesign --force --sign "$identity" "$sparkle/Versions/B/Updater.app"
-codesign --force --sign "$identity" "$sparkle"
-codesign --force --sign "$identity" "$app/Contents/Frameworks/libNesosMediaRemoteBridge.dylib"
-codesign --force --sign "$identity" --identifier app.nesos.cli "$app/Contents/Helpers/nesos"
-codesign --force --sign "$identity" "$app"
+codesign "${options[@]}" "$sparkle/Versions/B/Autoupdate"
+codesign "${options[@]}" "$sparkle/Versions/B/Updater.app"
+codesign "${options[@]}" "$sparkle"
+codesign "${options[@]}" "$app/Contents/Frameworks/libNesosMediaRemoteBridge.dylib"
+codesign "${options[@]}" --identifier app.nesos.cli "$app/Contents/Helpers/nesos"
+codesign "${options[@]}" --entitlements Resources/Nesos.entitlements "$app"
 echo "Built $app"
 if [[ "${1:-}" == "--open" ]]; then
     open "$app"

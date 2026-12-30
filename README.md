@@ -49,8 +49,6 @@ Or with [Homebrew](https://brew.sh): `brew install --cask 0xs4cha/nesos/nesos`.
 
 It needs macOS 14 or later, on Apple silicon or Intel (Intel support is in beta).
 Launch it from Applications: from Downloads, macOS does not keep its permissions.
-The build is not notarized yet, so macOS blocks the first launch: open
-**System Settings › Privacy & Security** and click **Open Anyway** next to Nesos.
 
 ## Build from source
 

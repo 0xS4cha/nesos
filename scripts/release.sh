@@ -54,6 +54,10 @@ sed -i '' \
 swift test
 scripts/make-dmg.sh
 codesign --verify --deep --strict build/Nesos.app
+for file in build/Nesos.app "$dmg"; do
+    xcrun stapler validate -q "$file" || fail "$file is not notarized: see docs/releasing.md"
+done
+spctl --assess --type execute build/Nesos.app || fail "macOS would block build/Nesos.app"
 # The feed offers the update to every Mac: each file must run on both chips.
 for file in MacOS/Nesos Helpers/nesos Frameworks/libNesosMediaRemoteBridge.dylib Frameworks/Sparkle.framework/Versions/B/Sparkle; do
     built=" $(lipo -archs "build/Nesos.app/Contents/$file") "
