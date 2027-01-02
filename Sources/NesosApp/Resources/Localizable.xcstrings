@@ -12015,6 +12015,40 @@
         }
       }
     },
+    "Nesos needs Accessibility": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos braucht Bedienungshilfen"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos necesita Accesibilidad"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos a besoin de l'Accessibilité"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nesos ha bisogno di Accessibilità"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Nesos precisa da Acessibilidade"
+          }
+        }
+      }
+    },
     "Nesos Settings": {
       "localizations": {
         "de": {
@@ -23307,6 +23341,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sem"
+          }
+        }
+      }
+    },
+    "Without it, the macOS volume and brightness indicators show as well.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne sie erscheinen auch die Lautstärke- und Helligkeitsanzeigen von macOS."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin ella, también aparecen los indicadores de volumen y brillo de macOS."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans elle, les indicateurs de volume et de luminosité de macOS s'affichent aussi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senza, compaiono anche gli indicatori di volume e luminosità di macOS."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem ela, os indicadores de volume e brilho do macOS também aparecem."
           }
         }
       }
