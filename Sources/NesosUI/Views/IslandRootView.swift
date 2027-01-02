@@ -113,6 +113,8 @@ public struct IslandRootView: View {
             }
         }
         .frame(width: IslandLayout.bubbleSize + IslandLayout.bubbleStopWidth, height: IslandLayout.bubbleSize, alignment: .leading)
+        // A bubble that leaves is not laid out again: without this, it stays where the island ended before shrinking.
+        .geometryGroup()
         .offset(
             x: IslandLayout.bubbleSize + IslandLayout.bubbleStopWidth + IslandLayout.bubbleGap
                 + CompanionView.room(for: controller.companion, mode: mode, on: .right),
