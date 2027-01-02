@@ -18,6 +18,11 @@ public final class MediaKeysFeature: IslandFeature {
     static let step = 1.0 / 16
     static let fineStep = 1.0 / 64
 
+    /// The keys have gone through Nesos on this Mac.
+    static let hadAccess = Setting.feature("mediakeys", "hadAccess", default: false)
+    /// The card has been answered, or the welcome window asked instead.
+    static let hasAsked = Setting.feature("mediakeys", "hasAsked", default: false)
+
     private let tap = MediaKeyTap()
 
     public init() {}
@@ -34,14 +39,31 @@ public final class MediaKeysFeature: IslandFeature {
     }
 
     public func run(in context: IslandContext) async {
+        let isNewUser = IslandSettings.onboardingRevision.value == 0
+        if isNewUser { Self.hasAsked.value = true }
+        if Self.shouldAsk(isTrusted: MediaKeyTap.isTrusted, hadAccess: Self.hadAccess.value, hasAsked: Self.hasAsked.value) {
+            context.present(.accessNeeded { isAllowed in
+                Self.hadAccess.value = false
+                Self.hasAsked.value = true
+                context.dismiss("access")
+                if isAllowed { Permission.requestAccessibility() }
+            })
+        }
         while !Task.isCancelled {
             if MediaKeyTap.isTrusted, tap.start(Self.handle) {
+                Self.hadAccess.value = true
+                context.dismiss("access")
                 await untilCancelled()
                 break
             }
             try? await Task.sleep(for: .seconds(3))
         }
         tap.stop()
+    }
+
+    /// macOS forgets the access when the signature of the app changes, without a word. Someone who never gave it is asked once.
+    static func shouldAsk(isTrusted: Bool, hadAccess: Bool, hasAsked: Bool) -> Bool {
+        !isTrusted && (hadAccess || !hasAsked)
     }
 
     public func makeSettingsView() -> AnyView? {
@@ -68,6 +90,41 @@ public final class MediaKeysFeature: IslandFeature {
 
     private static func snap(_ value: Double, to step: Double) -> Double {
         min(max((value / step).rounded() * step, 0), 1)
+    }
+}
+
+extension IslandActivity {
+    static func accessNeeded(answer: @escaping (_ isAllowed: Bool) -> Void) -> Self {
+        IslandActivity(key: "access", priority: .high, accent: .orange) {
+            Image(systemName: "accessibility").foregroundStyle(.orange)
+        } trailing: {
+            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+        } expanded: {
+            AccessCard(answer: answer)
+        }
+        .peek { Text("Nesos needs Accessibility") }
+        .announcing()
+        .fitted(to: 136)
+        .hiddenOnLockScreen()
+    }
+}
+
+private struct AccessCard: View {
+    let answer: (Bool) -> Void
+
+    var body: some View {
+        ActivityCard(Text("Nesos needs Accessibility")) {
+            CardIcon(systemImage: "accessibility", tint: .orange)
+        } detail: {
+            Text("Without it, the macOS volume and brightness indicators show as well.")
+        } actions: {
+            EmptyView()
+        } footer: {
+            HStack(spacing: 8) {
+                AnswerButton("Skip", isReady: true) { answer(false) }
+                AnswerButton("Allow", isProminent: true, isReady: true) { answer(true) }
+            }
+        }
     }
 }
 
