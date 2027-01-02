@@ -59,7 +59,8 @@ public final class IslandController: ActivitySink {
         isExpanded = false
     }
 
-    /// What the content of the closed island needs, once it has been laid out.
+    /// What the content of the closed island needs, once it has been laid out. Kept after a dismissal: an activity that
+    /// comes back while its view still leaves gets that same view, which is not measured again.
     public private(set) var slotWidths: [ActivityID: CGFloat] = [:]
     public private(set) var lineWidths: [ActivityID: CGFloat] = [:]
 
@@ -208,8 +209,6 @@ public final class IslandController: ActivitySink {
     public func dismiss(_ id: ActivityID) {
         expirations.removeValue(forKey: id)?.cancel()
         entries[id] = nil
-        slotWidths[id] = nil
-        lineWidths[id] = nil
         if announced == id { announced = nil }
         hidden.remove(id)
         companion.forget(id)
