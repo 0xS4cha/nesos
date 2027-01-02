@@ -13,7 +13,7 @@ public final class BrightnessFeature: IslandFeature {
         enabledByDefault: true
     )
 
-    static let minimumStep = 0.005
+    private var lastAdjustment: ContinuousClock.Instant?
 
     public init() {}
 
@@ -26,11 +26,15 @@ public final class BrightnessFeature: IslandFeature {
     }
 
     private func follow(in context: IslandContext) async {
-        var previous = DisplayBrightness.builtInDisplay().flatMap(DisplayBrightness.brightness(of:))
+        var changes = BrightnessChanges(start: DisplayBrightness.builtInDisplay().flatMap(DisplayBrightness.brightness(of:)))
         for await value in DisplayBrightness.updates() {
-            if let previous, abs(previous - value) < Self.minimumStep { continue }
-            context.present(.level(value: value, systemImage: value < 0.5 ? "sun.min.fill" : "sun.max.fill", adjust: DisplayBrightness.set))
-            previous = value
+            let now = ContinuousClock.now
+            let isFromIsland = lastAdjustment.map { now - $0 < .seconds(1) } ?? false
+            guard changes.isDeliberate(value, at: now) || isFromIsland else { continue }
+            context.present(.level(value: value, systemImage: value < 0.5 ? "sun.min.fill" : "sun.max.fill") { [weak self] in
+                self?.lastAdjustment = .now
+                DisplayBrightness.set($0)
+            })
         }
     }
 }
