@@ -15,7 +15,9 @@ struct ClosedIslandTests {
         let frame = CGRect(origin: CGPoint(x: -8000, y: -8000), size: IslandLayout.canvasSize(in: geometry))
         let window = NSWindow(contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
-        window.contentView = NSHostingView(rootView: IslandRootView(controller: controller, host: host, geometry: geometry))
+        // The machine that checks pull requests has Reduce Motion on, where the bubble only fades.
+        window.contentView = NSHostingView(rootView: IslandRootView(controller: controller, host: host, geometry: geometry)
+            .environment(\._accessibilityReduceMotion, false))
         window.orderFrontRegardless()
         return window
     }
